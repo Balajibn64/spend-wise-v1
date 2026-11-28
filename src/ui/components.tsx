@@ -85,7 +85,10 @@ export function BottomNav({ selected }: { selected: string }): ReactNode {
 }
 
 export function NavHost(): ReactNode {
-  const selected = useSyncExternalStore((cb) => { navListeners.add(cb); return () => { navListeners.delete(cb); }; }, () => openTab, () => null);
+  const registered = useSyncExternalStore((cb) => { navListeners.add(cb); return () => { navListeners.delete(cb); }; }, () => openTab, () => null);
+  // Until a screen has said which tab it is, the address tells: the bar is never drawn hidden on a tab screen.
+  const here = window.location.hash.replace(/^#/, '') || '/';
+  const selected = registered ?? TABS.find((t) => t.path === here)?.path ?? null;
   const tab = (t: (typeof TABS)[number]): ReactNode => (
     <a key={t.path} href={`#${t.path}`} className={selected === t.path ? 'on' : ''} aria-current={selected === t.path ? 'page' : undefined}>
       <span className="ico">{t.icon}</span><span className="lab">{t.label}</span>
