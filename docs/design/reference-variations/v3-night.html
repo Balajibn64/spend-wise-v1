@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V3. Night top, light sheet</title>
+<style>@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/public-sans-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/public-sans-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/manrope-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/manrope-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(fonts/newsreader-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(fonts/newsreader-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/hanken-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/hanken-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Urbanist';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/urbanist-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Urbanist';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/urbanist-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/lexend-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/lexend-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}</style>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0}
+html{background:#E9EBEF;color:#161A22;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:28px 20px 56px}
+.page-h{max-width:1320px;margin:0 auto 22px}
+.page-h .tag{font-size:13px;color:#4A5262;margin-bottom:4px}
+.page-h h1{font-size:26px;line-height:1.2;letter-spacing:-.01em}
+.page-h p{max-width:70ch;margin-top:8px;color:#3B4352}
+.page-h nav{margin-top:12px;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.page-h nav a{color:#1F3FBF}
+.stage{max-width:1320px;margin:0 auto;display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+figure.phone{width:390px;flex:none}
+figure.phone figcaption{font-size:13px;color:#4A5262;margin:0 0 8px 4px}
+.screen{position:relative;width:390px;height:812px;overflow:hidden;border-radius:30px;border:1px solid rgba(0,0,0,.14);box-shadow:0 20px 40px -24px rgba(0,0,0,.35);display:flex;flex-direction:column;isolation:isolate}
+.screen .scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.screen .scroll::-webkit-scrollbar{display:none}
+.notes{max-width:1320px;margin:28px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.notes section{background:#F7F8FA;border:1px solid #D7DBE2;border-radius:10px;padding:14px 16px}
+.notes h2{font-size:15px;margin-bottom:6px}
+.notes ul{padding-left:18px;font-size:14px;color:#2B3240}
+.notes li+li{margin-top:3px}
+.swatches{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.swatches span{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:#fff;border:1px solid #D7DBE2;border-radius:6px;padding:2px 8px 2px 4px}
+.swatches i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.2)}
+</style>
+
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="17" cy="14.5" r="1"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 12h.01M17.5 12h.01"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+<symbol id="i-food" viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v6M9 3v6M17 21V3c-2.5 1.5-3.5 4-3.5 7 0 2 1 3 3.5 3"/></symbol>
+<symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16M8 20v-3M16 20v-3M7.5 14h.01M16.5 14h.01"/></symbol>
+<symbol id="i-bill" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+<symbol id="i-pig" viewBox="0 0 24 24"><path d="M5 11a7 6 0 0 1 12.5-3.5H20v3l-1 1a6 6 0 0 1-1 3v3h-3v-2H9v2H6v-3.5A6 6 0 0 1 5 11z"/><path d="M15 10.5h.01"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M3 15h4l4 2.5h5a2 2 0 0 0 0-4h-3M7 15v5M11 17.5 17 20l4-3V11"/><circle cx="15" cy="6" r="3"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</defs></svg>
+<header class="page-h"><div class="tag">Reference variation 3 of four</div><h1>V3. Night top, light sheet</h1><p>A dark top that holds the number and every balance, with a light sheet for the work.</p><nav><a href="index.html">Compare all four</a></nav></header>
+<main class="stage">
+
+<style>
+.V3{--night:#1B1740;--night2:#2A245C;--onnight:#FFFFFF;--mnight:#C9C4EE;--bg:#F4F4F9;--card:#FFFFFF;--ink:#14122B;--muted:#585C74;--line:#E5E5EE;--primary:#4F46E5;--soft:#ECEBFF;--spend:#C4263F;--save:#0A7A55;
+ background:var(--night);color:var(--ink);font-family:"Manrope",system-ui,sans-serif;font-size:15px;line-height:1.4;font-variant-numeric:tabular-nums}
+.V3 *{font-family:inherit}
+.V3 .ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.V3 .dark{color:var(--onnight);padding:10px 18px 0}
+.V3 .bar1{display:flex;justify-content:space-between;align-items:center;min-height:50px}
+.V3 .brand{font-weight:800;font-size:18px;letter-spacing:-.01em}
+.V3 .obtn{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);display:inline-grid;place-items:center;position:relative}
+.V3 .obtn .dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:#FF8A9B}
+.V3 .opill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.4);font-weight:700;font-size:14px}
+.V3 .lbl{color:var(--mnight);font-weight:600;font-size:14px}
+.V3 .big{font-size:56px;font-weight:800;letter-spacing:-.035em;line-height:1.05;margin:2px 0 4px}
+.V3 .big small{font-size:.42em;color:var(--mnight);font-weight:700;letter-spacing:0}
+.V3 .sub{color:var(--mnight);font-size:14px}
+.V3 .chips{display:flex;gap:8px;overflow:hidden;margin:16px -18px 0;padding:0 18px}
+.V3 .ch{flex:none;min-height:44px;padding:0 14px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);display:flex;flex-direction:column;justify-content:center;line-height:1.2}
+.V3 .ch span{font-size:12px;color:var(--mnight);font-weight:600}.V3 .ch b{font-size:15px;font-weight:800}
+.V3 .sheet{background:var(--bg);border-radius:26px 26px 0 0;margin-top:20px;padding:14px 16px 20px;min-height:520px;color:var(--ink)}
+.V3 .tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--line);margin:0 -16px 4px;padding:0 16px}
+.V3 .tabs span{min-height:46px;display:inline-flex;align-items:center;padding:0 14px;font-weight:700;color:var(--muted);position:relative}
+.V3 .tabs span.on{color:var(--ink)}.V3 .tabs span.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1.5px;height:3px;border-radius:3px;background:var(--primary)}
+.V3 .card{background:var(--card);border-radius:18px;border:1px solid var(--line)}
+.V3 h2{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.V3 .row{display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 0;border-bottom:1px solid var(--line)}
+.V3 .row:last-child{border-bottom:0}
+.V3 .grow{flex:1;min-width:0}.V3 .t{font-weight:700}.V3 .s{font-size:13px;color:var(--muted);font-weight:500}
+.V3 .amt{font-weight:800;white-space:nowrap}
+.V3 .neg{color:var(--spend)}.V3 .pos{color:var(--save)}
+.V3 .av{width:40px;height:40px;border-radius:50%;background:var(--soft);color:#3A33B8;display:grid;place-items:center;font-weight:800;flex:none}
+.V3 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.V3 .stat{padding:12px 14px}.V3 .stat .v{font-size:22px;font-weight:800;margin-top:2px}
+.V3 .cap{font-size:13px;color:var(--muted);font-weight:600}
+.V3 .due{margin-top:12px;padding:6px 14px}
+.V3 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--soft);color:#2F29A8;font-weight:800;font-size:14px}
+.V3 .btn.dk{background:#14122B;color:#fff;min-height:54px;border-radius:16px;font-size:17px;width:100%}
+.V3 .link{color:var(--primary);font-weight:800;font-size:14px}
+.V3 nav.bn{display:grid;grid-template-columns:1fr 1fr 80px 1fr 1fr;align-items:center;background:#fff;border-top:1px solid var(--line);padding:6px 4px 14px;min-height:72px;position:relative;z-index:2}
+.V3 nav.bn a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#5E6275;font-size:12px;font-weight:700;min-height:54px;justify-content:center}
+.V3 nav.bn a.on{color:var(--primary)}
+.V3 nav.bn .fab{width:58px;height:58px;border-radius:50%;background:#14122B;color:#fff;display:grid;place-items:center;margin:-30px auto 0;box-shadow:0 0 0 5px #fff}
+.V3 .field{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.5);border-radius:16px;padding:14px;min-height:100px;font-size:19px;font-weight:600;line-height:1.35;color:#fff}
+.V3 .caret{display:inline-block;width:2px;height:1.1em;background:#B7B1FF;vertical-align:-3px}
+.V3 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.V3 .cat{min-height:76px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:13px}
+.V3 .cat.on{border-color:var(--primary);background:var(--soft);color:#2F29A8}
+.V3 .cat .ic{width:22px;height:22px}
+.V3 .acc{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.V3 .acc span{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:14px}
+.V3 .acc span.on{border-color:var(--primary);background:var(--soft);color:#2F29A8}
+.V3 .share{display:flex;gap:3px;height:14px;border-radius:7px;overflow:hidden;margin-top:14px}
+.V3 .share i{display:block}
+</style>
+<figure class="phone"><figcaption>Home</figcaption>
+<div class="screen V3"><div class="scroll">
+ <div class="dark"><div class="bar1"><span class="brand">Spend Wise</span><span style="display:flex;gap:8px;align-items:center"><span class="opill">November <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><span class="obtn"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><i class="dot"></i></span></span></div>
+  <div class="lbl" style="margin-top:12px">Safe to spend</div><div class="big">₹3,910</div><div class="sub">of ₹17,910 in bank and cash, after ₹11,000 due and ₹3,000 held for others</div>
+  <div class="chips"><div class="ch"><span>HDFC Bank</span><b>₹14,200</b></div><div class="ch"><span>Indian Bank</span><b>₹3,190</b></div><div class="ch"><span>Cash</span><b>₹520</b></div><div class="ch"><span>Amazon Pay, apart</span><b>₹205</b></div></div></div>
+ <div class="sheet"><div class="tabs"><span class="on">Overview</span><span>Spent</span><span>Saved</span></div>
+  <div class="pair"><div class="card stat"><span class="cap">Spent this month</span><div class="v neg">₹1,080</div></div><div class="card stat"><span class="cap">Saved this month</span><div class="v pos">₹0</div></div></div>
+  <div class="card due"><div class="row"><span class="av" style="background:#FFF1D1;color:#8A5A00"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><div class="grow"><div class="t">Seettu</div><div class="s">Tue 25 Nov, in 2 days</div></div><span class="amt">₹10,000</span></div>
+   <div class="row"><span class="av" style="background:#FFF1D1;color:#8A5A00"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><div class="grow"><div class="t">Recharges</div><div class="s">Fri 28 Nov, in 5 days</div></div><span class="amt">₹1,000</span></div></div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 8px"><h2>Recent entries</h2><span class="link">See all</span></div>
+  <div class="card" style="padding:0 14px"><div class="row"><span class="av">R</span><div class="grow"><div class="t">Recharge</div><div class="s">Indian Bank, Bills</div></div><span class="amt neg">−₹200</span></div>
+   <div class="row"><span class="av">R</span><div class="grow"><div class="t">Reward</div><div class="s">Amazon Pay</div></div><span class="amt pos">+₹25</span></div>
+   <div class="row"><span class="av">S</span><div class="grow"><div class="t">Sent by Father</div><div class="s">Money held for someone</div></div><span class="amt">₹3,000</span></div>
+   <div class="row"><span class="av">L</span><div class="grow"><div class="t">Lunch</div><div class="s">Cash, Food</div></div><span class="amt neg">−₹120</span></div></div></div>
+</div>
+<nav class="bn"><a class="on"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Home</a><a><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Entries</a><span class="fab" aria-label="Add entry"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span><a><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>People</a><a><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Insights</a></nav></div></figure>
+<figure class="phone"><figcaption>Add an entry, pick the category and account</figcaption>
+<div class="screen V3"><div class="scroll">
+ <div class="dark" style="padding-bottom:18px"><div class="bar1"><span class="obtn"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></span><b>Add entry</b><span class="obtn" aria-label="Speak"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></span></div>
+  <div class="field" style="margin-top:8px">tea 20, petrol 100<span class="caret"></span></div>
+  <div class="sub" style="margin-top:8px">2 entries found, total <b style="color:#fff">−₹120</b></div></div>
+ <div class="sheet" style="margin-top:6px;min-height:640px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 2px"><h2>Tea</h2><span class="cap">Category</span></div>
+  <div class="grid"><span class="cat on"><svg class="ic"><use href="#i-food"/></svg>Food</span><span class="cat"><svg class="ic"><use href="#i-sparkle"/></svg>Snacks</span><span class="cat"><svg class="ic"><use href="#i-clock"/></svg>Tea</span><span class="cat"><svg class="ic"><use href="#i-bus"/></svg>Transport</span><span class="cat"><svg class="ic"><use href="#i-bill"/></svg>Bills</span><span class="cat"><svg class="ic"><use href="#i-cash"/></svg>Shopping</span><span class="cat"><svg class="ic"><use href="#i-pig"/></svg>Seettu</span><span class="cat"><svg class="ic"><use href="#i-plus"/></svg>New</span></div>
+  <div style="margin:20px 2px 0;display:flex;justify-content:space-between"><h2>Paid from</h2><span class="cap">Balance after: ₹3,070</span></div>
+  <div class="acc"><span>HDFC Bank</span><span class="on">Indian Bank</span><span>Cash</span></div>
+  <div class="card" style="margin-top:16px;padding:0 14px"><div class="row"><div class="grow"><div class="t">Tea</div><div class="s">Food › Tea, Cash</div></div><span class="amt neg">−₹20</span></div><div class="row"><div class="grow"><div class="t">Petrol</div><div class="s">Transport › Petrol, Indian Bank</div></div><span class="amt neg">−₹100</span></div></div>
+  <div style="margin-top:18px"><span class="btn dk">Save 2 entries</span></div></div></div></div></figure>
+<figure class="phone"><figcaption>Insights</figcaption>
+<div class="screen V3"><div class="scroll">
+ <div class="dark" style="padding-bottom:6px"><div class="bar1"><span class="brand">Insights</span><span class="opill"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>November<svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></span></div>
+  <div class="lbl" style="margin-top:10px">Spent this month</div><div class="big" style="font-size:48px">₹1,080</div>
+  <div class="share"><i style="flex:72;background:#F5C04A"></i><i style="flex:19;background:#8E86FF"></i><i style="flex:9;background:#4CC9C0"></i></div>
+  <div class="sub" style="margin:10px 0 0">Food is 72% of your spending.</div></div>
+ <div class="sheet" style="min-height:560px"><div class="tabs"><span class="on">By category</span><span>By account</span></div>
+  <div class="card" style="margin-top:12px;padding:0 14px"><div class="row"><span class="av" style="background:#FFF1D1;color:#8A5A00"><svg class="ic" aria-hidden="true"><use href="#i-food"/></svg></span><div class="grow"><div class="t">Food</div><div class="s">72%, 3 entries inside</div></div><span class="amt">₹780</span><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></div>
+   <div class="row"><span class="av"><svg class="ic" aria-hidden="true"><use href="#i-bill"/></svg></span><div class="grow"><div class="t">Bills</div><div class="s">19%, 1 entry inside</div></div><span class="amt">₹200</span><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></div>
+   <div class="row"><span class="av" style="background:#D9F3F0;color:#0A6B63"><svg class="ic" aria-hidden="true"><use href="#i-bus"/></svg></span><div class="grow"><div class="t">Transport</div><div class="s">9%, 1 entry inside</div></div><span class="amt">₹100</span><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></div></div>
+  <p class="cap" style="margin:14px 4px 0;max-width:42ch;font-weight:500">Only real spending is counted. Transfers, seettu, family money and lending are left out.</p></div></div>
+<nav class="bn"><a><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Home</a><a><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Entries</a><span class="fab" aria-label="Add entry"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span><a><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>People</a><a class="on"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Insights</a></nav></div></figure>
+</main>
+<div class="notes">
+<section><h2>Idea</h2><ul><li>Taken from reference 4: a dark, quiet top that holds the number and the accounts, and a light sheet below that holds the work.</li><li>The dark area is one colour, with no gradient. It answers the question in the first 300 px; the sheet is for reading and tapping.</li></ul></section>
+<section><h2>Palette</h2><div class="swatches"><span><i style="background:#1B1740"></i>night #1B1740</span><span><i style="background:#F4F4F9"></i>sheet #F4F4F9</span><span><i style="background:#FFFFFF"></i>card #FFFFFF</span><span><i style="background:#14122B"></i>ink #14122B</span><span><i style="background:#4F46E5"></i>indigo #4F46E5</span><span><i style="background:#C4263F"></i>spend #C4263F</span><span><i style="background:#0A7A55"></i>save #0A7A55</span></div></section>
+<section><h2>Type, shape, navigation</h2><ul><li>Manrope, 56 / 22 / 17 / 15 / 13 px, weights 600 to 800.</li><li>Radius 12 to 18 px on cards, 26 px on the sheet. Outlined pills on the dark area.</li><li>Underlined tabs inside the sheet, raised dark Add button in the bar.</li></ul></section>
+<section><h2>Distinct moves</h2><ul><li>Account chips under the number, so every balance is visible without scrolling (reference 4).</li><li>A category grid with the account row, as the way to fix a parsed entry (reference 4's add screen, adapted: the entry is still a sentence).</li><li>A single share bar on dark for Insights.</li></ul></section>
+<section><h2>Trade-offs</h2><ul><li>Gives the app the strongest first impression, and keeps the main number big.</li><li>Dark top plus light sheet needs two sets of contrast checks, and the status colours must be tuned for both.</li></ul></section></div>
+</body></html>

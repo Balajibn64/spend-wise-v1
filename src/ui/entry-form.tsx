@@ -1,0 +1,112 @@
+import { useId, useState, type ReactNode } from 'react';
+import type { ISODate } from '../domain/dates';
+import type { Entry, EntryType } from '../domain/model';
+import type { Paise } from '../domain/money';
+import type { EntryInput } from '../domain/validate';
+import { AppError } from '../data/repository';
+import { useApp } from './app-context';
+import { AccountOptions, CategoryOptions, Field, Select, Sheet, Toggle } from './components';
+import { parseRupeesInput, toInputText } from './format';
+import { AmountInput } from './calculator';
+
+/** What the Edit screen works with: text as typed, so the user can fix it before it is checked. */
+export interface Draft {
+  type: EntryType;
+  amountText: string;
+  description: string;
+  categoryId: string;
+  accountId: string;
+  toAccountId: string;
+  date: ISODate;
+  personName: string;
+  split: boolean;
+  othersShareText: string;
+}
+
+const EDITABLE_TYPES: EntryType[] = ['expense', 'income', 'family_support', 'reward', 'transfer', 'lend', 'repayment', 'pass_through_in'];
+const LABELS: Partial<Record<EntryType, string>> = {
+  expense: 'Expense', income: 'Income', family_support: 'Family support', reward: 'Reward', transfer: 'Transfer', lend: 'Lent to someone',
+  repayment: 'Repayment received', pass_through_in: 'Money sent to hold for someone',
+};
+const NEEDS_PERSON: EntryType[] = ['lend', 'repayment', 'pass_through_in'];
+
+export function draftFromEntry(e: Entry, people: { id: string; name: string }[]): Draft {
+  return {
+    type: e.type, amountText: toInputText(e.amount), description: e.description, categoryId: e.categoryId ?? '',
+    accountId: e.accountId ?? '', toAccountId: e.toAccountId ?? '', date: e.date,
+    personName: people.find((p) => p.id === e.personId)?.name ?? '', split: (e.othersShare ?? 0) > 0,
+    othersShareText: e.othersShare ? toInputText(e.othersShare) : '',
+  };
+}
+
+/** Check the draft and turn it into a real entry. Creates the person if they are new. */
+export async function draftToInput(d: Draft, resolvePerson: (name: string) => Promise<string>): Promise<EntryInput> {
+  const amount = parseRupeesInput(d.amountText);
+  if (amount === null) throw new AppError('Enter an amount above ₹0.');
+  let othersShare: Paise | undefined;
+  if (d.type === 'expense' && d.split) {
+    const s = parseRupeesInput(d.othersShareText, { allowZero: true });
+    if (s === null) throw new AppError('Enter their share as an amount.');
+    othersShare = s;
+  }
+  const needsPerson = NEEDS_PERSON.includes(d.type) || (othersShare ?? 0) > 0;
+  const personId = needsPerson ? await resolvePerson(d.personName) : undefined;
+  return {
+    type: d.type, date: d.date, amount, description: d.description,
+    ...(d.type === 'set_aside' || d.type === 'fund_release' ? {} : { accountId: d.accountId }),
+    ...(d.type === 'transfer' ? { toAccountId: d.toAccountId } : {}),
+    ...(d.type === 'expense' && d.categoryId ? { categoryId: d.categoryId } : {}),
+    ...(personId ? { personId } : {}),
+    ...(othersShare !== undefined ? { othersShare } : {}),
+  };
+}
+
+export function EditSheet({ title, initial, onSave, onDelete, deleteLabel = 'Delete', onClose }: {
+  title: string; initial: Draft; onSave: (d: Draft) => Promise<void>; onDelete?: () => Promise<void>; deleteLabel?: string; onClose: () => void;
+}): ReactNode {
+  const { accounts, categories, peopleList, run } = useApp();
+  const [d, setD] = useState<Draft>(initial);
+  const [busy, setBusy] = useState(false);
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]): void => setD((x) => ({ ...x, [k]: v }));
+  const amount = parseRupeesInput(d.amountText);
+  const share = d.split ? parseRupeesInput(d.othersShareText, { allowZero: true }) : 0;
+  const yours = amount !== null && share !== null && share <= amount ? amount - share : null;
+  const listId = `people-${useId()}`;
+
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <Field label="Amount, in rupees">
+        <AmountInput className="fx amount-field" value={d.amountText} onChange={(v) => set('amountText', v)} />
+      </Field>
+      <Field label="What for"><input className="fx" maxLength={200} value={d.description} onChange={(e) => set('description', e.target.value)} /></Field>
+      <Field label="Type"><Select value={d.type} onChange={(v) => set('type', v as EntryType)}>{EDITABLE_TYPES.map((t) => <option key={t} value={t}>{LABELS[t]}</option>)}</Select></Field>
+      {d.type === 'expense' && <Field label="Category"><Select value={d.categoryId} onChange={(v) => set('categoryId', v)}><option value="">No category</option><CategoryOptions categories={categories} /></Select></Field>}
+      <div className="two">
+        <Field label={d.type === 'transfer' ? 'From' : d.type === 'expense' || d.type === 'lend' ? 'Paid from' : 'Into'}><Select value={d.accountId} onChange={(v) => set('accountId', v)}><AccountOptions accounts={accounts} /></Select></Field>
+        <Field label="Date"><input className="fx" type="date" value={d.date} max="2100-12-31" onChange={(e) => set('date', e.target.value)} /></Field>
+      </div>
+      {d.type === 'transfer' && <Field label="To"><Select value={d.toAccountId} onChange={(v) => set('toAccountId', v)}><option value="">Choose</option><AccountOptions accounts={accounts} /></Select></Field>}
+      {NEEDS_PERSON.includes(d.type) && (
+        <Field label="Person"><input className="fx" list={listId} maxLength={60} value={d.personName} onChange={(e) => set('personName', e.target.value)} /></Field>
+      )}
+      {d.type === 'expense' && (
+        <>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 16, gap: 12 }}>
+            <span>Someone else paid part of this</span><Toggle on={d.split} onChange={(v) => set('split', v)} label="Someone else paid part of this" />
+          </div>
+          {d.split && (
+            <div className="two">
+              <Field label="Who"><input className="fx" list={listId} maxLength={60} value={d.personName} onChange={(e) => set('personName', e.target.value)} /></Field>
+              <Field label="Their share"><AmountInput className="fx" value={d.othersShareText} onChange={(v) => set('othersShareText', v)} /></Field>
+            </div>
+          )}
+          {d.split && yours !== null && <div className="banner" style={{ display: 'block', marginTop: 12 }}>Your share is <b style={{ color: 'var(--text)' }}>₹{yours / 100}</b>.</div>}
+        </>
+      )}
+      <datalist id={listId}>{peopleList.map((p) => <option key={p.id} value={p.name} />)}</datalist>
+      <button type="button" className="btn primary block" style={{ marginTop: 16 }} disabled={busy}
+        onClick={() => { setBusy(true); void run(() => onSave(d)).finally(() => setBusy(false)); }}>Save</button>
+      {onDelete && <button type="button" className="btn danger block" style={{ marginTop: 10 }} onClick={() => void run(onDelete)}>{deleteLabel}</button>}
+    </Sheet>
+  );
+}

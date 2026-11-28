@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C. Editorial and typography-led</title>
+<style>@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/public-sans-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/public-sans-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/manrope-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/manrope-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(fonts/newsreader-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(fonts/newsreader-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/hanken-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/hanken-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Urbanist';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/urbanist-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Urbanist';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/urbanist-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}</style>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0}
+html{background:#E9EBEF;color:#161A22;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:28px 20px 56px}
+.page-h{max-width:1320px;margin:0 auto 22px}
+.page-h .tag{font-size:13px;color:#4A5262;margin-bottom:4px}
+.page-h h1{font-size:26px;line-height:1.2;letter-spacing:-.01em}
+.page-h p{max-width:70ch;margin-top:8px;color:#3B4352}
+.page-h nav{margin-top:12px;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.page-h nav a{color:#1F3FBF}
+.stage{max-width:1320px;margin:0 auto;display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+figure.phone{width:390px;flex:none}
+figure.phone figcaption{font-size:13px;color:#4A5262;margin:0 0 8px 4px}
+.screen{position:relative;width:390px;height:812px;overflow:hidden;border-radius:30px;border:1px solid rgba(0,0,0,.14);box-shadow:0 20px 40px -24px rgba(0,0,0,.35);display:flex;flex-direction:column;isolation:isolate}
+.screen .scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.screen .scroll::-webkit-scrollbar{display:none}
+.notes{max-width:1320px;margin:28px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.notes section{background:#F7F8FA;border:1px solid #D7DBE2;border-radius:10px;padding:14px 16px}
+.notes h2{font-size:15px;margin-bottom:6px}
+.notes ul{padding-left:18px;font-size:14px;color:#2B3240}
+.notes li+li{margin-top:3px}
+.swatches{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.swatches span{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:#fff;border:1px solid #D7DBE2;border-radius:6px;padding:2px 8px 2px 4px}
+.swatches i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.2)}
+</style>
+
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="17" cy="14.5" r="1"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 12h.01M17.5 12h.01"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+<symbol id="i-food" viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v6M9 3v6M17 21V3c-2.5 1.5-3.5 4-3.5 7 0 2 1 3 3.5 3"/></symbol>
+<symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16M8 20v-3M16 20v-3M7.5 14h.01M16.5 14h.01"/></symbol>
+<symbol id="i-bill" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+<symbol id="i-pig" viewBox="0 0 24 24"><path d="M5 11a7 6 0 0 1 12.5-3.5H20v3l-1 1a6 6 0 0 1-1 3v3h-3v-2H9v2H6v-3.5A6 6 0 0 1 5 11z"/><path d="M15 10.5h.01"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M3 15h4l4 2.5h5a2 2 0 0 0 0-4h-3M7 15v5M11 17.5 17 20l4-3V11"/><circle cx="15" cy="6" r="3"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</defs></svg>
+<header class="page-h"><div class="tag">Direction C of four</div><h1>C. Editorial and typography-led</h1><p>The answer is a sentence with one very large serif number. Type and rules do the work of cards and icons.</p><nav><a href="index.html">Compare all four</a></nav></header>
+<main class="stage">
+
+<style>
+.C{--paper:#F7F8FA;--ink:#0D1117;--muted:#4F5867;--rule:#BFC5CF;--hair:#E1E4EA;--link:#16356B;--spend:#A61B33;--save:#0B6B48;
+ background:var(--paper);color:var(--ink);font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.C *{font-family:inherit}
+.C .serif{font-family:"Newsreader",Georgia,serif;font-optical-sizing:auto}
+.C .ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.C .pad{padding:0 22px}
+.C .top{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:6px 22px 0}
+.C .brand{font-family:"Newsreader",serif;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.C .tl{font-size:14px;font-weight:600;color:var(--link);text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.C .lead{font-family:"Newsreader",serif;font-size:21px;color:var(--muted);margin-top:14px;padding:0 22px}
+.C .big{font-family:"Newsreader",serif;font-size:76px;font-weight:500;letter-spacing:-.035em;line-height:1.02;padding:0 20px}
+.C .para{padding:8px 22px 0;font-size:16px;line-height:1.55;max-width:34ch;color:#232A36}
+.C .neg{color:var(--spend)}.C .pos{color:var(--save)}
+.C b{font-weight:700}
+.C h2{font-family:"Newsreader",serif;font-size:26px;font-weight:600;letter-spacing:-.015em;line-height:1.15}
+.C .sec{margin:30px 22px 0;padding-top:12px;border-top:2px solid var(--ink)}
+.C .sec h2{margin-bottom:6px}
+.C .lead-row{display:flex;align-items:baseline;gap:8px;padding:10px 0;min-height:48px}
+.C .lead-row .l{flex:0 1 auto}
+.C .lead-row .dots{flex:1;border-bottom:1px dotted #8A93A3;transform:translateY(-4px);min-width:16px}
+.C .lead-row .v{font-weight:700}
+.C .small{font-size:13px;color:var(--muted)}
+.C .due{padding:12px 0;border-bottom:1px solid var(--hair)}
+.C .due:last-child{border-bottom:0}
+.C .due .a{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.C .due .name{font-family:"Newsreader",serif;font-size:20px;font-weight:600}
+.C nav.tabs{display:grid;grid-template-columns:repeat(4,1fr) 56px;align-items:end;border-top:2px solid var(--ink);background:var(--paper);padding:0 10px 14px;min-height:66px}
+.C nav.tabs a{display:flex;align-items:center;justify-content:center;min-height:52px;font-size:15px;font-weight:600;color:var(--muted);position:relative}
+.C nav.tabs a.on{color:var(--ink)}
+.C nav.tabs a.on::after{content:"";position:absolute;left:18%;right:18%;top:-2px;height:4px;background:var(--ink)}
+.C nav.tabs .add{width:44px;height:44px;margin:0 0 4px auto;background:var(--link);color:#fff;border-radius:4px;display:grid;place-items:center}
+.C .say{font-family:"Newsreader",serif;font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.C .input{font-family:"Newsreader",serif;font-size:26px;line-height:1.25;border-bottom:2px solid var(--ink);padding:10px 0 12px;min-height:110px}
+.C .caret{display:inline-block;width:2px;height:1em;background:var(--link);vertical-align:-3px}
+.C .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;background:var(--link);color:#fff;border-radius:4px;font-weight:700;font-size:16px}
+.C .btn.block{width:100%}
+.C .rank{padding:14px 0;border-bottom:1px solid var(--hair)}
+.C .rank:last-of-type{border-bottom:0}
+.C .rank .a{display:flex;justify-content:space-between;align-items:baseline}
+.C .rank .name{font-family:"Newsreader",serif;font-size:22px;font-weight:600}
+.C .rule{height:3px;background:var(--ink);margin-top:8px}
+.C .rank .m{font-size:13px;color:var(--muted);margin-top:3px}
+</style>
+<figure class="phone"><figcaption>Home</figcaption>
+<div class="screen C"><div class="scroll">
+ <div class="top"><span class="brand">Spend Wise</span><span style="display:flex;gap:16px"><span class="tl">Alerts (1)</span><span class="tl">Settings</span></span></div>
+ <div class="lead">You can safely spend</div>
+ <div class="big">₹3,910</div>
+ <p class="para">That is <b>₹17,910</b> in bank and cash, less <b>₹11,000</b> still to pay this month and <b>₹3,000</b> you are holding for others.</p>
+ <div class="sec"><h2>Coming up</h2>
+  <div class="due"><div class="a"><span class="name">Seettu</span><b>₹10,000</b></div><div class="small">Tuesday 25 November, in 2 days</div><span class="tl">Enter amount</span></div>
+  <div class="due"><div class="a"><span class="name">Recharges</span><b>₹1,000</b></div><div class="small">Friday 28 November, in 5 days</div><span class="tl">Mark paid</span></div></div>
+ <div class="sec"><h2>This month</h2>
+  <p style="font-size:17px;line-height:1.5;padding:4px 0 8px">You have spent <b class="neg">₹1,080</b> and saved <b class="pos">₹0</b>.</p></div>
+ <div class="sec"><h2>Accounts</h2>
+  <div class="lead-row"><span class="l">HDFC Bank</span><span class="dots"></span><span class="v">₹14,200</span></div>
+  <div class="lead-row"><span class="l">Indian Bank</span><span class="dots"></span><span class="v">₹3,190</span></div>
+  <div class="lead-row"><span class="l">Cash</span><span class="dots"></span><span class="v">₹520</span></div>
+  <div class="lead-row" style="border-top:1px solid var(--hair);margin-top:6px"><span class="l">Amazon Pay <span class="small">kept separate</span></span><span class="dots"></span><span class="v">₹205</span></div></div>
+ <div class="sec"><h2>People and savings</h2>
+  <p style="font-size:16px;line-height:1.6;padding:4px 0 6px">Ravi owes you <b>₹2,000</b>. You hold <b>₹3,000</b> for Father. Your Emergency fund is at <b>₹0</b> of ₹10,000.</p>
+  <span class="tl">Open People</span></div>
+ <div class="sec" style="margin-bottom:28px"><h2>Recent</h2>
+  <div class="lead-row"><span class="l">Recharge<span class="small"> &nbsp;Bills</span></span><span class="dots"></span><span class="v neg">−₹200</span></div>
+  <div class="lead-row"><span class="l">Reward<span class="small"> &nbsp;Amazon Pay</span></span><span class="dots"></span><span class="v pos">+₹25</span></div>
+  <div class="lead-row"><span class="l">Sent by Father<span class="small"> &nbsp;held for him</span></span><span class="dots"></span><span class="v">₹3,000</span></div>
+  <div class="lead-row"><span class="l">Lunch<span class="small"> &nbsp;Food</span></span><span class="dots"></span><span class="v neg">−₹120</span></div>
+  <span class="tl">See all entries</span></div>
+</div>
+<nav class="tabs"><a class="on">Home</a><a>Entries</a><a>People</a><a>Insights</a><span class="add" aria-label="Add entry"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span></nav></div></figure>
+<figure class="phone"><figcaption>Add an entry, preview before saving</figcaption>
+<div class="screen C"><div class="scroll">
+ <div class="top"><span class="tl" style="margin-left:-4px">Cancel</span></div>
+ <div class="pad" style="margin-top:6px"><div class="say">What did you spend?</div>
+  <div class="small" style="margin-top:8px">Type or say it in your own words. Several items at once are fine.</div>
+  <div class="input" style="margin-top:18px">tea 20, petrol 100<span class="caret"></span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="tl"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>&nbsp;Speak instead</span><span class="small">Paid from <u>Indian Bank</u>, today</span></div></div>
+ <div class="sec"><h2>We read two entries</h2>
+  <div class="lead-row"><span class="l">Tea<span class="small"> &nbsp;Food, Tea</span></span><span class="dots"></span><span class="v neg">−₹20</span></div>
+  <div class="lead-row"><span class="l">Petrol<span class="small"> &nbsp;Transport, Petrol</span></span><span class="dots"></span><span class="v neg">−₹100</span></div>
+  <div class="lead-row" style="border-top:1px solid var(--ink);margin-top:6px"><span class="l"><b>Total spending</b></span><span class="dots"></span><span class="v neg">−₹120</span></div>
+  <div class="small" style="margin-top:6px">Tap any line to change its category or account.</div></div>
+</div>
+<div style="padding:12px 22px 22px;border-top:2px solid var(--ink)"><span class="btn block">Save two entries</span></div></div></figure>
+<figure class="phone"><figcaption>Insights</figcaption>
+<div class="screen C"><div class="scroll">
+ <div class="top"><span class="brand">Insights</span><span style="display:flex;gap:6px;align-items:center"><span class="tl">Earlier</span><b>November</b><span class="tl" style="color:#8A93A3;text-decoration:none">Later</span></span></div>
+ <div class="lead">Where November went</div>
+ <div class="big" style="font-size:64px">₹1,080</div>
+ <p class="para">Food is <b>72 percent</b> of what you spent. Nothing else comes close.</p>
+ <div class="sec" style="margin-top:22px">
+  <div class="rank"><div class="a"><span class="name">Food</span><b>₹780</b></div><div class="rule" style="width:72%"></div><div class="m">72 percent, three entries</div></div>
+  <div class="rank"><div class="a"><span class="name">Bills</span><b>₹200</b></div><div class="rule" style="width:19%"></div><div class="m">19 percent, one entry</div></div>
+  <div class="rank"><div class="a"><span class="name">Transport</span><b>₹100</b></div><div class="rule" style="width:9%"></div><div class="m">9 percent, one entry</div></div>
+  <p class="small" style="margin:12px 0 26px;max-width:42ch">Only real spending is counted. Moves between your accounts, seettu, family money passing through and lending are left out.</p></div>
+</div>
+<nav class="tabs"><a>Home</a><a>Entries</a><a>People</a><a class="on">Insights</a><span class="add" aria-label="Add entry"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span></nav></div></figure>
+</main>
+<div class="notes">
+<section><h2>Philosophy</h2><ul><li>Say it like a person: the answer to "how much can I spend" is a sentence with a number in it, not a dashboard.</li><li>Type does the work that icons, cards and colour do elsewhere. Rules and whitespace do the structure.</li><li>The memorable thing is one very large serif figure per screen. Everything else is quiet.</li></ul></section>
+<section><h2>Palette</h2><div class="swatches"><span><i style="background:#F7F8FA"></i>paper #F7F8FA</span><span><i style="background:#0D1117"></i>ink #0D1117</span><span><i style="background:#16356B"></i>action navy #16356B</span><span><i style="background:#A61B33"></i>spend #A61B33</span><span><i style="background:#0B6B48"></i>save #0B6B48</span><span><i style="background:#BFC5CF"></i>rule #BFC5CF</span></div></section>
+<section><h2>Type, layout, navigation</h2><ul><li>Newsreader for figures and headings, Hanken Grotesk for body and controls. 76 / 26 / 21 / 16 / 13 px.</li><li>Left-aligned, 22 px gutter, no cards, no icons beyond Add and Speak. Dotted leaders join names to amounts.</li><li>A text-only tab bar with a heavy top rule, and a square Add button.</li></ul></section>
+<section><h2>Components and interaction</h2><ul><li>Underlined text links as actions, one filled navy button per screen, 4 px corners.</li><li>No decorative motion. Expanders and sheets open in 150 ms.</li></ul></section>
+<section><h2>Responsive</h2><ul><li>The measure is capped near 34 characters for paragraphs and 42 for notes. On a wide desktop it stays one column.</li><li>The 76 px figure needs a size cap (about 56 px at 130% text on a 360 px phone) so large amounts such as ₹1,40,000 still fit.</li></ul></section>
+<section><h2>Trade-offs</h2><ul><li>The most distinctive and the least templated.</li><li>Slowest to scan because rows lose their icons, and it breaks on very long amounts unless the figure shrinks.</li></ul></section></div>
+</body></html>

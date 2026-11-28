@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spend Wise – interactive prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  [data-theme="light"] {
+    --bg:#F6F7F4; --surface:#FFFFFF; --surface-2:#EEF0EC; --line:#D5DAD4; --border-strong:#7D8984;
+    --text:#12211C; --muted:#5A6761; --primary:#2338C8; --on-primary:#FFFFFF; --primary-soft:#E8EBFB;
+    --positive:#1C7A52; --warning:#8A5700; --warning-soft:#FBEFD5; --negative:#B73A28; --negative-soft:#FBE9E5; --scrim:rgba(18,33,28,.40);
+  }
+  [data-theme="dark"] {
+    --bg:#0E1512; --surface:#17211C; --surface-2:#1F2B25; --line:#34423B; --border-strong:#6F7D76;
+    --text:#EDF2EE; --muted:#9DABA4; --primary:#8E9BFF; --on-primary:#0B1030; --primary-soft:#1E2656;
+    --positive:#4FC48A; --warning:#E8AE45; --warning-soft:#3A2D10; --negative:#F08A78; --negative-soft:#40201A; --scrim:rgba(0,0,0,.60);
+  }
+  :root { --display:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif; --font:"Instrument Sans",system-ui,-apple-system,sans-serif; --r-sm:4px; --r-md:6px; --r-lg:8px; --r-xl:12px; --r-sheet:16px; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:#DDE0DB; font-family:var(--font); font-size:16px; line-height:1.4; font-variant-numeric:tabular-nums; padding:28px 20px 80px; color:#12211C; }
+  .page { max-width:1000px; margin:0 auto; }
+  .page > header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:14px; align-items:flex-end; margin-bottom:26px; }
+  .page h1 { font-family:var(--display); font-size:1.75rem; letter-spacing:-.02em; line-height:1.15; }
+  .page header p { color:#4a554f; max-width:62ch; margin-top:4px; font-size:.9375rem; }
+  .pick { display:inline-flex; background:#CBD0CA; border-radius:8px; padding:3px; }
+  .pick button { font:inherit; font-size:.875rem; border:0; background:transparent; padding:8px 14px; border-radius:6px; cursor:pointer; color:#33403a; }
+  .pick button[aria-pressed="true"] { background:#fff; font-weight:600; color:#12211C; }
+  .row-screens { margin-bottom:46px; }
+  .row-screens > h2 { font-family:var(--display); font-size:1.125rem; margin-bottom:12px; }
+  .row-screens > h2 small { font-family:var(--font); font-weight:400; font-size:.8125rem; color:#4a554f; margin-left:8px; }
+  .pair { display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start; }
+  .only-light .pair .phone[data-theme="dark"], .only-dark .pair .phone[data-theme="light"] { display:none; }
+
+  /* phone */
+  .phone { width:390px; font-size:.875rem; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:24px; overflow:hidden; position:relative; display:flex; flex-direction:column; }
+  .scr { padding:14px 16px 20px; flex:1; position:relative; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; min-height:40px; }
+  .sec-text { font-size:.8125rem; color:var(--muted); }
+  .ibtn { width:44px; height:44px; display:grid; place-items:center; color:var(--text); position:relative; margin-right:-8px; }
+  .ibtn svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .dotbadge { position:absolute; top:10px; right:10px; width:8px; height:8px; border-radius:50%; background:var(--negative); border:2px solid var(--bg); box-sizing:content-box; }
+  .back { color:var(--primary); font-size:.875rem; font-weight:500; min-height:40px; display:flex; align-items:center; }
+  .title-lg { font-family:var(--display); font-weight:700; font-size:1.375rem; line-height:1.2; letter-spacing:-.02em; }
+  .title { font-family:var(--display); font-weight:700; font-size:1rem; line-height:1.3; letter-spacing:-.01em; }
+  .display { font-family:var(--display); font-weight:700; font-size:2.25rem; line-height:1.1; letter-spacing:-.03em; }
+  .amount { font-family:var(--display); font-weight:700; font-size:.9375rem; line-height:1.2; }
+  .muted { color:var(--muted); } .small { font-size:.875rem; } .cap { font-size:.75rem; font-weight:500; color:var(--muted); }
+  .sect { margin-top:20px; }
+  .sect-h { display:flex; justify-content:space-between; align-items:baseline; }
+  .link { color:var(--primary); font-size:.8125rem; font-weight:500; }
+  .rows .row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; min-height:44px; border-bottom:1px solid var(--line); }
+  .rows .row:last-child { border-bottom:0; }
+  .sub { display:block; font-size:.75rem; color:var(--muted); margin-top:1px; }
+  .amt { font-weight:600; white-space:nowrap; }
+  .amt.neg { color:var(--negative); } .amt.pos { color:var(--positive); } .amt.mut { color:var(--muted); font-weight:500; }
+  .btn { font:inherit; font-size:.875rem; font-weight:600; min-height:40px; padding:0 16px; border-radius:var(--r-lg); border:1.5px solid transparent; display:inline-flex; align-items:center; justify-content:center; gap:8px; white-space:nowrap; }
+  .btn.primary { background:var(--primary); color:var(--on-primary); }
+  .btn.secondary { color:var(--primary); border-color:var(--primary); }
+  .btn.quiet { background:var(--primary-soft); color:var(--primary); }
+  .btn.small { min-height:36px; padding:0 12px; font-size:.8125rem; }
+  .btn.block { width:100%; }
+  .btn svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .fx { width:100%; min-height:40px; padding:7px 11px; font-size:.875rem; border-radius:var(--r-md); border:1.5px solid var(--border-strong); background:var(--surface); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .fx.focus { border-color:var(--primary); outline:2px solid var(--primary); outline-offset:1px; }
+  .fx .chev { color:var(--muted); font-size:.75rem; }
+  .lbl { font-size:.75rem; font-weight:500; color:var(--muted); margin:12px 0 4px; display:block; }
+  .chip { display:inline-flex; align-items:center; min-height:28px; padding:0 10px; border-radius:var(--r-md); border:1px solid var(--border-strong); background:var(--surface); font-size:.8125rem; white-space:nowrap; }
+  .chip.on { background:var(--text); color:var(--bg); border-color:var(--text); }
+  .chip.new { background:var(--warning-soft); color:var(--warning); border-color:transparent; font-weight:600; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .toggle { width:44px; height:26px; border-radius:26px; background:var(--primary); border:1.5px solid var(--primary); position:relative; flex:none; }
+  .toggle::after { content:""; position:absolute; top:4px; left:22px; width:18px; height:18px; border-radius:50%; background:var(--on-primary); }
+  .bar { height:4px; border-radius:2px; background:var(--surface-2); overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--primary); border-radius:2px; }
+  .banner { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--surface-2); border-radius:var(--r-lg); padding:10px 12px; font-size:.8125rem; }
+  .banner b { color:var(--primary); font-weight:600; white-space:nowrap; }
+  .track { position:relative; height:4px; background:var(--line); border-radius:4px; margin:34px 6px 30px; }
+  .track .done { position:absolute; inset:0 auto 0 0; width:69%; background:var(--text); border-radius:4px; }
+  .track .d { position:absolute; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:var(--bg); border:2px solid var(--primary); }
+  .track .d.p { background:var(--muted); border-color:var(--muted); }
+  .track .d u { position:absolute; top:16px; left:50%; transform:translateX(-50%); font-size:.75rem; color:var(--muted); font-weight:500; text-decoration:none; }
+  .track .td { position:absolute; left:69%; top:-20px; width:2px; height:36px; background:var(--text); margin-left:-1px; }
+  .track .td b { position:absolute; top:-17px; left:50%; transform:translateX(-50%); font-size:.75rem; font-weight:600; }
+  .bnav { display:grid; grid-template-columns:repeat(5,1fr); align-items:center; background:var(--surface); border-top:1px solid var(--line); padding:0 6px 4px; height:60px; }
+  .bnav a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:52px; color:var(--muted); font-size:.75rem; font-weight:500; }
+  .bnav .ico { width:44px; height:26px; border-radius:var(--r-lg); display:grid; place-items:center; }
+  .bnav svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .bnav a.on { color:var(--primary); font-weight:600; }
+  .bnav a.on .ico { background:var(--primary-soft); }
+  .bnav a.on svg { fill:currentColor; fill-opacity:.2; }
+  .bnav .add { width:48px; height:48px; margin:-22px auto 0; border-radius:var(--r-xl); background:var(--primary); color:var(--on-primary); border:3px solid var(--surface); display:grid; place-items:center; }
+  .bnav .add svg { width:22px; height:22px; stroke-width:2.2; fill:none; }
+  .savebar { padding:12px 16px 18px; background:var(--bg); border-top:1px solid var(--line); }
+  .entrybox { margin-top:12px; background:var(--surface); border:1.5px solid var(--primary); border-radius:var(--r-lg); padding:12px 14px; min-height:84px; font-size:1rem; line-height:1.35; }
+  .caret { display:inline-block; width:2px; height:1.05em; background:var(--primary); vertical-align:-3px; margin-left:1px; }
+  .item { display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+  .item:last-child { border-bottom:0; }
+  .item .nm { font-weight:500; } .item .nm .sub { font-weight:400; }
+  .toggle.off { background:var(--surface-2); border-color:var(--border-strong); }
+  .toggle.off::after { left:4px; background:var(--border-strong); }
+  .btn.danger { color:var(--negative); border-color:var(--negative); }
+  .toast { display:flex; justify-content:space-between; align-items:center; gap:12px; background:var(--text); color:var(--bg); border-radius:var(--r-md); padding:10px 14px; font-size:.8125rem; }
+  .toast b { font-weight:600; }
+  .seg { display:flex; background:var(--surface-2); border-radius:var(--r-md); padding:3px; }
+  .seg span { flex:1; text-align:center; padding:8px 6px; border-radius:var(--r-sm); font-size:.8125rem; color:var(--muted); }
+  .seg span.on { background:var(--surface); color:var(--text); font-weight:600; border:1px solid var(--line); padding:7px 5px; }
+  .slider { flex:1; height:4px; background:var(--line); border-radius:2px; position:relative; }
+  .slider i { position:absolute; left:0; top:0; bottom:0; width:30%; background:var(--primary); border-radius:2px; }
+  .slider i::after { content:""; position:absolute; right:-9px; top:-7px; width:18px; height:18px; border-radius:50%; background:var(--primary); border:3px solid var(--bg); box-sizing:border-box; }
+  .mrow { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:5px 0; }
+  .mrow .fx { width:56%; min-height:36px; padding:5px 10px; font-size:.8125rem; }
+  .tbl { border:1px solid var(--border-strong); border-radius:var(--r-md); overflow:hidden; font-size:.75rem; margin-top:6px; }
+  .tbl div { display:grid; grid-template-columns:1.2fr .8fr 1.4fr .8fr; gap:4px; padding:6px 8px; border-bottom:1px solid var(--line); }
+  .tbl div:last-child { border-bottom:0; }
+  .tbl .th { background:var(--surface-2); font-weight:600; color:var(--muted); }
+  .rows .row.attn { border-left:3px solid var(--warning); padding-left:10px; }
+  .errbox { margin-top:12px; background:var(--negative-soft); border-radius:var(--r-lg); padding:10px 12px; font-size:.8125rem; }
+  .errbox b { color:var(--negative); font-weight:600; }
+  .scrim { position:absolute; inset:0; background:var(--scrim); }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:var(--surface); border-radius:var(--r-sheet) var(--r-sheet) 0 0; border-top:1px solid var(--line); padding:12px 16px 22px; }
+  .grip { width:40px; height:4px; border-radius:4px; background:var(--border-strong); margin:0 auto 12px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .daylabel { font-size:.75rem; font-weight:600; color:var(--muted); margin:16px 0 2px; }
+  .indent { padding-left:16px; }
+  .search { display:flex; align-items:center; gap:8px; min-height:40px; padding:0 12px; border:1.5px solid var(--border-strong); border-radius:var(--r-md); background:var(--surface); color:var(--muted); margin-top:10px; }
+  .search svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; }
+  .monthnav { display:flex; align-items:center; gap:4px; font-weight:600; font-size:.875rem; }
+  .monthnav span { color:var(--muted); width:28px; text-align:center; }
+  @media (max-width:420px) { .phone { width:100%; } }
+
+  body { background:#DDE0DB; padding:20px 16px 40px; }
+  .shell { max-width:420px; margin:0 auto; }
+  .tools { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+  .tools h1 { font-family:var(--display); font-size:1.125rem; margin-right:auto; letter-spacing:-.01em; }
+  .tools button { font:inherit; font-size:.8125rem; border:1px solid #9aa59f; background:#fff; border-radius:8px; padding:7px 12px; cursor:pointer; color:#12211C; }
+  .hint { font-size:.8125rem; color:#4a554f; margin-bottom:12px; max-width:60ch; }
+  #app.phone { width:390px; height:790px; max-width:100%; margin:0 auto; }
+  .content { flex:1; overflow-y:auto; overflow-x:hidden; }
+  textarea.entrybox { font:inherit; font-size:1rem; color:var(--text); width:100%; resize:none; outline:none; display:block; }
+  input.fx { font:inherit; color:var(--text); }
+  [data-go],[data-tab],[data-act],[data-sheet],[data-close],[data-back],[data-fill],[data-toggle],[data-theme-set],[data-scale-set] { cursor:pointer; }
+  .toastwrap { position:absolute; left:12px; right:12px; bottom:68px; z-index:6; }
+  .scrim { z-index:3; } .sheet { z-index:4; }
+  .content::-webkit-scrollbar { display:none; } .content { scrollbar-width:none; }
+  .phone .bnav { flex:none; }
+  .savebar { flex:none; }
+  @media (max-width:440px) {
+    body { padding:0; } .shell { max-width:none; }
+    .tools { padding:8px 12px 0; margin:0 0 6px; } .hint { display:none; }
+    #app.phone { width:100%; height:calc(100dvh - 48px); border-radius:0; border:0; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="tools"><h1>Spend Wise prototype</h1><button id="restart">Restart</button><button id="first">First run</button></div>
+  <p class="hint">Tap through it like the real app. Try: add "20 for tea, 100 for petrol, 200 for crackers" (or tap Speak), enter the seettu amount from Upcoming, add a repayment for Ravi, check the Indian Bank balance, switch to dark in Settings, Appearance. Sample data only; nothing is saved.</p>
+  <div id="app" class="phone" data-theme="light"></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const fmt = n => '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN');
+const sgn = n => (n < 0 ? '−' : '+') + fmt(n);
+const NAMES = { hdfc:'HDFC Bank', indian:'Indian Bank', cash:'Cash', amazon:'Amazon Pay' };
+const I = {
+  bell:'<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>',
+  mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
+  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  home:'<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>',
+  entries:'<svg viewBox="0 0 24 24"><path d="M8 7h11M8 12h11M8 17h11"/><circle cx="4.5" cy="7" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="17" r=".6"/></svg>',
+  people:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 5a3.4 3.4 0 010 6M18.5 14.8c1.8.7 2.8 2.3 3 5.2"/></svg>',
+  insights:'<svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+};
+
+function fresh() {
+  return {
+    theme:'system', scale:1, lastBackup:'14 Nov', alertsRead:false,
+    acct:{ hdfc:14200, indian:3150, cash:640, amazon:180 },
+    checked:{ hdfc:'14 Nov', indian:null, cash:null },
+    people:{ ravi:2000, father:-3000, sister:0 },
+    fund:3000, spent:5830, saved:3000, seettuPaid:140000,
+    due:[
+      { id:'seettu', name:'Seettu', day:25, amt:10000, paid:false, when:'25 Nov, in 4 days' },
+      { id:'recharge', name:'Recharges', day:28, amt:1000, paid:false, when:'28 Nov, about ₹1,000' },
+      { id:'emi', name:'Mobile EMI', day:10, amt:4600, paid:true, when:'Paid 10 Nov' },
+      { id:'rent', name:'Rent', day:5, amt:6500, paid:true, when:'Paid 5 Nov' } ],
+    entries:[
+      { id:1, day:'Today, 21 Nov', name:'Crackers', acct:'cash', cat:'Festival', amt:-200, kind:'exp', via:'Voice' },
+      { id:2, day:'Today, 21 Nov', name:'Petrol', acct:'indian', cat:'Transport › Petrol', amt:-100, kind:'exp', via:'Typed' },
+      { id:3, day:'Today, 21 Nov', name:'Tea', acct:'indian', cat:'Food › Tea', amt:-20, kind:'exp', via:'Typed' },
+      { id:4, day:'20 Nov', name:'Father sent for seettu', acct:'hdfc', cat:'Family support', amt:11000, kind:'inc', via:'Typed' },
+      { id:5, day:'20 Nov', name:'HDFC Bank to Indian Bank', acct:'', cat:'Transfer', amt:5000, kind:'tr', via:'Typed' },
+      { id:6, day:'20 Nov', name:'Amazon Pay reward', acct:'amazon', cat:'Reward', amt:25, kind:'inc', via:'Typed' },
+      { id:7, day:'19 Nov', name:'Lunch', acct:'cash', cat:'Food › Eating out', amt:-120, kind:'exp', via:'Typed' },
+      { id:8, day:'19 Nov', name:'Groceries', acct:'indian', cat:'Food › Groceries', amt:-640, kind:'exp', via:'Typed' } ],
+    cats:{ Food:2150, Transport:1400, Bills:1000, Festival:680, Other:600 },
+    foodSub:{ Snacks:900, Groceries:640, Tea:320, 'Eating out':290 },
+    nid:100
+  };
+}
+let S = fresh();
+let stack = [{ v:'home' }], tab = 'home', sheet = null, toast = null, toastT = null, undo = null;
+let draft = { text:'', newCat:null, listening:false };
+let tmp = {};
+
+const dueTotal = () => S.due.filter(d => !d.paid).reduce((a, d) => a + d.amt, 0);
+const heldTotal = () => Object.values(S.people).filter(v => v < 0).reduce((a, v) => a - v, 0);
+const owedTotal = () => Object.values(S.people).filter(v => v > 0).reduce((a, v) => a + v, 0);
+const bankCash = () => S.acct.hdfc + S.acct.indian + S.acct.cash;
+const safe = () => bankCash() - dueTotal() - heldTotal() - S.fund;
+const cur = () => stack[stack.length - 1];
+
+function addEntry(e) {
+  e.id = ++S.nid; e.day = e.day || 'Today, 21 Nov';
+  S.entries.unshift(e);
+  if (e.acct) S.acct[e.acct] += e.amt;
+  if (e.kind === 'exp') { S.spent += -e.amt; const m = e.cat.split(' › ')[0]; S.cats[S.cats[m] !== undefined ? m : 'Other'] += -e.amt; if (m === 'Food') { const sub = e.cat.split(' › ')[1]; if (sub) S.foodSub[sub] = (S.foodSub[sub] || 0) + -e.amt; } }
+  return e;
+}
+function removeEntry(e) {
+  S.entries = S.entries.filter(x => x.id !== e.id);
+  if (e.acct) S.acct[e.acct] -= e.amt;
+  if (e.kind === 'exp') { S.spent -= -e.amt; const m = e.cat.split(' › ')[0]; S.cats[S.cats[m] !== undefined ? m : 'Other'] -= -e.amt; if (m === 'Food') { const sub = e.cat.split(' › ')[1]; if (sub) S.foodSub[sub] -= -e.amt; } }
+}
+function say(msg, undoFn) {
+  toast = msg; undo = undoFn || null; clearTimeout(toastT);
+  toastT = setTimeout(() => { toast = null; render(); }, 4200);
+}
+
+/* ---------- parser for the Add screen ---------- */
+const CATS = [
+  [/tea|coffee/i, 'Food › Tea'], [/snack|samosa|biscuit/i, 'Food › Snacks'], [/lunch|dinner|breakfast|meal|hotel|restaurant/i, 'Food › Eating out'],
+  [/grocer|vegetable|milk/i, 'Food › Groceries'], [/petrol|fuel|diesel/i, 'Transport › Petrol'], [/auto|bus|cab|metro/i, 'Transport › Auto and bus'],
+  [/recharge/i, 'Bills › Recharges'], [/electric|current bill/i, 'Bills › Electricity'], [/medicine|doctor|hospital/i, 'Health'] ];
+function parse(text) {
+  const out = [];
+  text.split(/,|\band\b|\bthen\b|\n/i).forEach(seg => {
+    const m = seg.match(/(\d[\d,]*)/); if (!m) return;
+    const amt = parseInt(m[1].replace(/,/g, ''), 10); if (!amt) return;
+    let name = seg.replace(m[1], ' ').replace(/₹|\brs\.?\b|\brupees?\b|\bfor\b|\bon\b|\bfrom\b|\bcash\b|\bhdfc\b/gi, ' ').replace(/\s+/g, ' ').trim();
+    if (!name) name = 'Spending';
+    name = name.charAt(0).toUpperCase() + name.slice(1);
+    let cat = null; CATS.forEach(([re, c]) => { if (!cat && re.test(seg)) cat = c; });
+    const acct = /\bcash\b/i.test(seg) ? 'cash' : /\bhdfc\b/i.test(seg) ? 'hdfc' : 'indian';
+    out.push({ amt, name, cat, acct, key:name.toLowerCase() });
+  });
+  return out;
+}
+const catOf = it => it.cat || (draft.newCat && draft.newCat[it.key]) || null;
+
+/* ---------- small html helpers ---------- */
+const chev = '<span class="muted" style="font-size:1rem">›</span>';
+const back = t => `<div class="back" data-back>${t}</div>`;
+const nav = () => `<nav class="bnav" aria-label="Main">
+  <a class="${tab==='home'?'on':''}" data-tab="home"><span class="ico">${I.home}</span>Home</a>
+  <a class="${tab==='entries'?'on':''}" data-tab="entries"><span class="ico">${I.entries}</span>Entries</a>
+  <a aria-label="Add entry" data-go="add"><span class="add">${I.plus}</span></a>
+  <a class="${tab==='people'?'on':''}" data-tab="people"><span class="ico">${I.people}</span>People</a>
+  <a class="${tab==='insights'?'on':''}" data-tab="insights"><span class="ico">${I.insights}</span>Insights</a></nav>`;
+const toggle = (id, on) => `<span class="toggle${on ? '' : ' off'}" data-toggle="${id}"></span>`;
+const amtCls = e => e.kind === 'exp' ? 'neg' : (e.kind === 'inc' || e.kind === 'sav') ? 'pos' : 'mut';
+const amtTxt = e => e.kind === 'exp' ? sgn(e.amt) : e.kind === 'inc' ? sgn(e.amt) : fmt(e.amt);
+
+/* ---------- views ---------- */
+const V = {};
+V.home = () => {
+  const s = safe(), dots = [[5, true], [10, true], [25, S.due[0].paid], [28, S.due[1].paid]];
+  const pos = d => ((d - 1) / 29 * 100).toFixed(1);
+  const due = S.due.filter(d => !d.paid);
+  return `<div class="scr">
+    <div class="topbar"><span class="sec-text">Saturday, 21 November</span>
+      <span style="display:flex"><span class="ibtn" data-go="alerts" aria-label="Alerts">${I.bell}${S.alertsRead ? '' : '<i class="dotbadge"></i>'}</span><span class="ibtn" data-go="settings" aria-label="Settings" style="margin-right:-10px">${I.gear}</span></span></div>
+    <div class="sec-text" style="margin-top:14px">Safe to spend</div>
+    <div class="display" style="${s < 0 ? 'color:var(--negative)' : ''}">${s < 0 ? '−' : ''}${fmt(s)}</div>
+    <div class="sec-text" style="margin-top:6px;max-width:34ch">After ${fmt(dueTotal())} due by 30 Nov, ${fmt(heldTotal())} you hold for Father and ${fmt(S.fund)} set aside.</div>
+    <div class="track"><div class="done"></div>
+      ${dots.map(([d, p]) => `<div class="d${p ? ' p' : ''}" style="left:${pos(d)}%"><u>${d}</u></div>`).join('')}
+      <div class="td"><b>Today</b></div></div>
+    ${S.lastBackup === 'Today' ? '' : `<div class="banner" style="margin-top:34px"><span>Last backup was 7 days ago.</span><b data-go="backup">Back up now</b></div>`}
+    <div class="sect" ${S.lastBackup === 'Today' ? 'style="margin-top:34px"' : ''}><div class="sect-h"><span class="title">Accounts</span><span class="sec-text" data-go="accounts">${fmt(bankCash())} in all</span></div>
+      <div class="rows" data-go="accounts">
+        <div class="row"><div>HDFC Bank<span class="sub">Checked ${S.checked.hdfc || 'never'}</span></div><span class="amt">${fmt(S.acct.hdfc)}</span></div>
+        <div class="row"><div>Indian Bank<span class="sub">${S.checked.indian ? 'Checked ' + S.checked.indian : 'Not checked yet'}</span></div><span class="amt">${S.acct.indian < 0 ? '−' : ''}${fmt(S.acct.indian)}</span></div>
+        <div class="row"><div>Cash</div><span class="amt">${fmt(S.acct.cash)}</span></div></div>
+      <div class="cap" style="margin-top:12px">Kept separate</div>
+      <div class="rows" data-go="accounts"><div class="row"><div>Amazon Pay<span class="sub">Rewards balance, not in the total</span></div><span class="amt">${fmt(S.acct.amazon)}</span></div></div></div>
+    <div class="sect"><div class="sect-h"><span class="title">Due soon</span><span class="link" data-go="upcoming">See all</span></div>
+      <div class="rows">${due.length ? due.map(d => `<div class="row" ${d.id === 'seettu' ? 'data-sheet="seettu"' : 'data-go="upcoming"'}><div>${d.name}<span class="sub">${d.when}${d.id === 'seettu' ? '. Amount changes monthly' : ''}</span></div><span class="amt">${fmt(d.amt)}</span></div>`).join('') : '<div class="row"><span class="muted">Nothing due this month.</span></div>'}</div></div>
+    <div class="sect"><div class="sect-h"><span class="title">With other people</span><span class="link" data-tab="people">People</span></div>
+      <div class="rows">${S.people.ravi > 0 ? `<div class="row" data-go="person"><div>Ravi owes you<span class="sub">Lent on 2 Nov</span></div><span class="amt">${fmt(S.people.ravi)}</span></div>` : ''}
+        ${S.people.father < 0 ? `<div class="row" data-go="person" data-p="father"><div>You hold for Father<span class="sub">For the Sangam payment</span></div><span class="amt">${fmt(S.people.father)}</span></div>` : ''}</div></div>
+    <div class="sect"><div class="sect-h"><span class="title">Emergency fund</span><span class="link" data-go="fund">Open</span></div>
+      <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:baseline"><span class="amount">${fmt(S.fund)}</span><span class="sec-text">of ₹10,000</span></div>
+      <div class="bar" style="margin-top:8px"><i style="width:${Math.min(100, S.fund / 100)}%"></i></div>
+      <div class="cap" style="margin-top:6px">Set aside, so it is left out of safe to spend.</div></div>
+    <div class="sect"><div class="title">This month</div>
+      <div class="two" style="margin-top:8px"><div><span class="cap">Spent</span><div class="amount" style="color:var(--negative)">${fmt(S.spent)}</div></div><div><span class="cap">Saved</span><div class="amount" style="color:var(--positive)">${fmt(S.saved)}</div></div></div></div>
+  </div>`;
+};
+
+V.add = () => `<div class="scr">
+    <div class="topbar"><span class="title-lg">Add</span><span class="back" data-back style="color:var(--muted)">Cancel</span></div>
+    <textarea id="addText" class="entrybox" placeholder="Type or speak, for example: 20 rs for tea, 100 for petrol" rows="3">${draft.text}</textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+      <span class="btn quiet small" data-sheet="listen">${I.mic}Speak</span><span class="sec-text">Paid from Indian Bank, today</span></div>
+    <div class="chips" style="margin-top:14px">${[['Tea ₹20','20 for tea'],['Petrol ₹100','100 for petrol'],['Recharge ₹399','399 recharge'],['Auto ₹60','60 auto']].map(([l, t]) => `<span class="chip" data-fill="${t}">${l}</span>`).join('')}</div>
+    <div id="preview"></div></div>
+  <div class="savebar"><span id="saveBtn" class="btn primary block" data-act="saveEntries">Save</span></div>`;
+
+function previewHtml() {
+  const items = parse(draft.text);
+  if (!items.length) return '<div class="sec-text" style="margin-top:24px">Type or speak what you spent. Several items at once work too.</div>';
+  return `<div class="sect"><div class="title">${items.length} ${items.length === 1 ? 'entry' : 'entries'} found</div><div class="rows" style="margin-top:2px">` +
+    items.map(it => { const c = catOf(it); return `<div class="item"><div class="nm">${it.name}<span class="sub">${NAMES[it.acct]}, today</span></div><div style="text-align:right"><span class="amt neg">−${fmt(it.amt)}</span><div style="margin-top:4px">${c ? `<span class="chip">${c}</span>` : `<span class="chip new" data-sheet="newcat" data-key="${it.key}">New category</span>`}</div></div></div>`; }).join('') + '</div></div>';
+}
+function refreshPreview() {
+  const p = $('#preview'); if (!p) return;
+  p.innerHTML = previewHtml();
+  const items = parse(draft.text), b = $('#saveBtn'); if (!b) return;
+  b.textContent = items.length ? `Save ${items.length} ${items.length === 1 ? 'entry' : 'entries'}` : 'Save';
+  b.style.opacity = items.length ? 1 : .45;
+}
+
+V.entries = () => {
+  const days = []; S.entries.forEach(e => { if (!days.includes(e.day)) days.push(e.day); });
+  return `<div class="scr"><div class="topbar"><span class="title-lg">Entries</span></div>
+    <div class="search">${I.search}Search entries</div>
+    <div class="chips" style="margin-top:10px"><span class="chip on">November</span><span class="chip">All accounts</span><span class="chip">All types</span><span class="chip">All categories</span></div>
+    ${days.map(d => `<div class="daylabel">${d}</div><div class="rows">${S.entries.filter(e => e.day === d).map(e => `<div class="row" data-go="entry" data-id="${e.id}"><div class="${e.kind === 'tr' ? 'muted' : ''}">${e.name}<span class="sub">${e.acct ? NAMES[e.acct] + ', ' : ''}${e.cat}</span></div><span class="amt ${amtCls(e)}">${amtTxt(e)}</span></div>`).join('')}</div>`).join('')}</div>`;
+};
+V.entry = () => {
+  const e = S.entries.find(x => x.id === +cur().id); if (!e) return `<div class="scr">${back('‹ Entries')}<div class="sec-text" style="margin-top:14px">This entry was deleted.</div></div>`;
+  return `<div class="scr" style="min-height:520px">${back('‹ Entries')}
+    <div class="title-lg" style="${e.kind === 'exp' ? 'color:var(--negative)' : e.kind === 'inc' || e.kind === 'sav' ? 'color:var(--positive)' : ''}">${e.kind === 'exp' || e.kind === 'inc' ? sgn(e.amt) : fmt(e.amt)}</div>
+    <div class="title" style="margin-top:2px">${e.name}</div>
+    <div class="rows" style="margin-top:12px">
+      <div class="row"><span class="muted">Type</span><span>${{ exp:'Expense', inc:'Income', tr:'Transfer', sav:'Savings' }[e.kind]}</span></div>
+      <div class="row"><span class="muted">Category</span><span>${e.cat}</span></div>
+      <div class="row"><span class="muted">Account</span><span>${e.acct ? NAMES[e.acct] : 'Between accounts'}</span></div>
+      <div class="row"><span class="muted">Date</span><span>${e.day.replace('Today, ', '')}</span></div>
+      <div class="row"><span class="muted">Added by</span><span>${e.via || 'Typed'}</span></div></div>
+    <div style="display:flex;gap:10px;margin-top:16px"><span class="btn primary" data-act="notYet">Edit</span><span class="btn danger" data-act="delEntry" data-id="${e.id}">Delete</span></div></div>`;
+};
+
+V.people = () => `<div class="scr"><div class="topbar"><span class="title-lg">People</span></div>
+  <div class="two" style="margin-top:14px"><div><span class="cap">Owed to you</span><div class="title-lg" style="margin-top:2px">${fmt(owedTotal())}</div></div><div><span class="cap">You hold for others</span><div class="title-lg" style="margin-top:2px">${fmt(heldTotal())}</div></div></div>
+  ${S.people.ravi > 0 ? `<div class="daylabel" style="margin-top:26px">Needs a reminder</div><div class="rows"><div class="row" data-go="person"><div><b style="font-weight:600">Ravi</b><span class="sub">Owes you, lent 19 days ago</span></div><div style="text-align:right"><div class="amt">${fmt(S.people.ravi)}</div><span class="link">Add repayment</span></div></div></div>` : ''}
+  <div class="daylabel">${S.people.ravi > 0 ? 'Everyone else' : 'Everyone'}</div>
+  <div class="rows">${S.people.ravi <= 0 ? `<div class="row" data-go="person"><div><b style="font-weight:600">Ravi</b><span class="sub">All settled</span></div><span class="amt mut">₹0</span></div>` : ''}
+    <div class="row" data-go="person" data-p="father"><div><b style="font-weight:600">Father</b><span class="sub">${S.people.father < 0 ? 'You hold this for him' : 'All settled'}</span></div><span class="amt ${S.people.father < 0 ? '' : 'mut'}">${fmt(S.people.father)}</span></div>
+    <div class="row"><div><b style="font-weight:600">Sister</b><span class="sub">All settled</span></div><span class="amt mut">₹0</span></div></div></div>`;
+V.person = () => {
+  const who = cur().p === 'father' ? 'father' : 'ravi', bal = S.people[who], nm = who === 'father' ? 'Father' : 'Ravi';
+  const hist = who === 'ravi' ? [['Lent', '2 Nov, from Indian Bank', 2500], ...(S.repaid || []).map(r => ['Repaid', r.d, r.a]), ['Repaid', '12 Nov, into Cash', 500]] : [['Sent for the Sangam payment', '18 Nov, into HDFC Bank', 3000]];
+  return `<div class="scr">${back('‹ People')}<div class="cap" style="font-size:.875rem">${nm}</div>
+    <div class="title-lg" style="margin-top:2px">${bal > 0 ? 'Owes you ' + fmt(bal) : bal < 0 ? 'You hold ' + fmt(bal) : 'All settled'}</div>
+    ${bal > 0 ? '<div class="sec-text" style="margin-top:4px">Reminder on 30 Nov</div>' : ''}
+    <div style="display:flex;gap:10px;margin-top:16px">${bal > 0 ? `<span class="btn primary" data-sheet="repay">Add repayment</span>` : ''}<span class="btn secondary" data-act="notYet">Set reminder</span></div>
+    <div class="daylabel" style="margin-top:26px">History</div>
+    <div class="rows">${hist.map(h => `<div class="row"><div>${h[0]}<span class="sub">${h[1]}</span></div><span class="amt">${fmt(h[2])}</span></div>`).join('')}</div></div>`;
+};
+V.insights = () => {
+  const tot = Object.values(S.cats).reduce((a, b) => a + b, 0), mx = Math.max(...Object.values(S.cats));
+  const order = Object.entries(S.cats).sort((a, b) => b[1] - a[1]);
+  return `<div class="scr"><div class="topbar"><span class="title-lg">Insights</span><span class="monthnav"><span>‹</span>November<span>›</span></span></div>
+  <div class="two" style="margin-top:12px"><div><span class="cap">Spent</span><div class="title-lg" style="margin-top:2px;color:var(--negative)">${fmt(S.spent)}</div></div><div><span class="cap">Saved</span><div class="title-lg" style="margin-top:2px;color:var(--positive)">${fmt(S.saved)}</div></div></div>
+  <div class="sect"><div class="title">Where it went</div><div style="margin-top:10px">
+  ${order.map(([c, v]) => `<div class="sect-h" style="margin-top:14px" data-go="category" data-c="${c}"><b style="font-weight:600">${c}${c === 'Food' ? ' ▴' : ''}</b><span class="amt">${fmt(v)}</span></div><div class="bar" style="margin:6px 0 4px"><i style="width:${(v / mx * 100).toFixed(0)}%"></i></div>
+    ${c === 'Food' ? `<div class="rows indent">${Object.entries(S.foodSub).sort((a, b) => b[1] - a[1]).map(([k, v2]) => `<div class="row" style="min-height:40px;padding:6px 0"><span class="muted">${k}</span><span>${fmt(v2)}</span></div>`).join('')}</div>` : ''}`).join('')}
+  </div><div class="cap" style="margin-top:16px">Leaves out transfers, seettu, family money and lending.</div></div></div>`;
+};
+V.category = () => { const c = cur().c; return `<div class="scr">${back('‹ Insights')}<div class="sec-text">November</div><div class="title-lg" style="margin-top:2px">${c}</div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px"><span class="title-lg" style="color:var(--negative)">${fmt(S.cats[c])}</span><span class="sec-text">${(S.cats[c] / S.spent * 100).toFixed(0)}% of what you spent</span></div>
+  <div class="daylabel" style="margin-top:22px">Entries</div><div class="rows">${S.entries.filter(e => e.kind === 'exp' && (e.cat.split(' › ')[0] === c || (S.cats[e.cat.split(' › ')[0]] === undefined && c === 'Other'))).map(e => `<div class="row"><div>${e.name}<span class="sub">${e.day}, ${NAMES[e.acct]}</span></div><span class="amt neg">${sgn(e.amt)}</span></div>`).join('') || '<div class="row"><span class="muted">No entries listed in this prototype.</span></div>'}</div></div>`; };
+
+V.upcoming = () => `<div class="scr">${back('‹ Home')}<div class="title-lg">Upcoming</div>
+  <div class="sec-text" style="margin-top:4px">${fmt(dueTotal())} still to pay this month</div>
+  ${S.due.filter(d => !d.paid).map((d, i) => `<div class="daylabel" style="margin-top:${i ? 16 : 22}px">${d.id === 'seettu' ? 'This week' : 'Later this month'}</div><div class="rows"><div class="row"><div data-go="seettuDetail"><b style="font-weight:600">${d.name}</b><span class="sub">${d.when}</span></div>${d.id === 'seettu' ? '<span class="btn primary small" data-sheet="seettu">Enter amount</span>' : '<span class="btn quiet small" data-act="markPaid" data-id="' + d.id + '">Mark paid</span>'}</div></div>`).join('')}
+  <div class="daylabel">Paid</div><div class="rows">${S.due.filter(d => d.paid).map(d => `<div class="row"><div class="muted"><b style="font-weight:600">${d.name}</b><span class="sub">${d.when}</span></div><span class="amt mut">${fmt(d.amt)}</span></div>`).join('')}</div></div>`;
+V.seettuDetail = () => `<div class="scr">${back('‹ Upcoming')}<div class="sec-text">Seettu</div><div class="sec-text" style="margin-top:10px">In seettu so far</div>
+  <div class="title-lg" style="margin-top:2px;color:var(--positive)">${fmt(S.seettuPaid)}</div>
+  <div class="rows" style="margin-top:12px"><div class="row"><span>Instalments paid</span><span class="amt">${S.seettuPaid / 20000}</span></div><div class="row"><span>Your own money</span><span class="amt">${fmt(S.seettuPaid - 77000 - (S.seettuPaid - 140000) / 20000 * 11000)}</span></div><div class="row"><span>Family support</span><span class="amt">${fmt(77000 + (S.seettuPaid - 140000) / 20000 * 11000)}</span></div><div class="row"><span>Payout received</span><span class="amt mut">Not yet</span></div></div>
+  <span class="btn primary block" style="margin-top:14px" data-act="notYet">Record payout</span></div>`;
+
+V.accounts = () => `<div class="scr">${back('‹ Home')}<div class="title-lg">Accounts</div>
+  <div class="sec-text" style="margin-top:14px">Bank and cash</div><div class="title-lg" style="margin-top:2px">${fmt(bankCash())}</div>
+  <div class="rows" style="margin-top:14px">
+    <div class="row"><div>HDFC Bank<span class="sub">Checked ${S.checked.hdfc || 'never'}</span></div><span class="amt">${fmt(S.acct.hdfc)}</span></div>
+    <div class="row"><div>Indian Bank<span class="sub">${S.checked.indian ? 'Checked ' + S.checked.indian : 'Not checked yet'}</span></div><span class="amt">${S.acct.indian < 0 ? '−' : ''}${fmt(S.acct.indian)}</span></div>
+    <div class="row"><div>Cash</div><span class="amt">${fmt(S.acct.cash)}</span></div></div>
+  <div class="cap" style="margin-top:14px">Kept separate</div>
+  <div class="rows"><div class="row"><div>Amazon Pay<span class="sub">Rewards balance, not in the total</span></div><span class="amt">${fmt(S.acct.amazon)}</span></div></div>
+  <div style="display:flex;gap:10px;margin-top:18px"><span class="btn primary" data-sheet="transfer">Transfer</span><span class="btn secondary" data-go="balance">Check a balance</span></div>
+  <div class="link" style="margin-top:18px" data-act="notYet">Add account</div></div>`;
+V.balance = () => `<div class="scr"><div class="topbar">${back('‹ Back')}<span class="title" style="font-size:1rem">Check a balance</span><span style="width:48px"></span></div>
+  <span class="lbl">Account</span><div class="fx">Indian Bank<span class="chev">▾</span></div>
+  <span class="lbl">The app says</span><div class="title-lg">${fmt(S.acct.indian)}</div>
+  <span class="lbl">Your bank shows</span><input id="bankSays" class="fx focus" inputmode="numeric" value="${tmp.bank ?? Math.max(0, S.acct.indian - 250)}" style="font-family:var(--display);font-weight:700;font-size:1.125rem">
+  <div id="balResult"></div></div>`;
+function balResult() {
+  const el = $('#balResult'); if (!el) return;
+  const v = parseInt(($('#bankSays').value || '0').replace(/[^\d]/g, ''), 10) || 0; tmp.bank = v;
+  const diff = v - S.acct.indian;
+  if (diff === 0) { el.innerHTML = `<div class="banner" style="margin-top:16px;display:block">The balances match.</div><span class="btn primary block" style="margin-top:16px" data-act="markChecked">Done</span>`; return; }
+  el.innerHTML = `<div class="banner" style="margin-top:16px;display:block"><b style="color:var(--text)">${fmt(diff)} ${diff < 0 ? 'less' : 'more'}</b> in the bank than in the app.</div>
+    <span class="btn primary block" style="margin-top:16px" data-act="recordDiff">Record ${fmt(diff)} as unlogged ${diff < 0 ? 'spending' : 'income'}</span>
+    <span class="btn secondary block" style="margin-top:10px" data-tab="entries">I'll find the missing entry</span>`;
+}
+V.fund = () => `<div class="scr">${back('‹ Home')}<div class="title-lg">Emergency fund</div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:16px"><span class="title-lg" style="color:var(--positive)">${fmt(S.fund)}</span><span class="sec-text">of ₹10,000</span></div>
+  <div class="bar" style="margin-top:10px"><i style="width:${S.fund / 100}%"></i></div>
+  <div class="sec-text" style="margin-top:8px">At ₹3,000 a month, you reach it in February.</div>
+  <div class="rows" style="margin-top:12px"><div class="row"><span>This month's saving target</span><span class="amt">₹3,000</span></div><div class="row"><span>Saved this month</span><span class="amt pos">${fmt(S.saved)}</span></div></div>
+  <span class="btn primary block" style="margin-top:14px" data-act="notYet">Add money</span>
+  <div class="cap" style="margin-top:8px">Money added here is set aside: safe to spend leaves it out.</div></div>`;
+
+const lrow = (name, go) => `<div class="row" data-go="${go || 'x'}"><span>${name}</span>${chev}</div>`;
+V.alerts = () => { S.alertsRead = true; return `<div class="scr"><div class="topbar">${back('‹ Home')}<span class="link">Mark all read</span></div><div class="title-lg">Alerts</div>
+  <div class="rows" style="margin-top:10px">
+    <div class="row" data-tab="home"><div><b style="font-weight:600">Safe to spend is below ₹1,000</b><span class="sub">Low balance, ${fmt(safe())} left</span></div>${chev}</div>
+    <div class="row" data-go="upcoming"><div><b style="font-weight:600">Seettu is due in 4 days</b><span class="sub">Payment due, 25 Nov</span></div>${chev}</div>
+    <div class="row" data-go="person"><div><b style="font-weight:600">Ravi has owed you ₹2,000 for 19 days</b><span class="sub">Money owed</span></div>${chev}</div>
+    <div class="row" data-go="add"><div><b style="font-weight:600">You haven't logged anything today</b><span class="sub">Reminder</span></div>${chev}</div></div></div>`; };
+V.settings = () => `<div class="scr">${back('‹ Home')}<div class="title-lg">Settings</div><div class="rows" style="margin-top:10px">
+  ${lrow('Voice and input', 'voice')}${lrow('Categories', 'categories')}${lrow('Reminders', 'reminders')}${lrow('Appearance', 'appearance')}${lrow('Backup and restore', 'backup')}${lrow('Import data', 'imp1')}
+  <div class="row muted"><span>PIN lock<span class="sub">Coming later</span></span>${chev}</div></div>
+  <div class="link" style="margin-top:22px" data-go="onb1">Replay first-run setup</div></div>`;
+V.voice = () => `<div class="scr">${back('‹ Settings')}<div class="title-lg">Voice and input</div><div class="rows" style="margin-top:10px"><div class="row"><span>Voice entry</span>${toggle('voice', true)}</div></div>
+  <div class="sec-text" style="margin-top:4px">Chrome turns your speech into text and sends the audio to Google. Nothing else leaves your phone.</div>
+  <span class="lbl" style="margin-top:20px">Paid from, by default</span><div class="fx">Indian Bank<span class="chev">▾</span></div><span class="lbl">Speech language</span><div class="fx">English (India)<span class="chev">▾</span></div></div>`;
+V.categories = () => `<div class="scr"><div class="topbar">${back('‹ Settings')}<span class="link" data-act="notYet">Add</span></div><div class="title-lg">Categories</div><div class="rows" style="margin-top:10px">
+  ${[['Food', '48 entries in total'], ['Snacks', '20 entries', 1], ['Groceries', '14 entries', 1], ['Tea', '9 entries', 1], ['Eating out', '5 entries', 1], ['Transport', '22 entries in total'], ['Petrol', '15 entries', 1], ['Auto and bus', '7 entries', 1], ['Bills', 'Mobile, Recharges, Electricity'], ['Festival', '3 entries']].map(([n, s, i]) => `<div class="row${i ? ' indent' : ''}"><div>${i ? n : `<b style="font-weight:600">${n}</b>`}<span class="sub">${s}</span></div><span class="muted">⋯</span></div>`).join('')}</div></div>`;
+V.reminders = () => `<div class="scr">${back('‹ Settings')}<div class="title-lg">Reminders</div><div class="rows" style="margin-top:10px">
+  ${[['Payment due soon', '3 days before'], ['Money owed to me', 'After 14 days'], ['Nothing logged today', 'At 9:00 pm'], ['Safe to spend is low', 'Below ₹1,000']].map(([n, s], i) => `<div class="row"><div>${n}<span class="sub">${s}</span></div>${toggle('rem' + i, true)}</div>`).join('')}</div>
+  <div class="banner" style="margin-top:16px;display:block">Phone alerts need permission. Without it, these show only inside the app.</div></div>`;
+V.appearance = () => `<div class="scr">${back('‹ Settings')}<div class="title-lg">Appearance</div>
+  <span class="lbl" style="margin-top:18px">Theme</span><div class="seg">${[['light', 'Light'], ['dark', 'Dark'], ['system', 'Same as phone']].map(([k, l]) => `<span class="${S.theme === k ? 'on' : ''}" data-theme-set="${k}">${l}</span>`).join('')}</div>
+  <span class="lbl" style="margin-top:20px">Text size</span><div class="seg">${[[1, '100%'], [1.15, '115%'], [1.3, '130%']].map(([k, l]) => `<span class="${S.scale === k ? 'on' : ''}" data-scale-set="${k}">${l}</span>`).join('')}</div>
+  <div class="banner" style="margin-top:16px;display:block"><div class="display" style="font-size:1.5rem">${fmt(safe())}</div><div class="cap" style="margin-top:4px">Safe to spend, shown at this size.</div></div></div>`;
+V.backup = () => `<div class="scr">${back('‹ Settings')}<div class="title-lg">Backup and restore</div>
+  <div class="banner" style="margin-top:14px;display:block">Last backup: ${S.lastBackup === 'Today' ? 'today' : '14 Nov, 7 days ago'}.</div>
+  <span class="btn primary block" style="margin-top:14px" data-act="backupNow">Back up now</span><span class="btn secondary block" style="margin-top:10px" data-act="notYet">Export for a spreadsheet (CSV)</span><span class="btn secondary block" style="margin-top:10px" data-act="notYet">Restore from a backup file</span>
+  <div class="rows" style="margin-top:14px"><div class="row"><span>Remind me every week</span>${toggle('weekly', true)}</div></div></div>`;
+const mrow = (l, v) => `<div class="mrow"><span>${l}</span><div class="fx">${v}<span class="chev">▾</span></div></div>`;
+V.imp1 = () => `<div class="scr">${back('‹ Settings')}<div class="title-lg">Import data</div><div class="sec-text" style="margin-top:6px">Bring in past entries from Money Manager or any other app or spreadsheet.</div>
+  <div style="margin-top:16px;border:1.5px dashed var(--border-strong);border-radius:var(--r-lg);padding:34px 10px;text-align:center"><b style="font-weight:600">Choose a file</b><div class="cap" style="margin-top:4px">CSV or Excel</div></div>
+  <span class="btn primary block" style="margin-top:12px" data-go="imp2">Choose a file</span><div class="banner" style="margin-top:14px;display:block">The file is read on this phone and is not uploaded anywhere.</div></div>`;
+V.imp2 = () => `<div class="scr">${back('‹ Back')}<div class="title-lg">Match your columns</div><div class="sec-text" style="margin-top:4px">Money Manager.xlsx, 412 rows found</div>
+  <div style="margin-top:10px">${mrow('Date', 'Date')}${mrow('Amount', 'Amount')}${mrow('Spending or income', 'Income/Expense')}${mrow('Category', 'Category')}${mrow('Subcategory', 'Sub-category')}${mrow('Account', 'Account')}${mrow('Note', 'Description')}</div>
+  <span class="btn primary block" style="margin-top:16px" data-go="imp3">Next</span></div>`;
+V.imp3 = () => `<div class="scr">${back('‹ Back')}<div class="title-lg">Match names</div><div class="daylabel" style="margin-top:16px">Accounts in the file</div>${mrow('HDFC', 'HDFC Bank')}${mrow('Cash', 'Cash')}${mrow('SBI', 'Skip these')}
+  <div class="daylabel" style="margin-top:14px">Categories in the file</div>${mrow('Fuel', 'Transport › Petrol')}${mrow('Misc', 'Create "Misc"')}
+  <span class="btn primary block" style="margin-top:16px" data-go="imp4">Next</span></div>`;
+V.imp4 = () => `<div class="scr">${back('‹ Back')}<div class="title-lg">Check and import</div><div class="banner" style="margin-top:12px;display:block"><b style="color:var(--text)">412 rows found.</b> 396 ready, 9 look like duplicates, 7 need attention.</div>
+  <div class="daylabel" style="margin-top:16px">Needs attention</div><div class="rows"><div class="row attn"><div>Row 58, no amount<span class="sub">12/05/2026, Food</span></div><span class="btn secondary small">Skip</span></div><div class="row attn"><div>Row 143, date not recognised<span class="sub">"31/02/2026", ₹300</span></div><span class="btn secondary small">Fix</span></div></div>
+  <div class="cap" style="margin-top:10px">Nothing is saved until you import.</div><span class="btn primary block" style="margin-top:16px" data-go="imp5">Import 396 entries</span></div>`;
+V.imp5 = () => `<div class="scr"><div class="title-lg" style="margin-top:30px">396 entries imported</div><div class="sec-text" style="margin-top:4px">From 3 Apr 2025 to 18 Nov 2026</div>
+  <div class="rows" style="margin-top:14px"><div class="row"><span>Spending</span><span class="amt">341</span></div><div class="row"><span>Income</span><span class="amt">33</span></div><div class="row"><span>Transfers</span><span class="amt">22</span></div></div>
+  <div class="banner" style="margin-top:14px;display:block">Your account balances stay as they are today.</div>
+  <span class="btn primary block" style="margin-top:16px" data-tab="entries">View imported entries</span><span class="btn secondary block" style="margin-top:10px" data-act="undoImport">Undo this import</span></div>`;
+V.onb1 = () => `<div class="scr" style="min-height:640px;text-align:center;padding-top:130px"><div class="display" style="font-size:2rem">Spend Wise</div><div class="sec-text" style="margin:10px auto 26px;max-width:28ch">Log what you spend in seconds and always know what is safe to spend.</div><span class="btn primary block" data-go="onb2">Set up, 3 short steps</span><div class="cap" style="margin-top:12px">Your data stays on this phone.</div></div>`;
+V.onb2 = () => `<div class="scr"><div class="cap">Step 1 of 3</div><div class="bar" style="margin-top:6px"><i style="width:33%"></i></div><div class="title-lg" style="margin-top:14px">Money you have today</div>
+  ${[['HDFC Bank', '₹14,200'], ['Indian Bank', '₹3,150'], ['Cash', '₹640']].map(([n, v]) => `<div class="mrow"><span>${n}</span><div class="fx">${v}</div></div>`).join('')}<div class="cap" style="margin-top:12px">Kept separate</div><div class="mrow"><span>Amazon Pay</span><div class="fx">₹180</div></div>
+  <span class="btn primary block" style="margin-top:20px" data-go="onb3">Next</span></div>`;
+V.onb3 = () => `<div class="scr"><div class="cap">Step 2 of 3</div><div class="bar" style="margin-top:6px"><i style="width:66%"></i></div><div class="title-lg" style="margin-top:14px">What you pay every month</div><div class="rows" style="margin-top:8px">
+  ${[['Rent', '₹6,500 on day 5'], ['Mobile EMI', '₹4,600 on day 10'], ['Recharges', 'About ₹1,000, amount varies'], ['Seettu', 'Amount varies, day 25']].map(([n, s], i) => `<div class="row"><div>${n}<span class="sub">${s}</span></div>${toggle('c' + i, true)}</div>`).join('')}</div>
+  <span class="btn primary block" style="margin-top:20px" data-go="onb4">Next</span></div>`;
+V.onb4 = () => `<div class="scr"><div class="cap">Step 3 of 3</div><div class="bar" style="margin-top:6px"><i style="width:100%"></i></div><div class="title-lg" style="margin-top:14px">Add by speaking?</div><div class="sec-text" style="margin-top:6px">Say "20 for tea, 100 for petrol" and it becomes two entries.</div>
+  <div class="banner" style="margin-top:16px;display:block">Chrome turns your speech into text and sends only the audio to Google. You can turn this off any time in Settings.</div>
+  <span class="btn primary block" style="margin-top:16px" data-tab="home">Turn on voice</span><span class="btn secondary block" style="margin-top:10px" data-tab="home">Not now</span></div>`;
+
+/* ---------- sheets ---------- */
+const SH = {};
+SH.seettu = () => `<div class="grip"></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="title">Seettu, 25 Nov</span><span class="sec-text" data-close>Close</span></div>
+  <span class="lbl">Total instalment this month</span><input id="sTotal" class="fx focus" inputmode="numeric" value="20000" style="font-family:var(--display);font-weight:700;font-size:1.125rem">
+  <span class="lbl">Family support towards it</span><div class="two"><div class="fx">Father<span class="chev">▾</span></div><input id="sFam" class="fx" inputmode="numeric" value="11000"></div>
+  <span class="lbl">Paid from</span><div class="fx">HDFC Bank<span class="chev">▾</span></div>
+  <div class="banner" style="margin-top:14px;display:block" id="sNote"></div><span class="btn primary block" style="margin-top:14px" data-act="saveSeettu">Save</span>`;
+function sNote() {
+  const t = parseInt(($('#sTotal').value || '0').replace(/[^\d]/g, ''), 10) || 0, f = parseInt(($('#sFam').value || '0').replace(/[^\d]/g, ''), 10) || 0;
+  $('#sNote').innerHTML = `Your own share is <b style="color:var(--text)">${fmt(Math.max(0, t - f))}</b>. Seettu savings after this: <b style="color:var(--text)">${fmt(S.seettuPaid + t)}</b>.`;
+}
+SH.repay = () => { const who = cur().p === 'father' ? 'ravi' : 'ravi'; return `<div class="grip"></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="title">Ravi paid you</span><span class="sec-text" data-close>Close</span></div>
+  <div class="sec-text" style="margin-top:4px">He owes you ${fmt(S.people.ravi)}.</div><span class="lbl">Amount received</span><input id="rAmt" class="fx focus" inputmode="numeric" value="500" style="font-family:var(--display);font-weight:700;font-size:1.125rem">
+  <span class="lbl">Into</span><div class="fx">Cash<span class="chev">▾</span></div><div class="banner" style="margin-top:14px;display:block" id="rNote"></div><span class="btn primary block" style="margin-top:14px" data-act="saveRepay">Save</span>`; };
+function rNote() { const a = parseInt(($('#rAmt').value || '0').replace(/[^\d]/g, ''), 10) || 0; $('#rNote').innerHTML = `After this, Ravi owes you <b style="color:var(--text)">${fmt(Math.max(0, S.people.ravi - a))}</b>.`; }
+SH.transfer = () => `<div class="grip"></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="title">Transfer</span><span class="sec-text" data-close>Close</span></div>
+  <span class="lbl">From</span><div class="fx">HDFC Bank<span class="chev">▾</span></div><div style="text-align:center;color:var(--muted);margin:6px 0 0;font-size:1rem">⇅</div><span class="lbl" style="margin-top:0">To</span><div class="fx">Indian Bank<span class="chev">▾</span></div>
+  <span class="lbl">Amount</span><input id="tAmt" class="fx focus" inputmode="numeric" value="5000" style="font-family:var(--display);font-weight:700;font-size:1.125rem"><div class="banner" style="margin-top:14px;display:block">Not counted as spending.</div><span class="btn primary block" style="margin-top:14px" data-act="saveTransfer">Save transfer</span>`;
+SH.newcat = () => `<div class="grip"></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="title">New category?</span><span class="sec-text" data-close>Close</span></div>
+  <div class="sec-text" style="margin-top:4px">"${tmp.key}" doesn't match any category.</div><span class="lbl">Name</span><div class="fx">${tmp.key.charAt(0).toUpperCase() + tmp.key.slice(1)}</div>
+  <span class="lbl">Put it under</span><div class="fx">Festival<span class="chev">▾</span></div><span class="btn primary block" style="margin-top:16px" data-act="createCat">Create category</span>
+  <span class="lbl" style="margin-top:16px">Or use one you have</span><div class="chips">${['Festival', 'Shopping', 'Other'].map(c => `<span class="chip" data-act="useCat" data-c="${c}">${c}</span>`).join('')}</div>`;
+SH.listen = () => `<div class="grip"></div><div style="text-align:center"><div style="width:64px;height:64px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;margin:8px auto 10px;box-shadow:0 0 0 8px var(--primary-soft)"><svg viewBox="0 0 24 24" style="width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div>
+  <div class="title" style="margin-top:14px">Listening</div><div class="fx" id="heard" style="margin-top:12px;text-align:left;display:block;min-height:40px"></div><div class="cap" style="margin-top:8px">Say several items in one go. (This is a scripted demo.)</div>
+  <div class="two" style="margin-top:14px"><span class="btn secondary" data-close>Cancel</span><span class="btn primary" data-act="doneListen">Done</span></div></div>`;
+const SAY = '20 rs for tea, 100 for petrol, 200 for crackers';
+function startListen() { const el = $('#heard'); if (!el) return; let i = 0; clearInterval(tmp.lt); tmp.lt = setInterval(() => { i += 2; const h = $('#heard'); if (!h) { clearInterval(tmp.lt); return; } h.textContent = SAY.slice(0, i); if (i >= SAY.length) clearInterval(tmp.lt); }, 55); }
+
+/* ---------- render ---------- */
+function themeAttr() { return S.theme === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : S.theme; }
+function render() {
+  const v = cur().v, html = V[v] ? V[v]() : V.home();
+  const hideNav = /^(onb|imp[2-5])/.test(v) || v === 'add' || v === 'balance';
+  const app = $('#app');
+  app.setAttribute('data-theme', themeAttr());
+  app.style.fontSize = (0.875 * S.scale) + 'rem';
+  const keep = $('#content') ? $('#content').scrollTop : 0, sameView = app.dataset.v === v;
+  app.dataset.v = v;
+  app.innerHTML = `<div id="content" class="content">${html}</div>${hideNav ? '' : nav()}
+    ${sheet ? `<div class="scrim" data-close></div><div class="sheet">${SH[sheet]()}</div>` : ''}${toast ? `<div class="toastwrap"><div class="toast"><span>${toast}</span>${undo ? '<b data-act="undo">Undo</b>' : ''}</div></div>` : ''}`;
+  if (sameView) $('#content').scrollTop = keep;
+  if (v === 'add') { refreshPreview(); }
+  if (v === 'balance') balResult();
+  if (sheet === 'seettu') sNote();
+  if (sheet === 'repay') rNote();
+  if (sheet === 'listen') startListen();
+}
+function go(v, extra) { stack.push(Object.assign({ v }, extra || {})); sheet = null; render(); $('#content').scrollTop = 0; }
+function goTab(t) { tab = t; stack = [{ v:t }]; sheet = null; render(); }
+function pop() { if (stack.length > 1) stack.pop(); sheet = null; if (stack.length === 1) tab = ['home', 'entries', 'people', 'insights'].includes(stack[0].v) ? stack[0].v : 'home'; render(); }
+
+/* ---------- actions ---------- */
+const ACT = {
+  notYet() { say('Not part of this prototype.'); render(); },
+  saveEntries() {
+    const items = parse(draft.text); if (!items.length) return;
+    const made = items.map(it => addEntry({ name:it.name, acct:it.acct, cat:catOf(it) || 'Other', amt:-it.amt, kind:'exp', via:draft.voice ? 'Voice' : 'Typed' }));
+    draft = { text:'', newCat:null, listening:false }; stack = [{ v:'home' }]; tab = 'home';
+    say(`Saved ${made.length} ${made.length === 1 ? 'entry' : 'entries'}`, () => { made.forEach(removeEntry); });
+    render();
+  },
+  undo() { if (undo) { undo(); undo = null; toast = 'Undone'; clearTimeout(toastT); toastT = setTimeout(() => { toast = null; render(); }, 1800); render(); } },
+  delEntry(el) { const e = S.entries.find(x => x.id === +el.dataset.id); if (!e) return; removeEntry(e); pop(); say('Entry deleted', () => { S.entries.unshift(e); if (e.acct) S.acct[e.acct] += e.amt; if (e.kind === 'exp') { S.spent += -e.amt; const m = e.cat.split(' › ')[0]; S.cats[S.cats[m] !== undefined ? m : 'Other'] += -e.amt; } }); render(); },
+  markPaid(el) { const d = S.due.find(x => x.id === el.dataset.id); d.paid = true; d.when = 'Paid 21 Nov'; const e = addEntry({ name:d.name, acct:'indian', cat:'Bills › Recharges', amt:-d.amt, kind:'exp', via:'Typed' }); say(`${d.name} marked paid`, () => { d.paid = false; d.when = '28 Nov, about ₹1,000'; removeEntry(e); }); render(); },
+  saveSeettu() {
+    const t = parseInt($('#sTotal').value.replace(/[^\d]/g, ''), 10) || 0, f = parseInt($('#sFam').value.replace(/[^\d]/g, ''), 10) || 0; if (!t) return;
+    const a = addEntry({ name:'Father sent for seettu', acct:'hdfc', cat:'Family support', amt:f, kind:'inc' }), b = addEntry({ name:'Seettu instalment', acct:'hdfc', cat:'Savings', amt:-t, kind:'sav' });
+    const d = S.due.find(x => x.id === 'seettu'); d.paid = true; d.when = 'Paid 21 Nov'; S.saved += t; S.seettuPaid += t; sheet = null;
+    say('Seettu instalment saved', () => { removeEntry(a); removeEntry(b); d.paid = false; d.when = '25 Nov, in 4 days'; S.saved -= t; S.seettuPaid -= t; }); render();
+  },
+  saveRepay() {
+    const a = parseInt($('#rAmt').value.replace(/[^\d]/g, ''), 10) || 0; if (!a) return; const before = S.people.ravi;
+    S.people.ravi = Math.max(0, before - a); const e = addEntry({ name:'Repayment from Ravi', acct:'cash', cat:'Repayment', amt:a, kind:'tr' }); (S.repaid = S.repaid || []).push({ d:'21 Nov, into Cash', a }); sheet = null;
+    say('Repayment saved', () => { S.people.ravi = before; removeEntry(e); S.repaid.pop(); }); render();
+  },
+  saveTransfer() {
+    const a = parseInt($('#tAmt').value.replace(/[^\d]/g, ''), 10) || 0; if (!a) return; S.acct.hdfc -= a; S.acct.indian += a;
+    const e = { id:++S.nid, day:'Today, 21 Nov', name:'HDFC Bank to Indian Bank', acct:'', cat:'Transfer', amt:a, kind:'tr', via:'Typed' }; S.entries.unshift(e); sheet = null;
+    say('Transfer saved', () => { S.acct.hdfc += a; S.acct.indian -= a; S.entries = S.entries.filter(x => x !== e); }); render();
+  },
+  recordDiff() { const diff = tmp.bank - S.acct.indian; const e = addEntry({ name:diff < 0 ? 'Unlogged spending' : 'Unlogged income', acct:'indian', cat:diff < 0 ? 'Other' : 'Adjustment', amt:diff, kind:diff < 0 ? 'exp' : 'inc' }); S.checked.indian = 'today'; tmp.bank = undefined; stack = [{ v:'accounts' }]; say('Balance matches now', () => { removeEntry(e); S.checked.indian = null; }); render(); },
+  markChecked() { S.checked.indian = 'today'; tmp.bank = undefined; stack = [{ v:'accounts' }]; say('Balance checked'); render(); },
+  backupNow() { S.lastBackup = 'Today'; say('Backup saved'); render(); },
+  undoImport() { say('Import undone. Starting balances restored.'); render(); },
+  createCat() { draft.newCat = draft.newCat || {}; draft.newCat[tmp.key] = 'Festival › ' + tmp.key.charAt(0).toUpperCase() + tmp.key.slice(1); sheet = null; render(); },
+  useCat(el) { draft.newCat = draft.newCat || {}; draft.newCat[tmp.key] = el.dataset.c; sheet = null; render(); },
+  doneListen() { clearInterval(tmp.lt); draft.text = SAY; draft.voice = true; sheet = null; render(); }
+};
+
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-act],[data-go],[data-tab],[data-back],[data-sheet],[data-close],[data-fill],[data-toggle],[data-theme-set],[data-scale-set]');
+  if (!t) return;
+  if (t.dataset.act) { ACT[t.dataset.act](t); return; }
+  if (t.dataset.fill) { draft.text = (draft.text ? draft.text + ', ' : '') + t.dataset.fill; const ta = $('#addText'); if (ta) ta.value = draft.text; refreshPreview(); return; }
+  if (t.dataset.toggle !== undefined) { t.classList.toggle('off'); return; }
+  if (t.dataset.themeSet) { S.theme = t.dataset.themeSet; render(); return; }
+  if (t.dataset.scaleSet) { S.scale = parseFloat(t.dataset.scaleSet); render(); return; }
+  if (t.dataset.close !== undefined) { clearInterval(tmp.lt); sheet = null; render(); return; }
+  if (t.dataset.sheet) { if (t.dataset.key) tmp.key = t.dataset.key; sheet = t.dataset.sheet; render(); return; }
+  if (t.dataset.back !== undefined) { pop(); return; }
+  if (t.dataset.tab) { goTab(t.dataset.tab); return; }
+  if (t.dataset.go) { if (t.dataset.go === 'x') { say('Not part of this prototype.'); render(); return; } if (t.dataset.go === 'add') { draft = { text:'', newCat:null }; } go(t.dataset.go, { id:t.dataset.id, p:t.dataset.p, c:t.dataset.c }); }
+});
+document.addEventListener('input', ev => {
+  const id = ev.target.id;
+  if (id === 'addText') { draft.text = ev.target.value; draft.voice = false; refreshPreview(); }
+  else if (id === 'bankSays') balResult();
+  else if (id === 'sTotal' || id === 'sFam') sNote();
+  else if (id === 'rAmt') rNote();
+});
+document.getElementById('restart').addEventListener('click', () => { S = fresh(); stack = [{ v:'home' }]; tab = 'home'; sheet = null; toast = null; draft = { text:'', newCat:null }; tmp = {}; render(); });
+document.getElementById('first').addEventListener('click', () => { stack = [{ v:'onb1' }]; sheet = null; render(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
+render();
+
+</script>
+</body>
+</html>

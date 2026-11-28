@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spend Wise – screen mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --chalk: #F6F7F4;
+    --surface: #FFFFFF;
+    --ink: #12211C;
+    --muted: #5E6B66;
+    --line: #E2E6E1;
+    --blue: #2338C8;
+    --blue-soft: #E8EBFB;
+    --leaf: #1C7A52;
+    --saffron: #A66A00;
+    --saffron-soft: #FBEFD5;
+    --madder: #B73A28;
+    --display: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
+    --text: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: #E9ECE8;
+    color: var(--ink);
+    font-family: var(--text);
+    font-size: 16px;
+    line-height: 1.4;
+    padding: 32px 16px 56px;
+    font-variant-numeric: tabular-nums;
+  }
+  .page-title { max-width: 1400px; margin: 0 auto 24px; }
+  .page-title h1 { font-family: var(--display); font-size: 28px; font-weight: 700; }
+  .page-title p { color: var(--muted); margin-top: 4px; max-width: 60ch; }
+  .board {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start;
+  }
+  .screen-wrap { width: 390px; }
+  .screen-name { font-weight: 600; margin: 0 4px 10px; color: var(--muted); font-size: 14px; }
+
+  /* the phone screen */
+  .screen {
+    width: 390px; background: var(--chalk);
+    border-radius: 32px; border: 1px solid #D5DAD4;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .body { padding: 28px 22px 24px; flex: 1; }
+  .date { color: var(--muted); font-size: 14px; }
+
+  /* ---------- Home ---------- */
+  .safe-label { margin-top: 18px; font-size: 15px; color: var(--muted); }
+  .safe-amount {
+    font-family: var(--display); font-weight: 700; font-size: 60px;
+    letter-spacing: -0.03em; line-height: 1.05; margin-top: 2px;
+  }
+  .safe-note { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 32ch; }
+
+  .monthline { margin-top: 30px; }
+  .track { position: relative; height: 4px; background: var(--line); border-radius: 4px; margin: 22px 4px 0; }
+  .track .done { position: absolute; left: 0; top: 0; bottom: 0; width: 66.7%; background: var(--ink); border-radius: 4px; }
+  .dot {
+    position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+    background: var(--chalk); border: 2px solid var(--blue);
+  }
+  .dot.past { background: var(--muted); border-color: var(--muted); }
+  .dot span {
+    position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; color: var(--muted); font-weight: 500;
+  }
+  .today {
+    position: absolute; top: -20px; width: 2px; height: 36px; background: var(--ink); left: 66.7%; margin-left: -1px;
+  }
+  .today b {
+    position: absolute; top: -17px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .ml-caption { margin-top: 38px; font-size: 14px; color: var(--muted); }
+
+  h2 { font-family: var(--display); font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+  .section { margin-top: 32px; }
+  .section h2 { margin-bottom: 4px; }
+
+  .rows { list-style: none; padding: 0; }
+  .rows li {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    padding: 13px 0; border-bottom: 1px solid var(--line);
+  }
+  .rows li:last-child { border-bottom: 0; }
+  .rows .sub { display: block; color: var(--muted); font-size: 13px; margin-top: 1px; }
+  .amt { font-weight: 600; white-space: nowrap; }
+  .amt.leaf { color: var(--leaf); }
+  .amt.madder { color: var(--madder); }
+  .due { font-size: 13px; color: var(--saffron); font-weight: 500; }
+
+  .fund { margin-top: 12px; }
+  .bar { height: 8px; border-radius: 8px; background: var(--line); overflow: hidden; margin-top: 10px; }
+  .bar i { display: block; height: 100%; width: 30%; background: var(--blue); border-radius: 8px; }
+  .fund-line { display: flex; justify-content: space-between; font-size: 15px; }
+  .fund-line span:last-child { color: var(--muted); }
+
+  /* ---------- bottom nav ---------- */
+  .nav {
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
+    padding: 10px 8px 14px; background: var(--surface); border-top: 1px solid var(--line);
+  }
+  .nav a { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 12px; text-decoration: none; padding: 4px 0; }
+  .nav a.on { color: var(--blue); font-weight: 600; }
+  .nav svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .nav .add {
+    width: 56px; height: 56px; border-radius: 20px; background: var(--blue); color: #fff;
+    display: grid; place-items: center; margin: -22px auto 0; padding: 0;
+  }
+  .nav .add svg { width: 28px; height: 28px; stroke-width: 2.2; }
+
+  /* ---------- Add ---------- */
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top h1 { font-family: var(--display); font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  .close { color: var(--muted); font-size: 15px; }
+  .entry {
+    margin-top: 18px; background: var(--surface); border: 1.5px solid var(--blue); border-radius: 18px;
+    padding: 14px 16px 12px; min-height: 108px; font-size: 18px; line-height: 1.35;
+  }
+  .caret { display: inline-block; width: 2px; height: 1em; background: var(--blue); vertical-align: -2px; margin-left: 1px; }
+  .entry-tools { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .mic {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px;
+    background: var(--blue-soft); color: var(--blue); font-weight: 600; font-size: 15px;
+  }
+  .mic svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+  .hint { font-size: 13px; color: var(--muted); }
+  .chips { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .chip { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; }
+  .parsed { margin-top: 26px; }
+  .parsed h2 { margin-bottom: 2px; }
+  .item { display: grid; grid-template-columns: 74px 1fr auto; gap: 8px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .item:last-child { border-bottom: 0; }
+  .item .price { font-family: var(--display); font-weight: 700; font-size: 20px; }
+  .item .what { font-weight: 500; }
+  .item .meta { color: var(--muted); font-size: 13px; }
+  .tag { font-size: 13px; padding: 5px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+  .tag.new { background: var(--saffron-soft); border-color: transparent; color: var(--saffron); font-weight: 600; }
+  .save-bar { padding: 14px 22px 24px; background: var(--chalk); }
+  .btn {
+    display: block; width: 100%; text-align: center; padding: 16px; border-radius: 16px;
+    background: var(--blue); color: #fff; font-weight: 600; font-size: 17px; border: 0; font-family: var(--text);
+  }
+  .btn.small { width: auto; display: inline-block; padding: 8px 14px; border-radius: 12px; font-size: 14px; }
+  .btn.quiet { background: var(--blue-soft); color: var(--blue); }
+
+  /* ---------- Upcoming / People ---------- */
+  .page-h { font-family: var(--display); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; }
+  .lead { color: var(--muted); font-size: 15px; margin-top: 4px; }
+  .group { margin-top: 28px; }
+  .group h2 { font-size: 16px; color: var(--muted); font-family: var(--text); font-weight: 600; }
+  .big-rows li { padding: 16px 0; align-items: center; }
+  .big-rows .name { font-weight: 600; font-size: 17px; }
+  .right { text-align: right; }
+  .done-row .name, .done-row .amt { color: var(--muted); font-weight: 500; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+  .pair .n { font-family: var(--display); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+  .pair .l { font-size: 14px; color: var(--muted); }
+  .pair .n.leaf { color: var(--leaf); }
+
+  @media (max-width: 440px) {
+    .screen-wrap, .screen { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="page-title">
+  <h1>Spend Wise: screen mockups</h1>
+  <p>Light theme, phone width. Figures are sample data. Fonts load from Google Fonts here; the real app will bundle them so it works offline.</p>
+</header>
+
+<main class="board">
+
+  <!-- ===================== HOME ===================== -->
+  <div class="screen-wrap">
+    <div class="screen-name">Home</div>
+    <div class="screen">
+      <div class="body">
+        <div class="date">Saturday, 21 November</div>
+
+        <div class="safe-label">Safe to spend</div>
+        <div class="safe-amount">₹4,170</div>
+        <div class="safe-note">After ₹11,000 due by 30 Nov and ₹3,000 you hold for Father.</div>
+
+        <div class="monthline" aria-label="November payments">
+          <div class="track">
+            <div class="done"></div>
+            <div class="dot past" style="left:13.8%"><span>5</span></div>
+            <div class="dot past" style="left:31%"><span>10</span></div>
+            <div class="today"><b>Today</b></div>
+            <div class="dot" style="left:82.8%"><span>25</span></div>
+            <div class="dot" style="left:93.1%"><span>28</span></div>
+          </div>
+          <div class="ml-caption">Seettu and recharge are still to pay this month.</div>
+        </div>
+
+        <section class="section">
+          <h2>Accounts</h2>
+          <ul class="rows">
+            <li><span>HDFC Bank</span><span class="amt">₹14,200</span></li>
+            <li><span>Indian Bank</span><span class="amt">₹3,150</span></li>
+            <li><span>Cash</span><span class="amt">₹640</span></li>
+            <li><span>Amazon Pay</span><span class="amt">₹180</span></li>
+          </ul>
+        </section>
+
+        <section class="section">
+          <h2>Due soon</h2>
+          <ul class="rows">
+            <li><span>Seettu<span class="sub">25 Nov, amount changes monthly</span></span><span class="amt">₹10,000</span></li>
+            <li><span>Recharges<span class="sub">28 Nov, you, mother, DTH</span></span><span class="amt">₹1,000</span></li>
+          </ul>
+        </section>
+
+        <section class="section">
+          <h2>With other people</h2>
+          <ul class="rows">
+            <li><span>Ravi owes you<span class="sub">Lent on 2 Nov</span></span><span class="amt leaf">₹2,000</span></li>
+            <li><span>You hold for Father<span class="sub">For the Sangam payment</span></span><span class="amt madder">₹3,000</span></li>
+          </ul>
+        </section>
+
+        <section class="section fund">
+          <h2>Starter fund</h2>
+          <div class="bar"><i></i></div>
+          <div class="fund-line" style="margin-top:10px"><span>₹3,000 saved</span><span>Goal ₹10,000</span></div>
+        </section>
+      </div>
+      <nav class="nav">
+        <a class="on" href="#"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</a>
+        <a href="#"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 5.2a3.4 3.4 0 010 6.2M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg>People</a>
+        <a href="#"><span class="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></a>
+        <a href="#"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Upcoming</a>
+        <a href="#"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>More</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ===================== ADD ===================== -->
+  <div class="screen-wrap">
+    <div class="screen-name">Add</div>
+    <div class="screen">
+      <div class="body">
+        <div class="top"><h1>Add</h1><span class="close">Cancel</span></div>
+
+        <div class="entry">20 rs for tea, 100 for petrol, 200 for crackers<span class="caret"></span></div>
+        <div class="entry-tools">
+          <span class="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>Speak</span>
+          <span class="hint">Paid from Indian Bank, today</span>
+        </div>
+
+        <div class="chips">
+          <span class="chip">Tea ₹20</span>
+          <span class="chip">Petrol ₹100</span>
+          <span class="chip">Recharge ₹399</span>
+          <span class="chip">Auto ₹60</span>
+        </div>
+
+        <section class="parsed">
+          <h2>3 entries found</h2>
+          <div class="item">
+            <span class="price">₹20</span>
+            <span><span class="what">Tea</span><br><span class="meta">Indian Bank, today</span></span>
+            <span class="tag">Food</span>
+          </div>
+          <div class="item">
+            <span class="price">₹100</span>
+            <span><span class="what">Petrol</span><br><span class="meta">Indian Bank, today</span></span>
+            <span class="tag">Transport</span>
+          </div>
+          <div class="item">
+            <span class="price">₹200</span>
+            <span><span class="what">Crackers</span><br><span class="meta">Indian Bank, today</span></span>
+            <span class="tag new">New category</span>
+          </div>
+        </section>
+      </div>
+      <div class="save-bar"><button class="btn">Save 3 entries</button></div>
+    </div>
+  </div>
+
+  <!-- ===================== UPCOMING ===================== -->
+  <div class="screen-wrap">
+    <div class="screen-name">Upcoming</div>
+    <div class="screen">
+      <div class="body">
+        <div class="date">November</div>
+        <div class="page-h">Upcoming</div>
+        <div class="lead">₹11,000 still to pay this month.</div>
+
+        <section class="group">
+          <h2>This week</h2>
+          <ul class="rows big-rows">
+            <li>
+              <span><span class="name">Seettu</span><span class="sub">25 Nov, in 4 days</span></span>
+              <span class="right"><button class="btn small">Enter amount</button></span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="group">
+          <h2>Later this month</h2>
+          <ul class="rows big-rows">
+            <li>
+              <span><span class="name">Recharges</span><span class="sub">28 Nov, about ₹1,000</span></span>
+              <span class="right"><button class="btn small quiet">Mark paid</button></span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="group">
+          <h2>Paid</h2>
+          <ul class="rows big-rows">
+            <li class="done-row"><span><span class="name">Mobile EMI</span><span class="sub">Paid 10 Nov</span></span><span class="amt">₹4,600</span></li>
+            <li class="done-row"><span><span class="name">Rent</span><span class="sub">Paid 5 Nov</span></span><span class="amt">₹6,500</span></li>
+          </ul>
+        </section>
+      </div>
+      <nav class="nav">
+        <a href="#"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</a>
+        <a href="#"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 5.2a3.4 3.4 0 010 6.2M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg>People</a>
+        <a href="#"><span class="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></a>
+        <a class="on" href="#"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Upcoming</a>
+        <a href="#"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>More</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ===================== PEOPLE ===================== -->
+  <div class="screen-wrap">
+    <div class="screen-name">People</div>
+    <div class="screen">
+      <div class="body">
+        <div class="date">&nbsp;</div>
+        <div class="page-h">People</div>
+
+        <div class="pair">
+          <div><div class="l">Owed to you</div><div class="n leaf">₹2,000</div></div>
+          <div><div class="l">You hold for others</div><div class="n">₹3,000</div></div>
+        </div>
+
+        <section class="group">
+          <h2>Needs a reminder</h2>
+          <ul class="rows big-rows">
+            <li>
+              <span><span class="name">Ravi</span><span class="sub">Owes you, lent 19 days ago</span></span>
+              <span class="right"><span class="amt leaf">₹2,000</span><span class="sub"><a style="color:var(--blue);font-weight:600">Add repayment</a></span></span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="group">
+          <h2>Everyone</h2>
+          <ul class="rows big-rows">
+            <li>
+              <span><span class="name">Father</span><span class="sub">You hold this for the Sangam payment</span></span>
+              <span class="right"><span class="amt madder">₹3,000</span></span>
+            </li>
+            <li>
+              <span><span class="name">Sister</span><span class="sub">All settled</span></span>
+              <span class="right"><span class="amt" style="color:var(--muted)">₹0</span></span>
+            </li>
+            <li>
+              <span><span class="name">Ravi</span><span class="sub">Owes you, lent 2 Nov</span></span>
+              <span class="right"><span class="amt leaf">₹2,000</span></span>
+            </li>
+          </ul>
+        </section>
+      </div>
+      <nav class="nav">
+        <a href="#"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</a>
+        <a class="on" href="#"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 5.2a3.4 3.4 0 010 6.2M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg>People</a>
+        <a href="#"><span class="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></a>
+        <a href="#"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Upcoming</a>
+        <a href="#"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>More</a>
+      </nav>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spend Wise – low-fidelity wireframes, batch 3 (import)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #e6e6e6; color: #222; font-family: Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.35; padding: 28px 16px 60px; }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 24px; }
+  .intro { margin: 6px 0 22px; max-width: 72ch; color: #444; }
+  .board { display: flex; flex-wrap: wrap; gap: 34px 28px; align-items: flex-start; }
+  .item { width: 360px; }
+  .cap { font-weight: 700; margin-bottom: 8px; }
+  .cap small { font-weight: 400; color: #666; margin-left: 6px; }
+  .s { width: 360px; background: #fff; border: 2px solid #555; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .b { padding: 14px 16px 18px; flex: 1; }
+  .hd { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+  .t { font-weight: 700; font-size: 18px; }
+  .ttl { font-size: 24px; font-weight: 700; margin-top: 6px; }
+  .muted { color: #777; } .sm { font-size: 12px; }
+  .h2 { font-weight: 700; margin: 16px 0 4px; display: flex; justify-content: space-between; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #ccc; }
+  .row:last-child { border-bottom: 0; }
+  .btn { display: inline-block; border: 1.5px solid #333; border-radius: 6px; padding: 6px 12px; font-size: 13px; background: #fff; }
+  .btn.pri { background: #333; color: #fff; }
+  .btn.wide { display: block; text-align: center; padding: 12px; font-size: 15px; margin-top: 10px; }
+  .in { border: 1.5px solid #888; background: #f3f3f3; border-radius: 6px; padding: 8px 10px; font-size: 13px; }
+  .in.sm2 { min-width: 140px; }
+  .lab { font-size: 12px; color: #666; margin: 10px 0 4px; }
+  .chip { display: inline-block; border: 1px solid #888; border-radius: 6px; padding: 4px 11px; font-size: 12px; margin: 0 4px 4px 0; background: #fff; }
+  .chip.on { background: #333; color: #fff; border-color: #333; }
+  .banner { border: 1.5px dashed #777; background: #f3f3f3; border-radius: 6px; padding: 9px 12px; font-size: 13px; }
+  .note-box { border: 1.5px solid #888; border-radius: 6px; padding: 10px 12px; font-size: 13px; background: #fafafa; }
+  .tbl { border: 1.5px solid #888; border-radius: 6px; overflow: hidden; font-size: 11.5px; margin-top: 6px; }
+  .tbl div { display: grid; grid-template-columns: 1.1fr 0.8fr 1.2fr 0.9fr; gap: 4px; padding: 5px 7px; border-bottom: 1px solid #ccc; }
+  .tbl div:last-child { border-bottom: 0; }
+  .tbl .th { background: #eee; font-weight: 700; }
+  .warnrow { background: #f0f0f0; border-left: 4px solid #555; }
+  .nav { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; border-top: 1.5px solid #555; padding: 8px 4px 10px; text-align: center; font-size: 11px; color: #666; background: #f5f5f5; }
+  .nav .ad { width: 46px; height: 46px; margin: -22px auto 2px; border: 2px solid #333; background: #fff; border-radius: 12px; line-height: 40px; font-size: 24px; color: #111; }
+  .n { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; background: #222; color: #fff; font-size: 10px; font-style: normal; font-weight: 700; margin-right: 5px; vertical-align: 2px; }
+  .notes { margin-top: 10px; font-size: 12.5px; color: #333; background: #f5f5f5; border: 1px solid #ccc; border-radius: 8px; padding: 10px 12px; }
+  .notes p { margin: 0 0 5px; } .notes p:last-child { margin: 0; }
+  .center { text-align: center; }
+  .open { border: 1.5px solid #333; background: #fff; border-radius: 6px; padding: 8px 10px; font-size: 12.5px; margin-top: 8px; }
+  @media (max-width: 420px) { .item, .s { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Spend Wise: low-fidelity wireframes, batch 3 (import)</h1>
+  <p class="intro">Import from any Excel or CSV file. Settings gets a new row, "Import data", which opens this five-step flow. Layout and hierarchy only; sample data; no colour. Draft, awaiting approval.</p>
+  <div class="board">
+
+  <div class="item"><div class="cap">H3 Settings, with the new row <small>updated</small></div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Home</span></div><div class="ttl">Settings</div>
+      <div class="row" style="margin-top:10px"><span>Voice and input</span><span class="muted">›</span></div>
+      <div class="row"><span>Categories</span><span class="muted">›</span></div>
+      <div class="row"><span>Reminders</span><span class="muted">›</span></div>
+      <div class="row"><span>Appearance</span><span class="muted">›</span></div>
+      <div class="row"><span>Backup and restore</span><span class="muted">›</span></div>
+      <div class="row"><span><i class="n">1</i>Import data</span><span class="muted">›</span></div>
+      <div class="row muted"><span>PIN lock (coming later)</span><span>›</span></div>
+    </div></div>
+    <div class="notes"><p><i class="n">1</i>Import sits next to Backup and restore, but is a separate row: restore reads only Spend Wise's own backup files, import reads any spreadsheet.</p></div></div>
+
+  <div class="item"><div class="cap">IM1 Choose a file <small>step 1 of 4</small></div>
+    <div class="s" style="min-height:560px"><div class="b">
+      <div class="hd"><span class="muted">‹ Settings</span></div><div class="ttl">Import data</div>
+      <p style="margin:10px 0">Bring in past entries from Money Manager or any other app or spreadsheet.</p>
+      <div class="note-box center" style="padding:36px 10px"><b>Choose a file</b><div class="muted sm" style="margin-top:6px">CSV or Excel</div></div>
+      <span class="btn pri wide"><i class="n" style="background:#fff;color:#222">1</i>Choose a file</span>
+      <div class="banner" style="margin-top:14px"><i class="n">2</i>The file is read on this phone and is not uploaded anywhere.</div>
+      <div class="h2 muted sm" style="margin-top:20px">Earlier imports</div>
+      <div class="row"><div>Money Manager.xlsx<div class="muted sm">396 entries, 23 Nov</div></div><span class="btn">Undo</span></div>
+    </div></div>
+    <div class="notes"><p><i class="n">1</i>One primary action. Supported formats are stated up front.</p><p><i class="n">2</i>The privacy line sits where the file is chosen.</p><p>Earlier imports are listed so a whole import can be undone later.</p></div></div>
+
+  <div class="item"><div class="cap">IM2 Match columns <small>step 2 of 4</small></div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Back</span></div><div class="ttl">Match your columns</div>
+      <div class="muted sm" style="margin-top:4px">Money Manager.xlsx · 412 rows found</div>
+      <div class="row" style="margin-top:8px"><span>Date <span class="muted sm">(required)</span></span><span class="in sm2">Date ▾</span></div>
+      <div class="muted sm" style="text-align:right">Read as DD/MM/YYYY ✓</div>
+      <div class="row"><span>Amount <span class="muted sm">(required)</span></span><span class="in sm2">Amount ▾</span></div>
+      <div class="row"><span><i class="n">1</i>Spending or income</span><span class="in sm2">Income/Expense ▾</span></div>
+      <div class="row"><span>Category</span><span class="in sm2">Category ▾</span></div>
+      <div class="row"><span>Subcategory</span><span class="in sm2">Sub-category ▾</span></div>
+      <div class="row"><span>Account</span><span class="in sm2">Account ▾</span></div>
+      <div class="row"><span>Note</span><span class="in sm2">Description ▾</span></div>
+      <div class="h2 muted sm"><span><i class="n">2</i>First three rows</span></div>
+      <div class="tbl"><div class="th"><span>Date</span><span>Amount</span><span>Category</span><span>Account</span></div>
+        <div><span>04/10/2026</span><span>₹120</span><span>Food › Tea</span><span>Cash</span></div>
+        <div><span>04/10/2026</span><span>₹640</span><span>Food › Groceries</span><span>HDFC</span></div>
+        <div><span>05/10/2026</span><span>₹6,500</span><span>Rent</span><span>HDFC</span></div></div>
+      <span class="btn pri wide">Next</span>
+    </div></div>
+    <div class="notes"><p>Columns are guessed from their headings, so most rows start filled in.</p><p><i class="n">1</i>If the file has no income/expense column, the choice becomes "Amount sign: negative is spending".</p><p><i class="n">2</i>The sample rows show how the choices read the real file, before anything is imported.</p></div></div>
+
+  <div class="item"><div class="cap">IM3 Match accounts and categories <small>step 3 of 4</small></div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Back</span></div><div class="ttl">Match names</div>
+      <div class="h2 muted sm"><span>Accounts in the file</span></div>
+      <div class="row"><span>HDFC</span><span class="in sm2">HDFC Bank ▾</span></div>
+      <div class="row"><span>Cash</span><span class="in sm2">Cash ▾</span></div>
+      <div class="row"><span>SBI</span><span class="in sm2"><i class="n">1</i>Skip these ▾</span></div>
+      <div class="h2 muted sm"><span>Categories in the file</span></div>
+      <div class="row"><span>Food › Tea</span><span class="in sm2">Food › Tea ✓</span></div>
+      <div class="row"><span>Fuel</span><span class="in sm2">Transport › Petrol ▾</span></div>
+      <div class="row"><span>Misc</span><span class="in sm2"><i class="n">2</i>Create "Misc" ▾</span></div>
+      <div class="h2 muted sm"><span>Types in the file</span></div>
+      <div class="row"><span>Transfer-Out / Transfer-In</span><span class="in sm2">Transfer ▾</span></div>
+      <span class="btn pri wide">Next</span>
+    </div></div>
+    <div class="notes"><p>Names that match ours are filled in; only the ones that don't need a decision.</p><p><i class="n">1</i>An unknown account can be mapped to one of ours, created, or its rows skipped.</p><p><i class="n">2</i>A new category can be created, optionally under a main category, or mapped to an existing one.</p></div></div>
+
+  <div class="item"><div class="cap">IM4 Check before importing <small>step 4 of 4</small></div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Back</span></div><div class="ttl">Check and import</div>
+      <div class="note-box" style="margin-top:10px"><b>412 rows found</b><br>396 ready · <i class="n">1</i>9 look like duplicates · <i class="n">2</i>7 need attention</div>
+      <div style="margin-top:12px"><span class="chip on">Ready 396</span><span class="chip">Duplicates 9</span><span class="chip">Needs attention 7</span></div>
+      <div class="h2 muted sm"><span>Needs attention</span></div>
+      <div class="row warnrow"><div style="padding-left:6px">Row 58 · no amount<div class="muted sm">12/05/2026, Food</div></div><span class="btn">Skip</span></div>
+      <div class="row warnrow"><div style="padding-left:6px">Row 143 · date not recognised<div class="muted sm">"31/02/2026", ₹300</div></div><span class="btn">Fix</span></div>
+      <div class="row warnrow"><div style="padding-left:6px">Row 201 · unknown type<div class="muted sm">"Adjust", ₹50</div></div><span class="btn">Choose</span></div>
+      <div class="muted sm" style="margin-top:8px"><i class="n">3</i>Oldest 3 Apr 2025, newest 18 Nov 2026. Nothing is saved until you import.</div>
+      <span class="btn pri wide">Import 396 entries</span>
+    </div></div>
+    <div class="notes"><p><i class="n">1</i>A row counts as a duplicate when its date, amount and note match an entry already saved. Duplicates are left out by default and can be reviewed.</p><p><i class="n">2</i>Problem rows are explained in words and each has one action.</p><p><i class="n">3</i>The date range and the "nothing saved yet" line make the result predictable.</p></div></div>
+
+  <div class="item"><div class="cap">IM5 Import result</div>
+    <div class="s" style="min-height:560px"><div class="b">
+      <div class="ttl" style="margin-top:30px">396 entries imported</div>
+      <div class="muted" style="margin-top:4px">From 3 Apr 2025 to 18 Nov 2026</div>
+      <div class="row" style="margin-top:14px"><span>Spending</span><span><b>341</b></span></div>
+      <div class="row"><span>Income</span><span><b>33</b></span></div>
+      <div class="row"><span>Transfers</span><span><b>22</b></span></div>
+      <div class="row"><span>Skipped (duplicates and problem rows)</span><span><b>16</b></span></div>
+      <div class="open"><i class="n">1</i>Your account balances stay as they are today. The app adjusts each account's starting balance, so old entries add to your history, but do not change today's balances.</div>
+      <span class="btn pri wide">View imported entries</span>
+      <span class="btn wide">Undo this import</span>
+    </div></div>
+    <div class="notes"><p><i class="n">1</i>Approved: imported history never changes today's balances or safe-to-spend. Each account's starting balance is adjusted to make that true.</p><p>Undo removes the whole import and puts the starting balances back.</p><p>Imported entries carry an "Imported" label on their detail screen.</p></div></div>
+
+  </div>
+</div>
+</body>
+</html>

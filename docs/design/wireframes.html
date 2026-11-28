@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spend Wise – low-fidelity wireframes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #e6e6e6; color: #222; font-family: Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.35; padding: 28px 16px 60px; }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 24px; }
+  .intro { margin: 6px 0 14px; max-width: 70ch; color: #444; }
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin: 0 0 26px; padding: 12px 14px; background: #f5f5f5; border: 1px solid #bbb; border-radius: 8px; font-size: 13px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .board { display: flex; flex-wrap: wrap; gap: 34px 28px; align-items: flex-start; }
+  .item { width: 360px; }
+  .cap { font-weight: 700; margin-bottom: 8px; }
+  .cap small { font-weight: 400; color: #666; margin-left: 6px; }
+
+  /* screen */
+  .s { width: 360px; background: #fff; border: 2px solid #555; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .b { padding: 14px 16px 18px; flex: 1; }
+  .hd { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+  .hd .t { font-weight: 700; font-size: 18px; }
+  .ic { display: inline-block; width: 26px; height: 26px; border: 1.5px solid #666; border-radius: 50%; text-align: center; line-height: 23px; font-size: 12px; margin-left: 8px; }
+  .muted { color: #777; }
+  .sm { font-size: 12px; }
+  .big { font-size: 42px; font-weight: 700; line-height: 1.1; margin: 4px 0; }
+  .h2 { font-weight: 700; margin: 18px 0 4px; display: flex; justify-content: space-between; }
+  .h2 .lnk { font-weight: 400; color: #666; text-decoration: underline; font-size: 12px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #ccc; }
+  .row:last-child { border-bottom: 0; }
+  .row .l { min-width: 0; }
+  .row .a { font-weight: 700; white-space: nowrap; }
+  .btn { display: inline-block; border: 1.5px solid #333; border-radius: 6px; padding: 6px 12px; font-size: 13px; background: #fff; }
+  .btn.pri { background: #333; color: #fff; }
+  .btn.wide { display: block; text-align: center; padding: 12px; font-size: 15px; }
+  .in { border: 1.5px solid #888; background: #f3f3f3; border-radius: 6px; padding: 10px 12px; }
+  .in.tall { min-height: 74px; }
+  .lab { font-size: 12px; color: #666; margin: 12px 0 4px; }
+  .chip { display: inline-block; border: 1px solid #888; border-radius: 999px; padding: 4px 11px; font-size: 12px; margin: 0 4px 4px 0; background: #fff; }
+  .chip.on { background: #333; color: #fff; border-color: #333; }
+  .track { position: relative; height: 4px; background: #bbb; margin: 40px 6px 32px; }
+  .track .done { position: absolute; left: 0; top: 0; bottom: 0; width: 67%; background: #333; }
+  .track .d { position: absolute; top: -4px; width: 12px; height: 12px; border: 2px solid #333; background: #fff; border-radius: 50%; margin-left: -6px; }
+  .track .d.p { background: #888; border-color: #888; }
+  .track .d u { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-size: 10px; text-decoration: none; color: #555; }
+  .track .td { position: absolute; left: 67%; top: -18px; height: 30px; width: 2px; background: #333; }
+  .track .td b { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 10px; }
+  .bar { height: 8px; background: #ccc; border-radius: 8px; margin: 6px 0; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #555; }
+  .fold { border-top: 1.5px dashed #999; margin: 14px -16px 0; position: relative; }
+  .fold span { position: absolute; right: 8px; top: -9px; background: #fff; padding: 0 4px; font-size: 10px; color: #888; }
+  .n { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; background: #222; color: #fff; font-size: 10px; font-style: normal; font-weight: 700; margin-right: 5px; vertical-align: 2px; }
+  .nav { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; border-top: 1.5px solid #555; padding: 8px 4px 10px; text-align: center; font-size: 11px; color: #666; background: #f5f5f5; }
+  .nav b { color: #111; }
+  .nav .ad { width: 46px; height: 46px; margin: -22px auto 2px; border: 2px solid #333; background: #fff; border-radius: 16px; line-height: 40px; font-size: 24px; color: #111; }
+  .sheet { background: #fff; border-top: 2px solid #555; border-radius: 16px 16px 0 0; padding: 14px 16px 18px; margin-top: auto; }
+  .dim { background: #cfcfcf; padding: 14px 16px; min-height: 170px; color: #666; }
+  .grip { width: 40px; height: 4px; background: #aaa; border-radius: 4px; margin: 0 auto 12px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .notes { margin-top: 10px; font-size: 12.5px; color: #333; background: #f5f5f5; border: 1px solid #ccc; border-radius: 8px; padding: 10px 12px; }
+  .notes p { margin: 0 0 5px; }
+  .notes p:last-child { margin: 0; }
+  @media (max-width: 420px) { .item, .s { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Spend Wise: low-fidelity wireframes</h1>
+  <p class="intro">Layout, hierarchy and placement only. No colour, no final fonts. Navigation is Option B (approved). Amounts are sample data. Phase 4 draft, awaiting approval.</p>
+  <div class="legend">
+    <span><span class="btn pri">Dark</span> main action</span>
+    <span><span class="btn">Outline</span> secondary action</span>
+    <span><span class="in" style="padding:3px 14px">Field</span> input</span>
+    <span><i class="n">1</i> note, explained under the screen</span>
+    <span><span class="muted">- - -</span> end of the first screen without scrolling</span>
+  </div>
+
+  <div class="board">
+
+  <!-- H1 HOME -->
+  <div class="item">
+    <div class="cap">H1 Home <small>MVP</small></div>
+    <div class="s">
+      <div class="b">
+        <div class="hd"><span class="muted">Saturday, 21 November</span><span><span class="ic">!</span><span class="ic">⚙</span></span></div>
+        <div style="margin-top:14px" class="muted sm">Safe to spend</div>
+        <div class="big"><i class="n">1</i>₹990</div>
+        <div class="muted sm">After ₹11,000 due by 30 Nov, ₹3,000 you hold for Father and ₹3,000 set aside</div>
+        <div class="track"><div class="done"></div>
+          <div class="d p" style="left:14%"><u>5</u></div><div class="d p" style="left:31%"><u>10</u></div>
+          <div class="td"><b>Today</b></div>
+          <div class="d" style="left:83%"><u>25</u></div><div class="d" style="left:93%"><u>28</u></div>
+        </div>
+        <div class="fold"><span>first screen ends</span></div>
+        <div class="h2"><span><i class="n">2</i>Accounts</span></div>
+        <div class="row"><span>HDFC Bank</span><span class="a">₹14,200</span></div>
+        <div class="row"><span>Indian Bank</span><span class="a">₹3,150</span></div>
+        <div class="row"><span>Cash</span><span class="a">₹640</span></div>
+        <div class="row"><span>Amazon Pay <span class="muted sm">(separate)</span></span><span class="a">₹180</span></div>
+        <div class="h2"><span><i class="n">3</i>Due soon</span><span class="lnk">See all</span></div>
+        <div class="row"><div class="l">Seettu<div class="muted sm">25 Nov</div></div><span class="a">₹10,000</span></div>
+        <div class="row"><div class="l">Recharges<div class="muted sm">28 Nov</div></div><span class="a">₹1,000</span></div>
+        <div class="h2"><span><i class="n">4</i>With other people</span></div>
+        <div class="row"><span>Ravi owes you</span><span class="a">₹2,000</span></div>
+        <div class="row"><span>You hold for Father</span><span class="a">₹3,000</span></div>
+        <div class="h2"><span><i class="n">5</i>Emergency fund</span></div>
+        <div class="bar"><i style="width:30%"></i></div>
+        <div class="row"><span>₹3,000 saved</span><span class="muted">Goal ₹10,000</span></div>
+      </div>
+      <div class="nav"><div><b>Home</b></div><div>Entries</div><div><div class="ad">+</div></div><div>People</div><div>Insights</div></div>
+    </div>
+    <div class="notes">
+      <p><i class="n">1</i>Safe to spend is the first thing seen, with one line saying what was subtracted.</p>
+      <p>The month line sits under it so the user sees when money leaves. Bell (alerts) and gear (settings) sit at the top right.</p>
+      <p><i class="n">2</i>Each section is tappable: Accounts opens AC1, Due soon opens Upcoming, With other people opens People, Emergency fund opens SV1.</p>
+      <p><i class="n">3</i>Only the two nearest payments show here. "See all" opens U1.</p>
+      <p><i class="n">4</i>Money owed and money held are separate lines, never netted into one.</p>
+      <p><i class="n">5</i>Home needs scrolling for everything below the dashed line; the first screen holds the answer to "how much can I spend".</p>
+    </div>
+  </div>
+
+  <!-- A1 ADD -->
+  <div class="item">
+    <div class="cap">A1 Add <small>MVP, opens as a sheet over any screen</small></div>
+    <div class="s" style="min-height:700px">
+      <div class="b">
+        <div class="hd"><span class="t">Add</span><span class="muted">Cancel</span></div>
+        <div class="in tall" style="margin-top:12px"><i class="n">1</i>20 rs for tea, 100 for petrol, 200 for crackers</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+          <span class="btn"><i class="n">2</i>Speak</span><span class="muted sm">Paid from Indian Bank, today</span>
+        </div>
+        <div style="margin-top:12px"><i class="n">3</i><span class="chip">Tea ₹20</span><span class="chip">Petrol ₹100</span><span class="chip">Recharge ₹399</span></div>
+        <div class="h2"><span><i class="n">4</i>3 entries found</span></div>
+        <div class="row"><div class="l"><b>₹20</b> Tea<div class="muted sm">Indian Bank, today</div></div><span class="chip">Food › Tea</span></div>
+        <div class="row"><div class="l"><b>₹100</b> Petrol<div class="muted sm">Indian Bank, today</div></div><span class="chip">Transport › Petrol</span></div>
+        <div class="row"><div class="l"><b>₹200</b> Crackers<div class="muted sm">Indian Bank, today</div></div><span class="chip on">New category</span></div>
+      </div>
+      <div style="padding:12px 16px 18px"><span class="btn pri wide"><i class="n" style="background:#fff;color:#222">5</i>Save 3 entries</span></div>
+    </div>
+    <div class="notes">
+      <p><i class="n">1</i>The box has focus when Add opens, so the user can type at once.</p>
+      <p><i class="n">2</i>Speak is next to the box, within thumb reach. Hidden if voice is off.</p>
+      <p><i class="n">3</i>Quick chips repeat recent items for one-tap entry.</p>
+      <p><i class="n">4</i>One row per item found. Tapping a row opens A2. A new category is flagged and opens A3.</p>
+      <p><i class="n">5</i>One Save button at the bottom, labelled with the count. Nothing saves before this.</p>
+    </div>
+  </div>
+
+  <!-- A2 EDIT ITEM -->
+  <div class="item">
+    <div class="cap">A2 Edit item <small>MVP</small></div>
+    <div class="s">
+      <div class="b">
+        <div class="hd"><span class="muted">Back</span><span class="t">Edit item</span><span class="muted">Delete</span></div>
+        <div class="lab">Amount</div><div class="in" style="font-size:24px;font-weight:700">₹4,600</div>
+        <div class="lab">What for</div><div class="in">Mobile EMI</div>
+        <div class="lab"><i class="n">1</i>Type</div><div class="in">Expense ▾</div>
+        <div class="lab"><i class="n">4</i>Category</div><div class="in">Bills › Mobile ▾</div>
+        <div class="two">
+          <div><div class="lab">Paid from</div><div class="in">Indian Bank ▾</div></div>
+          <div><div class="lab">Date</div><div class="in">10 Nov ▾</div></div>
+        </div>
+        <div class="row" style="margin-top:12px"><span><i class="n">2</i>Someone else paid part of this</span><span class="chip on">On</span></div>
+        <div class="two">
+          <div><div class="lab">Who</div><div class="in">Father ▾</div></div>
+          <div><div class="lab">Their share</div><div class="in">₹3,000</div></div>
+        </div>
+        <div class="muted sm" style="margin-top:8px"><i class="n">3</i>Your share: <b>₹1,600</b>. Father's balance: ₹0.</div>
+      </div>
+      <div style="padding:12px 16px 18px"><span class="btn pri wide">Save</span></div>
+    </div>
+    <div class="notes">
+      <p><i class="n">1</i>Type is one dropdown (expense, income, transfer, lend, reward, and so on) so the rare types stay out of the way.</p>
+      <p><i class="n">2</i>Split funding is hidden behind one switch, so ordinary entries stay simple.</p>
+      <p><i class="n">3</i>A plain-language line shows the effect (your share and the person's balance) before saving.</p>
+      <p><i class="n">4</i>The category picker shows main categories; tapping one reveals its subcategories (optional). The field reads "Main › Sub".</p>
+    </div>
+  </div>
+
+  <!-- U1 UPCOMING -->
+  <div class="item">
+    <div class="cap">U1 Upcoming <small>MVP, opened from Home</small></div>
+    <div class="s" style="min-height:660px">
+      <div class="b">
+        <div class="hd"><span class="muted">‹ Home</span></div>
+        <div class="t" style="font-size:24px;font-weight:700;margin-top:6px">Upcoming</div>
+        <div class="muted sm"><i class="n">1</i>₹11,000 still to pay this month</div>
+        <div class="h2 muted" style="margin-top:22px">This week</div>
+        <div class="row"><div class="l"><b>Seettu</b><div class="muted sm">25 Nov, in 4 days</div></div><span class="btn pri"><i class="n" style="background:#fff;color:#222">2</i>Enter amount</span></div>
+        <div class="h2 muted">Later this month</div>
+        <div class="row"><div class="l"><b>Recharges</b><div class="muted sm">28 Nov, about ₹1,000</div></div><span class="btn">Mark paid</span></div>
+        <div class="h2 muted"><span><i class="n">3</i>Paid</span></div>
+        <div class="row"><div class="l muted"><b>Mobile EMI</b><div class="sm">Paid 10 Nov</div></div><span class="muted">₹4,600</span></div>
+        <div class="row"><div class="l muted"><b>Rent</b><div class="sm">Paid 5 Nov</div></div><span class="muted">₹6,500</span></div>
+      </div>
+      <div class="nav"><div>Home</div><div>Entries</div><div><div class="ad">+</div></div><div>People</div><div>Insights</div></div>
+    </div>
+    <div class="notes">
+      <p><i class="n">1</i>The total still to pay answers the main question of this screen.</p>
+      <p><i class="n">2</i>Items with a variable amount say "Enter amount"; fixed ones say "Mark paid" and finish in one tap.</p>
+      <p><i class="n">3</i>Paid items drop to the bottom and fade, so the top is always what still needs action.</p>
+    </div>
+  </div>
+
+  <!-- U2 MARK PAID SHEET -->
+  <div class="item">
+    <div class="cap">U2 Enter amount, seettu <small>MVP, sheet</small></div>
+    <div class="s" style="min-height:700px">
+      <div class="dim">Upcoming (dimmed)</div>
+      <div class="sheet">
+        <div class="grip"></div>
+        <div class="hd"><span class="t">Seettu, 25 Nov</span><span class="muted">Close</span></div>
+        <div class="lab"><i class="n">1</i>Total instalment this month</div><div class="in" style="font-size:22px;font-weight:700">₹20,000</div>
+        <div class="lab">Family support towards it</div>
+        <div class="two"><div class="in">Father ▾</div><div class="in">₹11,000</div></div>
+        <div class="lab">Paid from</div><div class="in">Indian Bank ▾</div>
+        <div class="muted sm" style="margin-top:10px"><i class="n">2</i>Your own share: <b>₹9,000</b>. Seettu savings after this: ₹1,40,000.</div>
+        <div style="margin-top:14px"><span class="btn pri wide">Save</span></div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><i class="n">1</i>The user enters the total and the family amount, not the user's share, because that matches how the money moves.</p>
+      <p><i class="n">2</i>The sheet states the result before saving, so the numbers can be checked.</p>
+    </div>
+  </div>
+
+  <!-- P1 PEOPLE -->
+  <div class="item">
+    <div class="cap">P1 People <small>MVP</small></div>
+    <div class="s" style="min-height:660px">
+      <div class="b">
+        <div class="t" style="font-size:24px;font-weight:700;margin-top:4px">People</div>
+        <div class="two" style="margin-top:14px"><i class="n" style="display:none"></i>
+          <div><div class="muted sm">Owed to you</div><div style="font-size:26px;font-weight:700"><i class="n">1</i>₹2,000</div></div>
+          <div><div class="muted sm">You hold for others</div><div style="font-size:26px;font-weight:700">₹3,000</div></div>
+        </div>
+        <div class="h2 muted" style="margin-top:22px"><span><i class="n">2</i>Needs a reminder</span></div>
+        <div class="row"><div class="l"><b>Ravi</b><div class="muted sm">Owes you, lent 19 days ago</div></div><div style="text-align:right"><div class="a">₹2,000</div><div class="sm">Add repayment</div></div></div>
+        <div class="h2 muted">Everyone else</div>
+        <div class="row"><div class="l"><b>Father</b><div class="muted sm">You hold this for him</div></div><span class="a">₹3,000</span></div>
+        <div class="row"><div class="l"><b>Sister</b><div class="muted sm">All settled</div></div><span class="muted">₹0</span></div>
+      </div>
+      <div class="nav"><div>Home</div><div>Entries</div><div><div class="ad">+</div></div><div><b>People</b></div><div>Insights</div></div>
+    </div>
+    <div class="notes">
+      <p><i class="n">1</i>Two totals, one for each direction, never added together.</p>
+      <p><i class="n">2</i>Overdue people come first with the next action beside them.</p>
+    </div>
+  </div>
+
+  <!-- P2 PERSON -->
+  <div class="item">
+    <div class="cap">P2 Person detail <small>MVP</small></div>
+    <div class="s" style="min-height:660px">
+      <div class="b">
+        <div class="hd"><span class="muted">‹ People</span></div>
+        <div class="t" style="font-size:22px;font-weight:700;margin-top:6px">Ravi</div>
+        <div class="big" style="font-size:34px"><i class="n">1</i>Owes you ₹2,000</div>
+        <div class="muted sm">Reminder on 30 Nov</div>
+        <div style="display:flex;gap:10px;margin-top:14px"><span class="btn pri"><i class="n" style="background:#fff;color:#222">2</i>Add repayment</span><span class="btn">Set reminder</span></div>
+        <div class="h2 muted" style="margin-top:22px"><span><i class="n">3</i>History</span></div>
+        <div class="row"><div class="l">Lent<div class="muted sm">2 Nov, from Indian Bank</div></div><span class="a">₹2,500</span></div>
+        <div class="row"><div class="l">Repaid<div class="muted sm">12 Nov, to Cash</div></div><span class="a">−₹500</span></div>
+      </div>
+      <div class="nav"><div>Home</div><div>Entries</div><div><div class="ad">+</div></div><div><b>People</b></div><div>Insights</div></div>
+    </div>
+    <div class="notes">
+      <p><i class="n">1</i>The balance is a plain sentence ("Owes you"), never a signed number.</p>
+      <p><i class="n">2</i>Add repayment is the main action and accepts partial amounts.</p>
+      <p><i class="n">3</i>The history explains how the balance came to be, with undo on each line.</p>
+    </div>
+  </div>
+
+  <!-- E1 ENTRIES -->
+  <div class="item">
+    <div class="cap">E1 Entries <small>MVP</small></div>
+    <div class="s" style="min-height:700px">
+      <div class="b">
+        <div class="t" style="font-size:24px;font-weight:700;margin-top:4px">Entries</div>
+        <div class="in" style="margin-top:12px"><i class="n">1</i>Search entries</div>
+        <div style="margin-top:10px"><span class="chip on">November</span><span class="chip">All accounts</span><span class="chip">All types</span><span class="chip">All categories</span></div>
+        <div class="h2 muted sm" style="margin-top:16px">Today, 21 Nov</div>
+        <div class="row"><div class="l">Crackers<div class="muted sm">Cash, Festival</div></div><span class="a">−₹200</span></div>
+        <div class="row"><div class="l">Petrol<div class="muted sm">Indian Bank, Transport › Petrol</div></div><span class="a">−₹100</span></div>
+        <div class="row"><div class="l">Tea<div class="muted sm">Indian Bank, Food › Tea</div></div><span class="a">−₹20</span></div>
+        <div class="h2 muted sm">20 Nov</div>
+        <div class="row"><div class="l"><i class="n">2</i>HDFC to Indian Bank<div class="muted sm">Transfer</div></div><span class="muted">₹5,000</span></div>
+        <div class="row"><div class="l">Amazon Pay reward<div class="muted sm">Amazon Pay</div></div><span class="a">+₹25</span></div>
+      </div>
+      <div class="nav"><div>Home</div><div><b>Entries</b></div><div><div class="ad">+</div></div><div>People</div><div>Insights</div></div>
+    </div>
+    <div class="notes">
+      <p><i class="n">1</i>Search and three filters keep long history manageable.</p>
+      <p><i class="n">2</i>Transfers have no sign and a quieter style, because they are not spending. Tapping any row opens E2 for edit or delete with undo.</p>
+    </div>
+  </div>
+
+  <!-- I1 INSIGHTS -->
+  <div class="item">
+    <div class="cap">I1 Where the money went <small>MVP</small></div>
+    <div class="s" style="min-height:700px">
+      <div class="b">
+        <div class="hd"><span class="t" style="font-size:24px">Insights</span><span class="muted">‹ November ›</span></div>
+        <div class="two" style="margin-top:14px"><div><div class="muted sm">Spent</div><div style="font-size:22px;font-weight:700"><i class="n">1</i>₹5,830</div></div><div><div class="muted sm">Saved</div><div style="font-size:22px;font-weight:700">₹3,000</div></div></div>
+        <div class="h2" style="margin-top:20px"><span><i class="n">2</i>Where it went</span></div>
+        <div class="row"><span>Food ▴</span><span class="a">₹2,150</span></div><div class="bar"><i style="width:37%"></i></div>
+        <div class="row" style="padding-left:16px"><span class="muted">Snacks</span><span>₹900</span></div>
+        <div class="row" style="padding-left:16px"><span class="muted">Groceries</span><span>₹640</span></div>
+        <div class="row" style="padding-left:16px"><span class="muted">Tea</span><span>₹320</span></div>
+        <div class="row" style="padding-left:16px"><span class="muted">Eating out</span><span>₹290</span></div>
+        <div class="row"><span>Transport</span><span class="a">₹1,400</span></div><div class="bar"><i style="width:24%"></i></div>
+        <div class="row"><span>Recharges</span><span class="a">₹1,000</span></div><div class="bar"><i style="width:17%"></i></div>
+        <div class="row"><span>Festival</span><span class="a">₹680</span></div><div class="bar"><i style="width:12%"></i></div>
+        <div class="row"><span>Other</span><span class="a">₹600</span></div><div class="bar"><i style="width:10%"></i></div>
+        <div class="muted sm" style="margin-top:12px"><i class="n">3</i>Leaves out transfers, seettu, family money and lending.</div>
+      </div>
+      <div class="nav"><div>Home</div><div>Entries</div><div><div class="ad">+</div></div><div>People</div><div><b>Insights</b></div></div>
+    </div>
+    <div class="notes">
+      <p><i class="n">1</i>Spent and saved sit at the top, with a month switcher.</p>
+      <p><i class="n">2</i>Main categories run biggest first, each with a bar and amount. Tapping one opens or closes its subcategories (shown open for Food: they add up to ₹2,150). Tapping a name opens the entries behind it (I2).</p>
+      <p><i class="n">3</i>A one-line note says what is excluded, so the totals can be trusted.</p>
+    </div>
+  </div>
+
+  </div>
+</div>
+</body>
+</html>

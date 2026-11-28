@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spend Wise – high-fidelity screens, group 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  [data-theme="light"] {
+    --bg:#F6F7F4; --surface:#FFFFFF; --surface-2:#EEF0EC; --line:#D5DAD4; --border-strong:#7D8984;
+    --text:#12211C; --muted:#5A6761; --primary:#2338C8; --on-primary:#FFFFFF; --primary-soft:#E8EBFB;
+    --positive:#1C7A52; --warning:#8A5700; --warning-soft:#FBEFD5; --negative:#B73A28; --negative-soft:#FBE9E5; --scrim:rgba(18,33,28,.40);
+  }
+  [data-theme="dark"] {
+    --bg:#0E1512; --surface:#17211C; --surface-2:#1F2B25; --line:#34423B; --border-strong:#6F7D76;
+    --text:#EDF2EE; --muted:#9DABA4; --primary:#8E9BFF; --on-primary:#0B1030; --primary-soft:#1E2656;
+    --positive:#4FC48A; --warning:#E8AE45; --warning-soft:#3A2D10; --negative:#F08A78; --negative-soft:#40201A; --scrim:rgba(0,0,0,.60);
+  }
+  :root { --display:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif; --font:"Instrument Sans",system-ui,-apple-system,sans-serif; --r-sm:4px; --r-md:6px; --r-lg:8px; --r-xl:12px; --r-sheet:16px; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:#DDE0DB; font-family:var(--font); font-size:16px; line-height:1.4; font-variant-numeric:tabular-nums; padding:28px 20px 80px; color:#12211C; }
+  .page { max-width:1000px; margin:0 auto; }
+  .page > header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:14px; align-items:flex-end; margin-bottom:26px; }
+  .page h1 { font-family:var(--display); font-size:1.75rem; letter-spacing:-.02em; line-height:1.15; }
+  .page header p { color:#4a554f; max-width:62ch; margin-top:4px; font-size:.9375rem; }
+  .pick { display:inline-flex; background:#CBD0CA; border-radius:8px; padding:3px; }
+  .pick button { font:inherit; font-size:.875rem; border:0; background:transparent; padding:8px 14px; border-radius:6px; cursor:pointer; color:#33403a; }
+  .pick button[aria-pressed="true"] { background:#fff; font-weight:600; color:#12211C; }
+  .row-screens { margin-bottom:46px; }
+  .row-screens > h2 { font-family:var(--display); font-size:1.125rem; margin-bottom:12px; }
+  .row-screens > h2 small { font-family:var(--font); font-weight:400; font-size:.8125rem; color:#4a554f; margin-left:8px; }
+  .pair { display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start; }
+  .only-light .pair .phone[data-theme="dark"], .only-dark .pair .phone[data-theme="light"] { display:none; }
+
+  /* phone */
+  .phone { width:390px; font-size:.875rem; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:24px; overflow:hidden; position:relative; display:flex; flex-direction:column; }
+  .scr { padding:14px 16px 20px; flex:1; position:relative; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; min-height:40px; }
+  .sec-text { font-size:.8125rem; color:var(--muted); }
+  .ibtn { width:44px; height:44px; display:grid; place-items:center; color:var(--text); position:relative; margin-right:-8px; }
+  .ibtn svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .dotbadge { position:absolute; top:10px; right:10px; width:8px; height:8px; border-radius:50%; background:var(--negative); border:2px solid var(--bg); box-sizing:content-box; }
+  .back { color:var(--primary); font-size:.875rem; font-weight:500; min-height:40px; display:flex; align-items:center; }
+  .title-lg { font-family:var(--display); font-weight:700; font-size:1.375rem; line-height:1.2; letter-spacing:-.02em; }
+  .title { font-family:var(--display); font-weight:700; font-size:1rem; line-height:1.3; letter-spacing:-.01em; }
+  .display { font-family:var(--display); font-weight:700; font-size:2.25rem; line-height:1.1; letter-spacing:-.03em; }
+  .amount { font-family:var(--display); font-weight:700; font-size:.9375rem; line-height:1.2; }
+  .muted { color:var(--muted); } .small { font-size:.875rem; } .cap { font-size:.75rem; font-weight:500; color:var(--muted); }
+  .sect { margin-top:20px; }
+  .sect-h { display:flex; justify-content:space-between; align-items:baseline; }
+  .link { color:var(--primary); font-size:.8125rem; font-weight:500; }
+  .rows .row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; min-height:44px; border-bottom:1px solid var(--line); }
+  .rows .row:last-child { border-bottom:0; }
+  .sub { display:block; font-size:.75rem; color:var(--muted); margin-top:1px; }
+  .amt { font-weight:600; white-space:nowrap; }
+  .amt.neg { color:var(--negative); } .amt.pos { color:var(--positive); } .amt.mut { color:var(--muted); font-weight:500; }
+  .btn { font:inherit; font-size:.875rem; font-weight:600; min-height:40px; padding:0 16px; border-radius:var(--r-lg); border:1.5px solid transparent; display:inline-flex; align-items:center; justify-content:center; gap:8px; white-space:nowrap; }
+  .btn.primary { background:var(--primary); color:var(--on-primary); }
+  .btn.secondary { color:var(--primary); border-color:var(--primary); }
+  .btn.quiet { background:var(--primary-soft); color:var(--primary); }
+  .btn.small { min-height:36px; padding:0 12px; font-size:.8125rem; }
+  .btn.block { width:100%; }
+  .btn svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .fx { width:100%; min-height:40px; padding:7px 11px; font-size:.875rem; border-radius:var(--r-md); border:1.5px solid var(--border-strong); background:var(--surface); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .fx.focus { border-color:var(--primary); outline:2px solid var(--primary); outline-offset:1px; }
+  .fx .chev { color:var(--muted); font-size:.75rem; }
+  .lbl { font-size:.75rem; font-weight:500; color:var(--muted); margin:12px 0 4px; display:block; }
+  .chip { display:inline-flex; align-items:center; min-height:28px; padding:0 10px; border-radius:var(--r-md); border:1px solid var(--border-strong); background:var(--surface); font-size:.8125rem; white-space:nowrap; }
+  .chip.on { background:var(--text); color:var(--bg); border-color:var(--text); }
+  .chip.new { background:var(--warning-soft); color:var(--warning); border-color:transparent; font-weight:600; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .toggle { width:44px; height:26px; border-radius:26px; background:var(--primary); border:1.5px solid var(--primary); position:relative; flex:none; }
+  .toggle::after { content:""; position:absolute; top:4px; left:22px; width:18px; height:18px; border-radius:50%; background:var(--on-primary); }
+  .bar { height:4px; border-radius:2px; background:var(--surface-2); overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--primary); border-radius:2px; }
+  .banner { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--surface-2); border-radius:var(--r-lg); padding:10px 12px; font-size:.8125rem; }
+  .banner b { color:var(--primary); font-weight:600; white-space:nowrap; }
+  .track { position:relative; height:4px; background:var(--line); border-radius:4px; margin:34px 6px 30px; }
+  .track .done { position:absolute; inset:0 auto 0 0; width:69%; background:var(--text); border-radius:4px; }
+  .track .d { position:absolute; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:var(--bg); border:2px solid var(--primary); }
+  .track .d.p { background:var(--muted); border-color:var(--muted); }
+  .track .d u { position:absolute; top:16px; left:50%; transform:translateX(-50%); font-size:.75rem; color:var(--muted); font-weight:500; text-decoration:none; }
+  .track .td { position:absolute; left:69%; top:-20px; width:2px; height:36px; background:var(--text); margin-left:-1px; }
+  .track .td b { position:absolute; top:-17px; left:50%; transform:translateX(-50%); font-size:.75rem; font-weight:600; }
+  .bnav { display:grid; grid-template-columns:repeat(5,1fr); align-items:center; background:var(--surface); border-top:1px solid var(--line); padding:0 6px 4px; height:60px; }
+  .bnav a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:52px; color:var(--muted); font-size:.75rem; font-weight:500; }
+  .bnav .ico { width:44px; height:26px; border-radius:var(--r-lg); display:grid; place-items:center; }
+  .bnav svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .bnav a.on { color:var(--primary); font-weight:600; }
+  .bnav a.on .ico { background:var(--primary-soft); }
+  .bnav a.on svg { fill:currentColor; fill-opacity:.2; }
+  .bnav .add { width:48px; height:48px; margin:-22px auto 0; border-radius:var(--r-xl); background:var(--primary); color:var(--on-primary); border:3px solid var(--surface); display:grid; place-items:center; }
+  .bnav .add svg { width:22px; height:22px; stroke-width:2.2; fill:none; }
+  .savebar { padding:12px 16px 18px; background:var(--bg); border-top:1px solid var(--line); }
+  .entrybox { margin-top:12px; background:var(--surface); border:1.5px solid var(--primary); border-radius:var(--r-lg); padding:12px 14px; min-height:84px; font-size:1rem; line-height:1.35; }
+  .caret { display:inline-block; width:2px; height:1.05em; background:var(--primary); vertical-align:-3px; margin-left:1px; }
+  .item { display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+  .item:last-child { border-bottom:0; }
+  .item .nm { font-weight:500; } .item .nm .sub { font-weight:400; }
+  .toggle.off { background:var(--surface-2); border-color:var(--border-strong); }
+  .toggle.off::after { left:4px; background:var(--border-strong); }
+  .btn.danger { color:var(--negative); border-color:var(--negative); }
+  .toast { display:flex; justify-content:space-between; align-items:center; gap:12px; background:var(--text); color:var(--bg); border-radius:var(--r-md); padding:10px 14px; font-size:.8125rem; }
+  .toast b { font-weight:600; }
+  .scrim { position:absolute; inset:0; background:var(--scrim); }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:var(--surface); border-radius:var(--r-sheet) var(--r-sheet) 0 0; border-top:1px solid var(--line); padding:12px 16px 22px; }
+  .grip { width:40px; height:4px; border-radius:4px; background:var(--border-strong); margin:0 auto 12px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .daylabel { font-size:.75rem; font-weight:600; color:var(--muted); margin:16px 0 2px; }
+  .indent { padding-left:16px; }
+  .search { display:flex; align-items:center; gap:8px; min-height:40px; padding:0 12px; border:1.5px solid var(--border-strong); border-radius:var(--r-md); background:var(--surface); color:var(--muted); margin-top:10px; }
+  .search svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; }
+  .monthnav { display:flex; align-items:center; gap:4px; font-weight:600; font-size:.875rem; }
+  .monthnav span { color:var(--muted); width:28px; text-align:center; }
+  @media (max-width:420px) { .phone { width:100%; } }
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <header>
+    <div>
+      <h1>Spend Wise: high-fidelity screens, group 2</h1>
+      <p>Phase 6 draft, awaiting approval. Accounts, savings, commitments, sheets and detail views, in the approved design system and compact sizes, light and dark side by side. Same sample figures as group 1: ₹17,990 in bank and cash, ₹180 in Amazon Pay (kept separate and left out of safe to spend), safe to spend ₹990. Sheets are shown over a simplified version of the screen behind them.</p>
+    </div>
+    <div class="pick" id="pick"><button data-v="both" aria-pressed="true">Both</button><button data-v="light" aria-pressed="false">Light</button><button data-v="dark" aria-pressed="false">Dark</button></div>
+  </header>
+  <div id="board"></div>
+</div>
+
+<script>
+const I = {
+  bell:'<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>',
+  mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
+  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  home:'<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>',
+  entries:'<svg viewBox="0 0 24 24"><path d="M8 7h11M8 12h11M8 17h11"/><circle cx="4.5" cy="7" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="17" r=".6"/></svg>',
+  people:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 5a3.4 3.4 0 010 6M18.5 14.8c1.8.7 2.8 2.3 3 5.2"/></svg>',
+  insights:'<svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+};
+const nav = sel => `<nav class="bnav" aria-label="Main">
+  <a class="${sel==='Home'?'on':''}"><span class="ico">${I.home}</span>Home</a>
+  <a class="${sel==='Entries'?'on':''}"><span class="ico">${I.entries}</span>Entries</a>
+  <a aria-label="Add entry"><span class="add">${I.plus}</span></a>
+  <a class="${sel==='People'?'on':''}"><span class="ico">${I.people}</span>People</a>
+  <a class="${sel==='Insights'?'on':''}"><span class="ico">${I.insights}</span>Insights</a></nav>`;
+
+const skel = (back, title) => `<div class="back">${back}</div><div class="title-lg">${title}</div>`;
+const screens = [
+ { id:'AC1', name:'Accounts', note:'opened from Home', html:() => `
+  <div class="scr">
+    ${skel('‹ Home','Accounts')}
+    <div class="sec-text" style="margin-top:14px">Bank and cash</div>
+    <div class="title-lg" style="margin-top:2px">₹17,990</div>
+    <div class="rows" style="margin-top:14px">
+      <div class="row"><div>HDFC Bank<span class="sub">Checked 14 Nov</span></div><span class="amt">₹14,200</span></div>
+      <div class="row"><div>Indian Bank<span class="sub">Not checked yet</span></div><span class="amt">₹3,150</span></div>
+      <div class="row"><div>Cash</div><span class="amt">₹640</span></div>
+      </div><div class="cap" style="margin-top:14px">Kept separate</div><div class="rows"><div class="row"><div>Amazon Pay<span class="sub">Rewards balance, not in the total</span></div><span class="amt">₹180</span></div></div>
+    <div style="display:flex;gap:10px;margin-top:18px"><span class="btn primary">Transfer</span><span class="btn secondary">Check a balance</span></div>
+    <div class="link" style="margin-top:18px">Add account</div>
+  </div>${nav('Home')}` },
+
+ { id:'AC2', name:'Account detail', note:'', html:() => `
+  <div class="scr">
+    <div class="back">‹ Accounts</div>
+    <div class="sec-text">Indian Bank</div>
+    <div class="title-lg" style="margin-top:2px">₹3,150</div>
+    <div style="display:flex;gap:10px;margin-top:14px"><span class="btn secondary small">Check balance</span><span class="btn secondary small">Transfer</span></div>
+    <div class="daylabel" style="margin-top:20px">Today, 21 Nov</div>
+    <div class="rows">
+      <div class="row"><div>Petrol<span class="sub">Transport › Petrol</span></div><span class="amt neg">−₹100</span></div>
+      <div class="row"><div>Tea<span class="sub">Food › Tea</span></div><span class="amt neg">−₹20</span></div></div>
+    <div class="daylabel">20 Nov</div>
+    <div class="rows"><div class="row"><div class="muted">From HDFC Bank<span class="sub">Transfer</span></div><span class="amt mut">₹5,000</span></div></div>
+    <div class="daylabel">19 Nov</div>
+    <div class="rows"><div class="row"><div>Groceries<span class="sub">Food › Groceries</span></div><span class="amt neg">−₹640</span></div></div>
+  </div>${nav('Home')}` },
+
+ { id:'AC3', name:'Transfer', note:'sheet over Accounts', tall:true, html:() => `
+  <div class="scr" style="min-height:640px">
+    ${skel('‹ Home','Accounts')}
+    <div class="sec-text" style="margin-top:14px">Bank and cash</div><div class="title-lg" style="margin-top:2px">₹17,990</div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="grip"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="title">Transfer</span><span class="sec-text">Close</span></div>
+      <span class="lbl">From</span><div class="fx">HDFC Bank<span class="chev">▾</span></div>
+      <div style="text-align:center;color:var(--muted);margin:6px 0 0;font-size:1rem">⇅</div>
+      <span class="lbl" style="margin-top:0">To</span><div class="fx">Indian Bank<span class="chev">▾</span></div>
+      <span class="lbl">Amount</span><div class="fx focus" style="font-family:var(--display);font-weight:700;font-size:1.125rem">₹5,000</div>
+      <span class="lbl">Date</span><div class="fx">Today<span class="chev">▾</span></div>
+      <div class="banner" style="margin-top:14px;display:block">Not counted as spending.</div>
+      <span class="btn primary block" style="margin-top:14px">Save transfer</span>
+    </div>
+  </div>` },
+
+ { id:'AC4', name:'Balance check', note:'', tall:true, html:() => `
+  <div class="scr">
+    <div class="topbar"><span class="back">‹ Back</span><span class="title" style="font-size:1rem">Check a balance</span><span style="width:48px"></span></div>
+    <span class="lbl">Account</span><div class="fx">Indian Bank<span class="chev">▾</span></div>
+    <span class="lbl">The app says</span><div class="title-lg">₹3,150</div>
+    <span class="lbl">Your bank shows</span><div class="fx focus" style="font-family:var(--display);font-weight:700;font-size:1.125rem">₹2,900</div>
+    <div class="banner" style="margin-top:16px;display:block"><b style="color:var(--text)">₹250 less</b> in the bank than in the app.</div>
+    <span class="btn primary block" style="margin-top:16px">Record ₹250 as unlogged spending</span>
+    <span class="btn secondary block" style="margin-top:10px">I'll find the missing entry</span>
+  </div>` },
+
+ { id:'AC5', name:'Add account', note:'', tall:true, html:() => `
+  <div class="scr">
+    <div class="topbar"><span class="back" style="color:var(--muted)">Cancel</span><span class="title" style="font-size:1rem">Add account</span><span style="width:48px"></span></div>
+    <span class="lbl">Name</span><div class="fx focus">Post Office</div>
+    <span class="lbl">Type</span><div class="chips"><span class="chip on">Bank</span><span class="chip">Cash</span><span class="chip">Wallet</span></div>
+    <span class="lbl">Money in it today</span><div class="fx">₹0</div>
+  </div>
+  <div class="savebar"><span class="btn primary block">Save</span></div>` },
+
+ { id:'SV1', name:'Emergency fund', note:'', html:() => `
+  <div class="scr">
+    <div class="back">‹ Home</div>
+    <div class="title-lg">Emergency fund</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:16px"><span class="title-lg" style="color:var(--positive)">₹3,000</span><span class="sec-text">of ₹10,000</span></div>
+    <div class="bar" style="margin-top:10px"><i style="width:30%"></i></div>
+    <div class="sec-text" style="margin-top:8px">At ₹3,000 a month, you reach it in February.</div>
+    <div class="rows" style="margin-top:12px">
+      <div class="row"><span>This month's saving target</span><span class="amt">₹3,000</span></div>
+      <div class="row"><span>Saved this month</span><span class="amt pos">₹3,000</span></div></div>
+    <span class="btn primary block" style="margin-top:14px">Add money</span>
+    <div class="cap" style="margin-top:8px">Money added here is set aside: safe to spend leaves it out.</div>
+    <div class="daylabel" style="margin-top:22px">History</div>
+    <div class="rows"><div class="row"><div>Added from HDFC Bank<span class="sub">3 Nov</span></div><span class="amt pos">₹3,000</span></div></div>
+    <div class="banner" style="margin-top:16px"><span>Seettu savings are separate.</span><b>See seettu</b></div>
+  </div>${nav('Home')}` },
+
+ { id:'U3', name:'Commitment edit', note:'', tall:true, html:() => `
+  <div class="scr">
+    <div class="topbar"><span class="back" style="color:var(--muted)">Cancel</span><span class="title" style="font-size:1rem">Mobile EMI</span><span class="back" style="color:var(--negative)">Delete</span></div>
+    <span class="lbl">Amount</span><div class="fx">₹4,600</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:12px"><span>Amount changes every month</span><span class="toggle off"></span></div>
+    <div class="two"><div><span class="lbl">Due on day</span><div class="fx">10<span class="chev">▾</span></div></div><div><span class="lbl">Paid from</span><div class="fx">Indian Bank<span class="chev">▾</span></div></div></div>
+    <span class="lbl">Ends</span><div class="fx">After 8 more payments<span class="chev">▾</span></div>
+    <span class="lbl">Remind me</span><div class="fx">3 days before<span class="chev">▾</span></div>
+  </div>
+  <div class="savebar"><span class="btn primary block">Save</span></div>` },
+
+ { id:'U4', name:'Seettu detail', note:'', html:() => `
+  <div class="scr">
+    <div class="back">‹ Upcoming</div>
+    <div class="sec-text">Seettu</div>
+    <div class="sec-text" style="margin-top:10px">In seettu so far</div>
+    <div class="title-lg" style="margin-top:2px;color:var(--positive)">₹1,40,000</div>
+    <div class="rows" style="margin-top:12px">
+      <div class="row"><span>Instalments paid</span><span class="amt">7</span></div>
+      <div class="row"><span>Your own money</span><span class="amt">₹63,000</span></div>
+      <div class="row"><span>Family support</span><span class="amt">₹77,000</span></div>
+      <div class="row"><span>Payout received</span><span class="amt mut">Not yet</span></div></div>
+    <span class="btn primary block" style="margin-top:14px">Record payout</span>
+    <div class="daylabel" style="margin-top:22px">Instalments</div>
+    <div class="rows">
+      <div class="row"><div>October<span class="sub">Father sent ₹11,000</span></div><span class="amt pos">₹20,000</span></div>
+      <div class="row"><div>September<span class="sub">Father sent ₹11,000</span></div><span class="amt pos">₹20,000</span></div>
+      <div class="row"><div>August<span class="sub">Father sent ₹11,000</span></div><span class="amt pos">₹20,000</span></div></div>
+  </div>${nav('Home')}` },
+
+ { id:'A3', name:'New category', note:'sheet over Add', tall:true, html:() => `
+  <div class="scr" style="min-height:640px">
+    <div class="topbar"><span class="title-lg">Add</span><span class="back" style="color:var(--muted)">Cancel</span></div>
+    <div class="entrybox">200 for crackers</div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="grip"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="title">New category?</span><span class="sec-text">Close</span></div>
+      <div class="sec-text" style="margin-top:4px">"Crackers" doesn't match any category.</div>
+      <span class="lbl">Name</span><div class="fx">Crackers</div>
+      <span class="lbl">Put it under</span><div class="fx">Festival<span class="chev">▾</span></div>
+      <span class="btn primary block" style="margin-top:16px">Create category</span>
+      <span class="lbl" style="margin-top:16px">Or use one you have</span>
+      <div class="chips"><span class="chip">Festival</span><span class="chip">Shopping</span><span class="chip">Other</span></div>
+    </div>
+  </div>` },
+
+ { id:'A4', name:'Listening', note:'sheet over Add', tall:true, html:() => `
+  <div class="scr" style="min-height:640px">
+    <div class="topbar"><span class="title-lg">Add</span><span class="back" style="color:var(--muted)">Cancel</span></div>
+    <div class="entrybox"><span class="muted">Type or speak</span></div>
+    <div class="scrim"></div>
+    <div class="sheet" style="text-align:center">
+      <div class="grip"></div>
+      <div style="width:64px;height:64px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;margin:8px auto 10px;box-shadow:0 0 0 8px var(--primary-soft)"><svg viewBox="0 0 24 24" style="width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div>
+      <div class="title" style="margin-top:14px">Listening</div>
+      <div class="fx" style="margin-top:12px;text-align:left;display:block">20 rs for tea, 100 for pet</div>
+      <div class="cap" style="margin-top:8px">Say several items in one go.</div>
+      <div class="two" style="margin-top:14px"><span class="btn secondary">Cancel</span><span class="btn primary">Done</span></div>
+    </div>
+  </div>` },
+
+ { id:'E2', name:'Entry detail', note:'with the undo bar after a delete', html:() => `
+  <div class="scr" style="min-height:560px">
+    <div class="back">‹ Entries</div>
+    <div class="title-lg" style="color:var(--negative)">−₹200</div>
+    <div class="title" style="margin-top:2px">Crackers</div>
+    <div class="rows" style="margin-top:12px">
+      <div class="row"><span class="muted">Type</span><span>Expense</span></div>
+      <div class="row"><span class="muted">Category</span><span>Festival</span></div>
+      <div class="row"><span class="muted">Account</span><span>Cash</span></div>
+      <div class="row"><span class="muted">Date</span><span>21 Nov</span></div>
+      <div class="row"><span class="muted">Added by</span><span>Voice</span></div></div>
+    <div style="display:flex;gap:10px;margin-top:16px"><span class="btn primary">Edit</span><span class="btn danger">Delete</span></div>
+    <div class="toast" style="margin-top:80px"><span>Entry deleted</span><b>Undo</b></div>
+  </div>${nav('Entries')}` },
+
+ { id:'I2', name:'Category detail', note:'', html:() => `
+  <div class="scr">
+    <div class="back">‹ Insights</div>
+    <div class="sec-text">November</div>
+    <div class="title-lg" style="margin-top:2px">Food</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px"><span class="title-lg" style="color:var(--negative)">₹2,150</span><span class="sec-text">37% of what you spent</span></div>
+    <div class="daylabel" style="margin-top:22px">Inside Food</div>
+    <div class="rows">
+      <div class="row"><span>Snacks</span><span class="amt">₹900</span></div>
+      <div class="row"><span>Groceries</span><span class="amt">₹640</span></div>
+      <div class="row"><span>Tea</span><span class="amt">₹320</span></div>
+      <div class="row"><span>Eating out</span><span class="amt">₹290</span></div></div>
+    <div class="daylabel" style="margin-top:22px">21 Nov</div>
+    <div class="rows"><div class="row"><div>Tea<span class="sub">Indian Bank</span></div><span class="amt neg">−₹20</span></div></div>
+    <div class="daylabel">19 Nov</div>
+    <div class="rows">
+      <div class="row"><div>Groceries<span class="sub">Indian Bank</span></div><span class="amt neg">−₹640</span></div>
+      <div class="row"><div>Lunch<span class="sub">Cash</span></div><span class="amt neg">−₹120</span></div></div>
+  </div>${nav('Insights')}` },
+
+ { id:'P3', name:'Add repayment', note:'sheet over Person detail', tall:true, html:() => `
+  <div class="scr" style="min-height:600px">
+    <div class="back">‹ People</div><div class="sec-text">Ravi</div>
+    <div class="title-lg" style="margin-top:2px">Owes you ₹2,000</div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="grip"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="title">Ravi paid you</span><span class="sec-text">Close</span></div>
+      <div class="sec-text" style="margin-top:4px">He owes you ₹2,000.</div>
+      <span class="lbl">Amount received</span><div class="fx focus" style="font-family:var(--display);font-weight:700;font-size:1.125rem">₹500</div>
+      <span class="lbl">Into</span><div class="fx">Cash<span class="chev">▾</span></div>
+      <div class="banner" style="margin-top:14px;display:block">After this, Ravi owes you <b style="color:var(--text)">₹1,500</b>.</div>
+      <span class="btn primary block" style="margin-top:14px">Save</span>
+    </div>
+  </div>` }
+];
+
+const board = document.getElementById('board');
+screens.forEach(s => {
+  const sec = document.createElement('section'); sec.className = 'row-screens';
+  sec.innerHTML = `<h2>${s.id} ${s.name}${s.note ? `<small>${s.note}</small>` : ''}</h2><div class="pair"></div>`;
+  const pair = sec.querySelector('.pair');
+  ['light','dark'].forEach(t => {
+    const p = document.createElement('div'); p.className = 'phone'; p.setAttribute('data-theme', t);
+    if (s.tall) p.style.minHeight = '780px';
+    p.innerHTML = s.html();
+    pair.appendChild(p);
+  });
+  board.appendChild(sec);
+});
+document.getElementById('pick').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#pick button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  const pg = document.getElementById('page'); pg.classList.remove('only-light','only-dark');
+  if (b.dataset.v !== 'both') pg.classList.add('only-' + b.dataset.v);
+});
+</script>
+</body>
+</html>

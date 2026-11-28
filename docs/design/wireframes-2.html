@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spend Wise – low-fidelity wireframes, batch 2</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #e6e6e6; color: #222; font-family: Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.35; padding: 28px 16px 60px; }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 24px; }
+  h2.grp { width: 100%; font-size: 17px; margin: 14px 0 -10px; padding-top: 16px; border-top: 2px solid #999; }
+  .intro { margin: 6px 0 14px; max-width: 70ch; color: #444; }
+  .board { display: flex; flex-wrap: wrap; gap: 34px 28px; align-items: flex-start; }
+  .item { width: 360px; }
+  .cap { font-weight: 700; margin-bottom: 8px; }
+  .cap small { font-weight: 400; color: #666; margin-left: 6px; }
+  .s { width: 360px; background: #fff; border: 2px solid #555; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .b { padding: 14px 16px 18px; flex: 1; }
+  .hd { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+  .t { font-weight: 700; font-size: 18px; }
+  .ttl { font-size: 24px; font-weight: 700; margin-top: 6px; }
+  .muted { color: #777; }
+  .sm { font-size: 12px; }
+  .big { font-size: 38px; font-weight: 700; line-height: 1.1; margin: 4px 0; }
+  .h2 { font-weight: 700; margin: 18px 0 4px; display: flex; justify-content: space-between; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #ccc; }
+  .row:last-child { border-bottom: 0; }
+  .row .a { font-weight: 700; white-space: nowrap; }
+  .btn { display: inline-block; border: 1.5px solid #333; border-radius: 6px; padding: 6px 12px; font-size: 13px; background: #fff; }
+  .btn.pri { background: #333; color: #fff; }
+  .btn.wide { display: block; text-align: center; padding: 12px; font-size: 15px; margin-top: 10px; }
+  .in { border: 1.5px solid #888; background: #f3f3f3; border-radius: 6px; padding: 10px 12px; }
+  .lab { font-size: 12px; color: #666; margin: 12px 0 4px; }
+  .chip { display: inline-block; border: 1px solid #888; border-radius: 999px; padding: 4px 11px; font-size: 12px; margin: 0 4px 4px 0; background: #fff; }
+  .chip.on { background: #333; color: #fff; border-color: #333; }
+  .sw { display: inline-block; width: 38px; height: 20px; border: 1.5px solid #555; border-radius: 20px; position: relative; background: #fff; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #888; }
+  .sw.on { background: #333; }
+  .sw.on::after { left: 21px; background: #fff; }
+  .bar { height: 8px; background: #ccc; border-radius: 8px; margin: 6px 0; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #555; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .nav { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; border-top: 1.5px solid #555; padding: 8px 4px 10px; text-align: center; font-size: 11px; color: #666; background: #f5f5f5; }
+  .nav b { color: #111; }
+  .nav .ad { width: 46px; height: 46px; margin: -22px auto 2px; border: 2px solid #333; background: #fff; border-radius: 16px; line-height: 40px; font-size: 24px; color: #111; }
+  .sheet { background: #fff; border-top: 2px solid #555; border-radius: 16px 16px 0 0; padding: 14px 16px 18px; margin-top: auto; }
+  .dim { background: #cfcfcf; padding: 14px 16px; min-height: 150px; color: #666; }
+  .grip { width: 40px; height: 4px; background: #aaa; border-radius: 4px; margin: 0 auto 12px; }
+  .banner { border: 1.5px dashed #777; background: #f3f3f3; border-radius: 6px; padding: 9px 12px; font-size: 13px; }
+  .note-box { border: 1.5px solid #888; border-radius: 6px; padding: 10px 12px; font-size: 13px; background: #fafafa; }
+  .n { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; background: #222; color: #fff; font-size: 10px; font-style: normal; font-weight: 700; margin-right: 5px; vertical-align: 2px; }
+  .notes { margin-top: 10px; font-size: 12.5px; color: #333; background: #f5f5f5; border: 1px solid #ccc; border-radius: 8px; padding: 10px 12px; }
+  .notes p { margin: 0 0 5px; }
+  .notes p:last-child { margin: 0; }
+  .center { text-align: center; }
+  .mic { width: 84px; height: 84px; border: 2px solid #333; border-radius: 50%; margin: 18px auto; line-height: 80px; font-size: 14px; }
+  @media (max-width: 420px) { .item, .s { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Spend Wise: low-fidelity wireframes, batch 2</h1>
+  <p class="intro">The remaining MVP screens. Same conventions as batch 1: layout and hierarchy only, sample data, no colour. Draft, awaiting approval. Version 1.1 screens (PIN lock, trends, budgets) are not drawn yet.</p>
+  <div class="board">
+
+  <h2 class="grp">Accounts and savings</h2>
+
+  <div class="item"><div class="cap">AC1 Accounts <small>opened from Home</small></div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Home</span></div><div class="ttl">Accounts</div>
+      <div class="muted sm" style="margin-top:8px">Bank and cash</div><div class="big"><i class="n">1</i>₹17,990</div>
+      <div class="row" style="margin-top:10px"><div><b>HDFC Bank</b><div class="muted sm"><i class="n">2</i>Checked 14 Nov</div></div><span class="a">₹14,200</span></div>
+      <div class="row"><div><b>Indian Bank</b><div class="muted sm">Not checked yet</div></div><span class="a">₹3,150</span></div>
+      <div class="row"><div><b>Cash</b></div><span class="a">₹640</span></div>
+      <div class="muted sm" style="margin-top:12px">Kept separate</div><div class="row"><div><b>Amazon Pay</b><div class="muted sm"><i class="n">3</i>Rewards balance, not in the total</div></div><span class="a">₹180</span></div>
+      <div style="display:flex;gap:10px;margin-top:14px"><span class="btn pri">Transfer</span><span class="btn">Check a balance</span></div>
+      <div class="muted sm" style="margin-top:14px;text-decoration:underline">Add account</div>
+    </div></div>
+    <div class="notes"><p><i class="n">1</i>The total of bank and cash lives here (Amazon Pay is kept out of it), not on Home, so Home stays focused on safe-to-spend.</p><p><i class="n">2</i>"Checked on" shows when each balance was last matched with the bank, nudging the user to check.</p><p><i class="n">3</i>Amazon Pay is labelled as a rewards balance.</p></div></div>
+
+  <div class="item"><div class="cap">AC2 Account detail</div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Accounts</span></div><div class="ttl">Indian Bank</div>
+      <div class="big">₹3,150</div>
+      <div style="display:flex;gap:10px;margin-top:8px"><span class="btn">Check balance</span><span class="btn">Transfer</span></div>
+      <div class="h2 muted sm" style="margin-top:18px">Today, 21 Nov</div>
+      <div class="row"><div>Petrol<div class="muted sm">Transport</div></div><span class="a">−₹100</span></div>
+      <div class="row"><div>Tea<div class="muted sm">Food</div></div><span class="a">−₹20</span></div>
+      <div class="h2 muted sm">20 Nov</div>
+      <div class="row"><div>From HDFC Bank<div class="muted sm">Transfer</div></div><span class="muted">+₹5,000</span></div>
+    </div></div>
+    <div class="notes"><p>The same list as Entries, limited to one account. Tapping a row opens E2.</p></div></div>
+
+  <div class="item"><div class="cap">AC3 Transfer <small>sheet</small></div>
+    <div class="s" style="min-height:560px"><div class="dim">Accounts (dimmed)</div><div class="sheet"><div class="grip"></div>
+      <div class="hd"><span class="t">Transfer</span><span class="muted">Close</span></div>
+      <div class="lab">From</div><div class="in">HDFC Bank ▾</div>
+      <div class="center muted" style="margin:6px 0">⇅</div>
+      <div class="lab" style="margin-top:0">To</div><div class="in">Indian Bank ▾</div>
+      <div class="lab">Amount</div><div class="in" style="font-size:22px;font-weight:700">₹5,000</div>
+      <div class="lab">Date</div><div class="in">Today ▾</div>
+      <div class="muted sm" style="margin-top:10px"><i class="n">1</i>Not counted as spending.</div>
+      <span class="btn pri wide">Save transfer</span></div></div>
+    <div class="notes"><p><i class="n">1</i>One line says what the entry does to the totals, so there is no doubt a transfer is not an expense.</p></div></div>
+
+  <div class="item"><div class="cap">AC4 Balance check</div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Back</span><span class="t">Check a balance</span><span></span></div>
+      <div class="lab">Account</div><div class="in">Indian Bank ▾</div>
+      <div class="lab">The app says</div><div style="font-size:22px;font-weight:700">₹3,150</div>
+      <div class="lab">Your bank shows</div><div class="in" style="font-size:22px;font-weight:700">₹2,900</div>
+      <div class="note-box" style="margin-top:14px"><i class="n">1</i><b>₹250 less</b> in the bank than in the app.</div>
+      <span class="btn pri wide"><i class="n" style="background:#fff;color:#222">2</i>Record ₹250 as unlogged spending</span>
+      <span class="btn wide">I'll find the missing entry</span>
+    </div></div>
+    <div class="notes"><p><i class="n">1</i>The difference is stated in a sentence, with direction.</p><p><i class="n">2</i>The main action closes the gap in one tap. The other action goes to Entries to search.</p></div></div>
+
+  <div class="item"><div class="cap">AC5 Add account</div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">Cancel</span><span class="t">Add account</span><span></span></div>
+      <div class="lab">Name</div><div class="in">Post Office</div>
+      <div class="lab">Type</div><div><span class="chip on">Bank</span><span class="chip">Cash</span><span class="chip">Wallet</span></div>
+      <div class="lab">Money in it today</div><div class="in">₹0</div>
+      <span class="btn pri wide">Save</span>
+    </div></div>
+    <div class="notes"><p>Short on purpose. The opening balance is "money in it today".</p></div></div>
+
+  <div class="item"><div class="cap">SV1 Emergency fund</div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Home</span></div><div class="ttl">Emergency fund</div>
+      <div class="big"><i class="n">1</i>₹3,000</div><div class="muted sm">of ₹10,000</div>
+      <div class="bar"><i style="width:30%"></i></div>
+      <div class="muted sm"><i class="n">2</i>At ₹3,000 a month, you reach it in February.</div>
+      <div class="row" style="margin-top:12px"><span>This month's saving target</span><span class="a">₹3,000</span></div>
+      <div class="row"><span>Saved this month</span><span class="a">₹3,000</span></div>
+      <span class="btn pri wide">Add money</span>
+      <div class="muted sm" style="margin-top:8px"><i class="n">4</i>Money added here is set aside: safe-to-spend leaves it out.</div>
+      <div class="h2 muted sm" style="margin-top:16px">History</div>
+      <div class="row"><div>Added from HDFC<div class="muted sm">3 Nov</div></div><span class="a">+₹3,000</span></div>
+      <div class="banner" style="margin-top:12px"><i class="n">3</i>Seettu savings are separate. <u>See seettu</u></div>
+    </div></div>
+    <div class="notes"><p><i class="n">1</i>One goal, one number.</p><p><i class="n">2</i>A plain forecast line, from the monthly target.</p><p><i class="n">3</i>A pointer keeps the seettu from being confused with this fund.</p><p><i class="n">4</i>The money stays in its bank account but is excluded from safe-to-spend, so it cannot be spent by mistake. Home states the amount set aside.</p></div></div>
+
+  <h2 class="grp">Upcoming details</h2>
+
+  <div class="item"><div class="cap">U3 Commitment edit</div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">Cancel</span><span class="t">Mobile EMI</span><span class="muted">Delete</span></div>
+      <div class="lab">Amount</div><div class="in">₹4,600</div>
+      <div class="row"><span>Amount changes every month</span><span class="sw"></span></div>
+      <div class="two"><div><div class="lab">Due on day</div><div class="in">10 ▾</div></div><div><div class="lab">Paid from</div><div class="in">Indian Bank ▾</div></div></div>
+      <div class="lab">Ends</div><div class="in">After 8 more payments ▾</div>
+      <div class="lab">Remind me</div><div class="in">3 days before ▾</div>
+      <span class="btn pri wide">Save</span>
+    </div></div>
+    <div class="notes"><p>Variable-amount items (seettu, recharges) turn the switch on, so the amount is asked each month.</p></div></div>
+
+  <div class="item"><div class="cap">U4 Seettu detail</div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Upcoming</span></div><div class="ttl">Seettu</div>
+      <div class="muted sm" style="margin-top:8px">In seettu so far</div><div class="big"><i class="n">1</i>₹1,40,000</div>
+      <div class="row"><span>Instalments paid</span><span class="a">7</span></div>
+      <div class="row"><span>Your own money</span><span class="a">₹63,000</span></div>
+      <div class="row"><span>Family support</span><span class="a">₹77,000</span></div>
+      <div class="row"><span><i class="n">2</i>Payout received</span><span class="muted">Not yet</span></div>
+      <span class="btn pri wide">Record payout</span>
+      <div class="h2 muted sm" style="margin-top:16px">Instalments</div>
+      <div class="row"><div>October<div class="muted sm">Father sent ₹11,000</div></div><span class="a">₹20,000</span></div>
+      <div class="row"><div>September<div class="muted sm">Father sent ₹11,000</div></div><span class="a">₹20,000</span></div>
+    </div></div>
+    <div class="notes"><p><i class="n">1</i>The net position: instalments paid minus payout received.</p><p><i class="n">2</i>After a payout the headline changes to "Still to put in ₹X" and the number stops counting as savings.</p></div></div>
+
+  <h2 class="grp">Add sheets, entries, people, insights</h2>
+
+  <div class="item"><div class="cap">A3 New category <small>sheet</small></div>
+    <div class="s" style="min-height:520px"><div class="dim">Add (dimmed)</div><div class="sheet"><div class="grip"></div>
+      <div class="hd"><span class="t">New category?</span><span class="muted">Close</span></div>
+      <div class="muted sm">"Crackers" doesn't match any category.</div>
+      <div class="lab">Name</div><div class="in">Crackers</div>
+      <div class="lab"><i class="n">1</i>Put it under</div><div class="in">Festival ▾ <span class="muted sm">(or no main category)</span></div>
+      <span class="btn pri wide">Create category</span>
+      <div class="lab">Or use one you have</div>
+      <div><span class="chip">Festival</span><span class="chip">Shopping</span><span class="chip">Other</span></div>
+    </div></div>
+    <div class="notes"><p><i class="n">1</i>The app suggests a main category to put the new one under, so subcategories do not pile up at the top level. Picking an existing category avoids near-duplicates.</p></div></div>
+
+  <div class="item"><div class="cap">A4 Listening <small>sheet</small></div>
+    <div class="s" style="min-height:520px"><div class="dim">Add (dimmed)</div><div class="sheet"><div class="grip"></div>
+      <div class="center"><div class="mic">Listening</div>
+      <div class="in" style="text-align:left">20 rs for tea, 100 for pet…</div>
+      <div class="muted sm" style="margin-top:8px">Say several items in one go.</div></div>
+      <div class="two" style="margin-top:14px"><span class="btn wide">Cancel</span><span class="btn pri wide">Done</span></div>
+    </div></div>
+    <div class="notes"><p>The heard text appears live, so the user can see mistakes at once. Done returns to A1 with the preview.</p></div></div>
+
+  <div class="item"><div class="cap">E2 Entry detail</div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Back</span></div>
+      <div class="big">−₹200</div><div class="t">Crackers</div>
+      <div class="row" style="margin-top:12px"><span class="muted">Type</span><span>Expense</span></div>
+      <div class="row"><span class="muted">Category</span><span>Festival</span></div>
+      <div class="row"><span class="muted">Account</span><span>Cash</span></div>
+      <div class="row"><span class="muted">Date</span><span>21 Nov</span></div>
+      <div class="row"><span class="muted">Added by</span><span>Voice</span></div>
+      <div style="display:flex;gap:10px;margin-top:14px"><span class="btn pri">Edit</span><span class="btn">Delete</span></div>
+      <div class="banner" style="margin-top:16px">Entry deleted. <u>Undo</u></div>
+    </div></div>
+    <div class="notes"><p>Delete is undoable from a bar at the bottom (shown here as an example).</p></div></div>
+
+  <div class="item"><div class="cap">I2 Category detail</div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Insights</span></div><div class="ttl">Food</div>
+      <div class="muted sm">November</div><div class="big">₹2,150</div><div class="muted sm">37% of what you spent</div>
+      <div class="h2 muted sm" style="margin-top:14px">Inside Food</div>
+      <div class="row"><span>Snacks</span><span class="a">₹900</span></div>
+      <div class="row"><span>Groceries</span><span class="a">₹640</span></div>
+      <div class="row"><span>Tea</span><span class="a">₹320</span></div>
+      <div class="row"><span>Eating out</span><span class="a">₹290</span></div>
+      <div class="h2 muted sm" style="margin-top:14px">21 Nov</div>
+      <div class="row"><div>Tea<div class="muted sm">Indian Bank</div></div><span class="a">₹20</span></div>
+      <div class="h2 muted sm">20 Nov</div>
+      <div class="row"><div>Lunch<div class="muted sm">Cash</div></div><span class="a">₹120</span></div>
+      <div class="row"><div>Groceries<div class="muted sm">Indian Bank</div></div><span class="a">₹640</span></div>
+    </div></div>
+    <div class="notes"><p>The entries behind one bar from I1. Tapping an entry opens E2.</p></div></div>
+
+  <div class="item"><div class="cap">P3 Add repayment <small>sheet</small></div>
+    <div class="s" style="min-height:520px"><div class="dim">Ravi (dimmed)</div><div class="sheet"><div class="grip"></div>
+      <div class="hd"><span class="t">Ravi paid you</span><span class="muted">Close</span></div>
+      <div class="muted sm">He owes you ₹2,000.</div>
+      <div class="lab">Amount received</div><div class="in" style="font-size:22px;font-weight:700">₹500</div>
+      <div class="lab">Into</div><div class="in">Cash ▾</div>
+      <div class="muted sm" style="margin-top:10px"><i class="n">1</i>After this, Ravi owes you ₹1,500.</div>
+      <span class="btn pri wide">Save</span></div></div>
+    <div class="notes"><p><i class="n">1</i>The new balance is shown before saving. Any amount up to or above the debt is accepted.</p></div></div>
+
+  <h2 class="grp">Alerts and settings</h2>
+
+  <div class="item"><div class="cap">H2 Notifications</div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Home</span><span class="muted sm">Mark all read</span></div><div class="ttl">Alerts</div>
+      <div class="row" style="margin-top:10px"><div><b>Seettu is due in 4 days</b><div class="muted sm">Payment due</div></div><span class="muted sm">›</span></div>
+      <div class="row"><div><b>Ravi has owed you ₹2,000 for 19 days</b><div class="muted sm">Money owed</div></div><span class="muted sm">›</span></div>
+      <div class="row"><div><b>Safe to spend is below ₹1,000</b><div class="muted sm">Low balance</div></div><span class="muted sm">›</span></div>
+      <div class="row"><div><b>You haven't logged anything today</b><div class="muted sm">Reminder</div></div><span class="muted sm">›</span></div>
+      <div class="banner" style="margin-top:14px"><i class="n">1</i>Last backup was 7 days ago. <u>Back up now</u></div>
+    </div></div>
+    <div class="notes"><p>One line per alert, each opens the relevant screen. <i class="n">1</i>The backup reminder is a banner here and on Home, not a phone alert.</p></div></div>
+
+  <div class="item"><div class="cap">H3 Settings</div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Home</span></div><div class="ttl">Settings</div>
+      <div class="row" style="margin-top:10px"><span>Voice and input</span><span class="muted">›</span></div>
+      <div class="row"><span>Categories</span><span class="muted">›</span></div>
+      <div class="row"><span>Reminders</span><span class="muted">›</span></div>
+      <div class="row"><span>Appearance</span><span class="muted">›</span></div>
+      <div class="row"><span>Backup and restore</span><span class="muted">›</span></div>
+      <div class="row"><span>Import data</span><span class="muted">›</span></div>
+      <div class="row muted"><span>PIN lock (coming later)</span><span>›</span></div>
+    </div></div>
+    <div class="notes"><p>Short flat list; no nesting beyond one level.</p></div></div>
+
+  <div class="item"><div class="cap">S1 Voice and input</div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Settings</span></div><div class="ttl">Voice and input</div>
+      <div class="row" style="margin-top:10px"><span>Voice entry</span><span class="sw on"></span></div>
+      <div class="muted sm"><i class="n">1</i>Your speech is turned into text by Chrome, which sends the audio to Google. Nothing else leaves your phone.</div>
+      <div class="lab">Paid from, by default</div><div class="in">Indian Bank ▾</div>
+      <div class="lab">Speech language</div><div class="in">English (India) ▾</div>
+    </div></div>
+    <div class="notes"><p><i class="n">1</i>The privacy statement sits right under the switch.</p></div></div>
+
+  <div class="item"><div class="cap">S2 Categories</div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Settings</span><span class="muted">Add</span></div><div class="ttl">Categories</div>
+      <div class="row" style="margin-top:10px"><div><b>Food</b><div class="muted sm">48 entries in total</div></div><span class="muted">⋯</span></div>
+      <div class="row" style="padding-left:16px"><div>Snacks<div class="muted sm">20 entries</div></div><span class="muted">⋯</span></div>
+      <div class="row" style="padding-left:16px"><div>Groceries<div class="muted sm">14 entries</div></div><span class="muted">⋯</span></div>
+      <div class="row" style="padding-left:16px"><div>Tea<div class="muted sm">9 entries</div></div><span class="muted">⋯</span></div>
+      <div class="row" style="padding-left:16px"><div>Eating out<div class="muted sm">5 entries</div></div><span class="muted">⋯</span></div>
+      <div class="row"><div><b>Transport</b><div class="muted sm">22 entries in total</div></div><span class="muted">⋯</span></div>
+      <div class="row" style="padding-left:16px"><div>Petrol<div class="muted sm">15 entries</div></div><span class="muted">⋯</span></div>
+      <div class="row" style="padding-left:16px"><div>Auto and bus<div class="muted sm">7 entries</div></div><span class="muted">⋯</span></div>
+      <div class="row"><div><b>Festival</b><div class="muted sm">3 entries</div></div><span class="muted">⋯</span></div>
+      <div class="muted sm" style="margin-top:10px">⋯ opens Rename, Move under another category, Merge, Delete. Add offers "main category" or "subcategory of…".</div>
+    </div></div>
+    <div class="notes"><p>Merge is there to clean up near-duplicates.</p></div></div>
+
+  <div class="item"><div class="cap">S3 Reminders</div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Settings</span></div><div class="ttl">Reminders</div>
+      <div class="row" style="margin-top:10px"><div>Payment due soon<div class="muted sm">3 days before</div></div><span class="sw on"></span></div>
+      <div class="row"><div>Money owed to me<div class="muted sm">After 14 days</div></div><span class="sw on"></span></div>
+      <div class="row"><div>Nothing logged today<div class="muted sm">At 9:00 pm</div></div><span class="sw on"></span></div>
+      <div class="row"><div>Safe to spend is low<div class="muted sm">Below ₹1,000</div></div><span class="sw on"></span></div>
+      <div class="banner" style="margin-top:12px"><i class="n">1</i>Phone alerts need permission. Without it, these show only inside the app.</div>
+    </div></div>
+    <div class="notes"><p><i class="n">1</i>Honest about the platform limit (decision 17).</p></div></div>
+
+  <div class="item"><div class="cap">S4 Appearance</div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Settings</span></div><div class="ttl">Appearance</div>
+      <div class="lab">Theme</div><div><span class="chip">Light</span><span class="chip">Dark</span><span class="chip on">Same as phone</span></div>
+      <div class="lab">Text size</div><div class="in">A ─────●──── A</div>
+      <div class="note-box" style="margin-top:12px"><b style="font-size:20px">₹990</b><br>Safe to spend, shown at this size.</div>
+    </div></div>
+    <div class="notes"><p>Text size responds to the research finding that small fonts are a common complaint. The preview updates live.</p></div></div>
+
+  <div class="item"><div class="cap">S5 Backup and restore</div>
+    <div class="s"><div class="b">
+      <div class="hd"><span class="muted">‹ Settings</span></div><div class="ttl">Backup and restore</div>
+      <div class="banner" style="margin-top:10px"><i class="n">1</i>Last backup: 14 Nov, 7 days ago.</div>
+      <span class="btn pri wide">Back up now</span>
+      <span class="btn wide">Export for a spreadsheet (CSV)</span>
+      <span class="btn wide">Restore from a backup file</span>
+      <div class="row" style="margin-top:12px"><span>Remind me every week</span><span class="sw on"></span></div>
+    </div></div>
+    <div class="notes"><p><i class="n">1</i>Your data lives only on this phone, so the screen leads with how recent the last backup is. Restore asks for confirmation and shows what will be replaced.</p></div></div>
+
+  <h2 class="grp">First run</h2>
+
+  <div class="item"><div class="cap">O1 Welcome</div>
+    <div class="s" style="min-height:520px"><div class="b center" style="padding-top:110px">
+      <div class="t" style="font-size:28px">Spend Wise</div>
+      <p class="muted" style="margin:10px 0 24px">Log what you spend in seconds and always know what is safe to spend.</p>
+      <span class="btn pri wide">Set up (3 short steps)</span>
+      <div class="muted sm" style="margin-top:10px">Your data stays on this phone.</div>
+    </div></div></div>
+
+  <div class="item"><div class="cap">O2 Accounts and balances</div>
+    <div class="s"><div class="b">
+      <div class="muted sm">Step 1 of 3</div><div class="ttl">Money you have today</div>
+      <div class="row" style="margin-top:10px"><span>HDFC Bank</span><span class="in">₹14,200</span></div>
+      <div class="row"><span>Indian Bank</span><span class="in">₹3,150</span></div>
+      <div class="row"><span>Cash</span><span class="in">₹640</span></div>
+      <div class="row"><span>Amazon Pay</span><span class="in">₹180</span></div>
+      <div class="muted sm" style="text-decoration:underline">Add another account</div>
+      <span class="btn pri wide">Next</span>
+    </div></div></div>
+
+  <div class="item"><div class="cap">O3 Commitments</div>
+    <div class="s"><div class="b">
+      <div class="muted sm">Step 2 of 3</div><div class="ttl">What you pay every month</div>
+      <div class="row" style="margin-top:10px"><div>Rent<div class="muted sm">₹6,500 on day 5</div></div><span class="sw on"></span></div>
+      <div class="row"><div>Mobile EMI<div class="muted sm">₹4,600 on day 10</div></div><span class="sw on"></span></div>
+      <div class="row"><div>Recharges<div class="muted sm">About ₹1,000, amount varies</div></div><span class="sw on"></span></div>
+      <div class="row"><div>Seettu<div class="muted sm">Amount varies, day 25</div></div><span class="sw on"></span></div>
+      <div class="muted sm" style="text-decoration:underline;margin-top:6px">Add another</div>
+      <span class="btn pri wide">Next</span><div class="center muted sm" style="margin-top:8px">Skip for now</div>
+    </div></div>
+    <div class="notes"><p>Pre-filled from what was discussed; the user can change or skip.</p></div></div>
+
+  <div class="item"><div class="cap">O4 Voice permission</div>
+    <div class="s"><div class="b">
+      <div class="muted sm">Step 3 of 3</div><div class="ttl">Add by speaking?</div>
+      <p style="margin:10px 0">Say "20 for tea, 100 for petrol" and it becomes two entries.</p>
+      <div class="banner">Chrome turns your speech into text and sends only the audio to Google. You can turn this off any time in Settings.</div>
+      <span class="btn pri wide">Turn on voice</span><span class="btn wide">Not now</span>
+    </div></div></div>
+
+  <h2 class="grp">Empty and error states</h2>
+
+  <div class="item"><div class="cap">X1 Empty states</div>
+    <div class="s"><div class="b">
+      <div class="ttl">Entries</div>
+      <div class="center" style="padding:50px 10px 40px"><b>No entries yet</b><div class="muted" style="margin:6px 0 14px">Type "tea 20" to add your first.</div><span class="btn pri">Add an entry</span></div>
+      <div style="border-top:1px solid #ccc"></div>
+      <div class="ttl" style="margin-top:14px">People</div>
+      <div class="center" style="padding:30px 10px 10px"><b>No one yet</b><div class="muted" style="margin-top:6px">When you lend or hold money for someone, they appear here.</div></div>
+    </div></div>
+    <div class="notes"><p>Each empty list says what to do next and offers the action where it makes sense.</p></div></div>
+
+  <div class="item"><div class="cap">X2 Error messages</div>
+    <div class="s"><div class="b">
+      <div class="banner"><b>Voice isn't available.</b> This browser or phone can't use it, or microphone access is off. Type your entry instead.</div>
+      <div class="banner" style="margin-top:14px"><b>That isn't a Spend Wise backup.</b> Choose a file you saved with "Back up now".</div>
+      <div class="banner" style="margin-top:14px"><b>Couldn't save.</b> Your phone's storage may be full. Free some space, then try again.</div>
+    </div></div>
+    <div class="notes"><p>Each message says what happened and what to do, without apologising.</p></div></div>
+
+  </div>
+</div>
+</body>
+</html>

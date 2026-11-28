@@ -1,0 +1,13 @@
+node_modules
+dist
+*.local
+.DS_Store
+coverage
+
+# local tooling, not part of the app
+.claude
+.codex
+.agents
+.impeccable
+skills-lock.json
+tsconfig.tsbuildinfo

@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spend Wise: four design directions</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0}
+html{background:#E9EBEF;color:#161A22;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:28px 20px 56px}
+.page-h{max-width:1320px;margin:0 auto 22px}
+.page-h .tag{font-size:13px;color:#4A5262;margin-bottom:4px}
+.page-h h1{font-size:26px;line-height:1.2;letter-spacing:-.01em}
+.page-h p{max-width:70ch;margin-top:8px;color:#3B4352}
+.page-h nav{margin-top:12px;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.page-h nav a{color:#1F3FBF}
+.stage{max-width:1320px;margin:0 auto;display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+figure.phone{width:390px;flex:none}
+figure.phone figcaption{font-size:13px;color:#4A5262;margin:0 0 8px 4px}
+.screen{position:relative;width:390px;height:812px;overflow:hidden;border-radius:30px;border:1px solid rgba(0,0,0,.14);box-shadow:0 20px 40px -24px rgba(0,0,0,.35);display:flex;flex-direction:column;isolation:isolate}
+.screen .scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.screen .scroll::-webkit-scrollbar{display:none}
+.notes{max-width:1320px;margin:28px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.notes section{background:#F7F8FA;border:1px solid #D7DBE2;border-radius:10px;padding:14px 16px}
+.notes h2{font-size:15px;margin-bottom:6px}
+.notes ul{padding-left:18px;font-size:14px;color:#2B3240}
+.notes li+li{margin-top:3px}
+.swatches{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.swatches span{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:#fff;border:1px solid #D7DBE2;border-radius:6px;padding:2px 8px 2px 4px}
+.swatches i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.2)}
+
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #D7DBE2;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid #E3E6EB;text-align:center}
+thead th{font-size:12px;color:#4A5262;font-weight:600}
+tbody th{text-align:left;font-weight:600}
+a{color:#1F3FBF}
+.wrap{max-width:1100px;margin:0 auto}
+.reco{background:#fff;border:1px solid #D7DBE2;border-radius:10px;padding:16px 18px;margin-top:22px}
+</style></head><body><div class="wrap">
+<header class="page-h" style="padding:0"><div class="tag">Exploration only. The production app is unchanged.</div><h1>Four design directions for Spend Wise</h1>
+<p>Each preview shows Home, Add an entry and Insights with the app's real sample data (safe to spend ₹3,910, HDFC ₹14,200, Indian Bank ₹3,190, Seettu due 25 Nov). Open one, then scroll inside a phone to see the rest of the screen.</p></header>
+<table><thead><tr><th scope="col" style="text-align:left">Direction</th><th scope="col">Visual quality /15</th><th scope="col">Usability /20</th><th scope="col">Simplicity /15</th><th scope="col">Consistency /10</th><th scope="col">Accessibility /15</th><th scope="col">Practicality /15</th><th scope="col">Human-designed feel /10</th><th scope="col">Total</th></tr></thead><tbody><tr><th scope="row"><a href="a-minimal.html">A. Minimal and functional</a></th><td>10</td><td>17</td><td>15</td><td>9</td><td>14</td><td>14</td><td>8</td><td><b>87</b></td></tr><tr><th scope="row"><a href="b-product.html">B. Modern product UI</a></th><td>12</td><td>18</td><td>12</td><td>9</td><td>13</td><td>14</td><td>5</td><td><b>83</b></td></tr><tr><th scope="row"><a href="c-editorial.html">C. Editorial and typography-led</a></th><td>13</td><td>14</td><td>12</td><td>8</td><td>13</td><td>10</td><td>9</td><td><b>79</b></td></tr><tr><th scope="row"><a href="d-reference.html">D. Reference-inspired</a></th><td>12</td><td>15</td><td>8</td><td>7</td><td>10</td><td>9</td><td>4</td><td><b>65</b></td></tr></tbody></table>
+<div class="notes" style="margin-top:22px"><section><h2>A. Minimal and functional <span style="font-weight:400">(87/100)</span></h2><ul><li><b>Strength:</b> Fastest to scan, cheapest to build, easiest to keep consistent.</li><li><b>Weakness:</b> Forgettable. Accounts lose their identity; the page can feel like a spreadsheet.</li></ul><p style="margin-top:8px"><a href="a-minimal.html">Open the preview</a></p></section><section><h2>B. Modern product UI <span style="font-weight:400">(83/100)</span></h2><ul><li><b>Strength:</b> Instantly familiar, close to today's app, strong hierarchy around one hero.</li><li><b>Weakness:</b> The most template-like. Cards, tinted icon squares and a dark hero are the category default.</li></ul><p style="margin-top:8px"><a href="b-product.html">Open the preview</a></p></section><section><h2>C. Editorial and typography-led <span style="font-weight:400">(79/100)</span></h2><ul><li><b>Strength:</b> The most distinctive. A sentence plus one large figure answers the main question in plain words.</li><li><b>Weakness:</b> Slower to scan without icons, long amounts need a size cap, and more copy to maintain.</li></ul><p style="margin-top:8px"><a href="c-editorial.html">Open the preview</a></p></section><section><h2>D. Reference-inspired <span style="font-weight:400">(65/100)</span></h2><ul><li><b>Strength:</b> Friendly and appealing. The account sheet with balances and the plain insight line are worth keeping.</li><li><b>Weakness:</b> Gradient header, big radii and floating cards are exactly the AI-look you asked to avoid. About 28% of the first screen is chrome.</li></ul><p style="margin-top:8px"><a href="d-reference.html">Open the preview</a></p></section></div>
+<div class="reco"><h2 style="font-size:18px;margin-bottom:6px">Recommendation: a hybrid built on A</h2>
+<ul style="padding-left:18px;font-size:15px"><li><b>Base:</b> A's flat, hairline-divided lists and restrained colour. It is the quickest to read one-handed and the cheapest to keep consistent.</li>
+<li><b>From C:</b> the answer as one plain sentence under a large figure ("That is ₹17,910 in bank and cash, less ₹11,000 still to pay..."), with the serif only on the hero number.</li>
+<li><b>From B:</b> the centred Add button and the Spent, Saved and People segmented control on Insights.</li>
+<li><b>From D:</b> the "Paid from" sheet that shows each account's balance, and a one-line plain-language insight on Insights. Nothing else from D.</li>
+<li>Estimated score for that hybrid: about 90/100. It is an estimate, because it has not been built or tested.</li></ul></div>
+</div></body></html>

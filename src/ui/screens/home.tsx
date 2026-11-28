@@ -1,0 +1,183 @@
+import { useMemo, type ReactNode } from 'react';
+import { monthRange } from '../../domain/dates';
+import { accountEffect, spendingByCategory } from '../../domain/ledger';
+import type { Account } from '../../domain/model';
+import { formatRupees, MONTH_NAMES, shortDate, minusRupees } from '../format';
+import { computeAlerts } from '../alerts';
+import { useApp } from '../app-context';
+import { BottomNav, Empty, Rupees, Screen, TapRow, TxnRow } from '../components';
+import { Icon } from '../icons';
+import { useCountUp } from '../motion';
+import { Coin, accountHue, categoryLook, hueFg } from '../look';
+import type { Nav } from '../router';
+import { DueCards } from './upcoming';
+
+const accountSub = (a: Account, checked?: string): string =>
+  a.kind === 'wallet' ? 'Rewards, not in the total' : a.kind === 'bank' ? (checked ? `Balance checked ${shortDate(checked)}` : 'Balance not checked yet') : 'Cash in hand';
+
+/** The part of bank and cash that is the Emergency fund and sits in a real account. Lists leave it out; the account's own page shows it. */
+export const fundInAccounts = (accounts: Account[], fundAccountId: string, fund: number): number =>
+  fund > 0 && accounts.some((x) => x.id === fundAccountId && !x.archived && x.kind !== 'wallet') ? fund : 0;
+
+const fundNote = (balance: number, fund: number): string =>
+  balance >= fund ? `Not counting ${formatRupees(fund)} Emergency fund` : `Holds less than the ${formatRupees(fund)} Emergency fund`;
+
+/** An account as one flat row: a small colour dot says which account, the balance is the loudest thing. */
+export function AccountRow({ account, accounts, balance, checked, fund = 0, onClick }: {
+  account: Account; accounts: Account[]; balance: number; checked?: string; fund?: number; onClick: () => void;
+}): ReactNode {
+  const hue = accountHue(account, accounts);
+  const shown = balance - fund; // the Emergency fund is not counted here; the account's own page shows it
+  return (
+    <button type="button" className="arow" onClick={onClick} aria-label={`${account.name}, ${formatRupees(shown)}`}>
+      <span className={`coin c-${hue}`} aria-hidden="true">{account.kind === 'bank' ? Icon.bank : account.kind === 'cash' ? Icon.cash : Icon.wallet}</span>
+      <span className="body"><span className="title">{account.name}</span><span className="sub">{fund > 0 ? fundNote(balance, fund) : accountSub(account, checked)}</span></span>
+      <span className="num">{formatRupees(shown)}</span>
+      <span className="chev" aria-hidden="true">{Icon.next}</span>
+    </button>
+  );
+}
+
+/** One account on its own screen: balance, and what came in and went out this month. */
+export function AccountSummary({ account, balance, month, checked, fund = 0, onClick }: {
+  account: Account; balance: number; month: { from: string; to: string }; checked?: string; fund?: number; onClick: () => void;
+}): ReactNode {
+  const { entries } = useApp();
+  const { moneyIn, moneyOut } = useMemo(() => {
+    let i = 0, o = 0;
+    for (const e of entries) {
+      if (e.deletedAt || e.date < month.from || e.date > month.to) continue;
+      const eff = accountEffect(e, account.id);
+      if (eff > 0) i += eff; else o -= eff;
+    }
+    return { moneyIn: i, moneyOut: o };
+  }, [entries, account.id, month.from, month.to]);
+  return (
+    <button type="button" className="card summary" onClick={onClick} aria-label={`${account.name}, ${formatRupees(balance)}, check balance`}>
+      <span className="cap">{account.name}</span>
+      <span className="t-amount-lg">{formatRupees(balance)}</span>
+      {fund > 0 && (
+        <span className="flow"><span><span className="cap">Emergency fund</span><b>{formatRupees(fund)}</b></span><span><span className="cap">Free to use</span><b>{formatRupees(balance - fund)}</b></span></span>
+      )}
+      {account.kind !== 'wallet' && (
+        <span className="flow"><span><span className="cap">In this month</span><b>{formatRupees(moneyIn)}</b></span><span><span className="cap">Out this month</span><b>{formatRupees(moneyOut)}</b></span></span>
+      )}
+      <span className="cap">{accountSub(account, checked)}</span>
+    </button>
+  );
+}
+
+/** The Emergency fund: how much is set aside against the goal. */
+export function FundCard({ fund, target, label = 'Emergency fund' }: { fund: number; target: number; label?: string }): ReactNode {
+  const pct = Math.min(100, target ? (fund / target) * 100 : 0);
+  return (
+    <div className="card summary">
+      <span className="cap">{label}</span>
+      <span className="t-amount-lg">{formatRupees(fund)}</span>
+      <span className="bar" role="img" aria-label={`${Math.round(pct)} percent of the goal`}><i style={{ width: `${pct}%` }} /></span>
+      <span className="cap">of {formatRupees(target)} goal, set aside</span>
+    </div>
+  );
+}
+
+export function Home({ nav }: { nav: Nav }): ReactNode {
+  const app = useApp();
+  const { derived: d, accounts, peopleList, settings, categories } = app;
+  const alerts = computeAlerts(app);
+  const bank = accounts.filter((a) => a.kind !== 'wallet' && !a.archived);
+  const wallets = accounts.filter((a) => a.kind === 'wallet' && !a.archived);
+  const m = Number(d.today.slice(5, 7));
+  const owedTotal = peopleList.reduce((sum, p) => sum + Math.max(0, d.people[p.id] ?? 0), 0);
+  const recent = [...d.liveEntries].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt)).slice(0, 5);
+  const low = d.safe.total < 0;
+  const safeShown = useCountUp(d.safe.total);
+  const spentShown = useCountUp(d.month.spent);
+  const savedShown = useCountUp(d.month.saved);
+  const fundHeld = fundInAccounts(accounts, settings.fundAccountId, d.fund);
+  const freeBank = d.safe.bankAndCash - fundHeld;
+  const fundAccountName = accounts.find((x) => x.id === settings.fundAccountId && !x.archived)?.name;
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const { from, to } = monthRange(Number(d.today.slice(0, 4)), m);
+  const topCats = useMemo(() => spendingByCategory(app.entries, categories, from, to).slice(0, 3), [app.entries, categories, from, to]);
+  const spentTotal = d.month.spent || 1;
+
+  return (
+    <>
+      <Screen hero>
+        <h1 className="sr-only">Home</h1>
+        <div className="topbar">
+          <span className="month-pill">{Icon.calendar}{MONTH_NAMES[m - 1]}</span>
+          <span style={{ display: 'flex', gap: 8 }}>
+            <button type="button" className="ibtn" aria-label={alerts.length ? `Alerts, ${alerts.length} new` : 'Alerts'} onClick={() => nav.go('/alerts')}>{Icon.bell}{alerts.length > 0 && <i className="dotbadge" />}</button>
+            <button type="button" className="ibtn" aria-label="Settings" onClick={() => nav.go('/settings')}>{Icon.gear}</button>
+          </span>
+        </div>
+        <div className="greet"><p className="t-screen">{greeting}</p><p>Your money right now</p></div>
+
+        <section className="purse" aria-label="Safe to spend">
+          <div className="cap">Safe to spend</div>
+          <div className={`t-hero${low ? ' low' : ''}`}><Rupees text={formatRupees(safeShown)} /></div>
+          <div className="wk"><span>Bank and cash</span><b><Rupees text={formatRupees(freeBank)} /></b></div>
+          <div className="wk"><span>Still to pay this month</span><b><Rupees text={minusRupees(d.safe.stillDue)} /></b></div>
+          {d.safe.heldForOthers > 0 && <div className="wk"><span>Held for others</span><b><Rupees text={minusRupees(d.safe.heldForOthers)} /></b></div>}
+          {d.safe.setAside > 0 && fundHeld === 0 && <div className="wk"><span>Set aside</span><b><Rupees text={minusRupees(d.safe.setAside)} /></b></div>}
+        </section>
+
+        <div className="tiles">
+          <div className="tile spent"><div className="top"><span className="ico">{Icon.outward}</span>Spent</div><div className="t-amount-lg">{formatRupees(spentShown)}</div></div>
+          <div className="tile saved"><div className="top"><span className="ico">{Icon.outward}</span>Saved</div><div className="t-amount-lg">{formatRupees(savedShown)}</div></div>
+        </div>
+
+        <DueCards />
+
+        {topCats.length > 0 && (
+          <div className="sect">
+            <div className="sect-h"><h2 className="t-title">Spending overview</h2><button type="button" className="link" onClick={() => nav.go('/insights')}>Insights</button></div>
+            <div className="group">
+              {topCats.map((c) => {
+                const look = categoryLook(categories.find((k) => k.id === c.categoryId), categories);
+                const pct = Math.round((c.total / spentTotal) * 100);
+                return (
+                  <div className="hrow" key={c.categoryId}>
+                    <Coin look={look} /><span className="name">{c.name}</span>
+                    <span className="bar" style={{ color: hueFg(look.hue) }} aria-hidden="true"><i style={{ width: `${Math.max(2, pct)}%` }} /></span>
+                    <span className="pct">{pct}%</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <div className="sect">
+          <div className="sect-h"><h2 className="t-title">Accounts</h2><span className="cap">{formatRupees(freeBank)} in all</span></div>
+          <div className="group">
+            {bank.map((a) => <AccountRow key={a.id} account={a} accounts={accounts} balance={d.balances[a.id] ?? 0} {...(settings.balanceChecked[a.id] ? { checked: settings.balanceChecked[a.id]! } : {})} fund={a.id === settings.fundAccountId ? d.fund : 0} onClick={() => nav.go(`/account/${a.id}`)} />)}
+            {wallets.length > 0 && <div className="group-label">Kept separate</div>}
+            {wallets.map((a) => <AccountRow key={a.id} account={a} accounts={accounts} balance={d.balances[a.id] ?? 0} onClick={() => nav.go(`/account/${a.id}`)} />)}
+          </div>
+        </div>
+
+        <div className="sect">
+          <div className="sect-h"><h2 className="t-title">People and savings</h2></div>
+          <div className="group">
+            <TapRow onClick={() => nav.go('/people')}><span>Owed to you</span><span className="amt">{formatRupees(owedTotal)}<span className="chev" aria-hidden="true">{Icon.next}</span></span></TapRow>
+            <TapRow onClick={() => nav.go('/people')}><span>Held for others</span><span className="amt">{formatRupees(d.safe.heldForOthers)}<span className="chev" aria-hidden="true">{Icon.next}</span></span></TapRow>
+            <TapRow onClick={() => nav.go('/fund')}>
+              <span style={{ flex: 1, minWidth: 0 }}>Emergency fund<span className="sub">{formatRupees(d.fund)} of {formatRupees(settings.fundTarget)} goal{fundAccountName ? `, in ${fundAccountName}` : ''}</span><span className="bar thin" aria-hidden="true"><i style={{ width: `${Math.min(100, settings.fundTarget ? (d.fund / settings.fundTarget) * 100 : 0)}%` }} /></span></span><span className="chev" aria-hidden="true">{Icon.next}</span>
+            </TapRow>
+          </div>
+        </div>
+
+        <div className="sect">
+          <div className="sect-h"><h2 className="t-title">Recent entries</h2><button type="button" className="link" onClick={() => nav.go('/entries')}>See all</button></div>
+          {recent.length === 0
+            ? <Empty title="No entries yet" hint='Tap the + button and type "tea 20" to add your first.' />
+            : <div className="group">{recent.map((e) => <TxnRow key={e.id} e={e} accounts={accounts} categories={categories} onClick={() => nav.go(`/entry/${e.id}`)} />)}</div>}
+        </div>
+      </Screen>
+      <BottomNav selected="/" />
+    </>
+  );
+}
