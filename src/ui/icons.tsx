@@ -1,19 +1,19 @@
 import {
-  ArrowLeftRight, ArrowUpRight, Banknote, Bell, Bus, Calendar, ChartPie, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Coffee, Coins,
+  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Banknote, Bell, Bus, Calendar, ChartPie, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Coffee, Coins,
   CreditCard, Fuel, Film, Gift, HandCoins, HeartPulse, House, Landmark, List, Mic, PartyPopper, PiggyBank, Plane, Plus, Receipt, Repeat,
   Scissors, Search, Settings, Shirt, ShoppingBag, Smartphone, Sparkles, Tag, TrendingUp, Users, Utensils, Cookie, Wallet, Zap,
   Calculator, Delete, GlassWater, Salad, Car, Hospital, Pill, Stethoscope, Footprints, WashingMachine, CookingPot, Armchair, Wrench, Clapperboard, Ticket, SprayCan, Smile, KeyRound, Sofa,
-  Download, Upload, Palette, Shield, Languages, Archive, Info, Clock, TriangleAlert, FileSpreadsheet, Trash2, Pencil, X, Ellipsis,
+  Download, Upload, Palette, Shield, Languages, Archive, Info, Clock, TriangleAlert, FileSpreadsheet, Trash2, Pencil, X, Ellipsis, StickyNote,
 } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 /** One icon family (Lucide), one stroke weight. Sizes and colours come from the styles. */
 export const Icon = {
-  calc: <Calculator />, backspace: <Delete />, more: <Ellipsis />, outward: <ArrowUpRight />, bell: <Bell />, gear: <Settings />, mic: <Mic />, search: <Search />, home: <House />, entries: <List />, people: <Users />,
+  calc: <Calculator />, backspace: <Delete />, more: <Ellipsis />, outward: <ArrowUpRight />, inward: <ArrowDownLeft />, bell: <Bell />, gear: <Settings />, mic: <Mic />, search: <Search />, home: <House />, entries: <List />, people: <Users />,
   insights: <ChartPie />, plus: <Plus />, back: <ChevronLeft />, next: <ChevronRight />, down: <ChevronDown />, up: <ChevronUp />,
   calendar: <Calendar />, check: <Check />, coins: <Coins />, download: <Download />, upload: <Upload />, palette: <Palette />,
   shield: <Shield />, language: <Languages />, archive: <Archive />, info: <Info />, clock: <Clock />, warning: <TriangleAlert />,
-  sheet: <FileSpreadsheet />, trash: <Trash2 />, edit: <Pencil />, close: <X />, wallet: <Wallet />, bank: <Landmark />, cash: <Banknote />,
+  sheet: <FileSpreadsheet />, note: <StickyNote />, trash: <Trash2 />, edit: <Pencil />, close: <X />, wallet: <Wallet />, bank: <Landmark />, cash: <Banknote />,
   transfer: <ArrowLeftRight />, hand: <HandCoins />, pig: <PiggyBank />, sparkle: <Sparkles />, trend: <TrendingUp />, repeat: <Repeat />,
 };
 

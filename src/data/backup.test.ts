@@ -55,12 +55,22 @@ describe('backup and restore', () => {
     expect(backupFileName(new Date('2026-11-21T10:00:00Z'))).toBe('spend-wise-backup-2026-11-21.json');
   });
 
+  it('carries notes through a backup and into the CSV', async () => {
+    const a = await populated();
+    const cash = (await a.db.accounts.toArray()).find((x) => x.name === 'Cash')!;
+    await a.addEntries([{ date: '2026-11-21', type: 'expense', amount: 5_000, accountId: cash.id, description: 'Lunch', note: 'team lunch, "Anand Bhavan"' }]);
+    const copy = parseBackup(JSON.stringify(await createBackup(a)));
+    expect(copy.data.entries.find((e) => e.description === 'Lunch')!.note).toBe('team lunch, "Anand Bhavan"');
+    const csv = entriesToCsv(await a.db.entries.toArray(), await a.db.accounts.toArray(), await a.db.categories.toArray(), await a.db.people.toArray());
+    expect(csv).toContain('"team lunch, ""Anand Bhavan"""');
+  });
+
   it('exports CSV and neutralises spreadsheet formulas', async () => {
     const a = await populated();
     const cash = (await a.db.accounts.toArray()).find((x) => x.name === 'Cash')!;
     await a.addEntries([{ date: '2026-11-22', type: 'expense', amount: 100, accountId: cash.id, description: '=HYPERLINK("http://x")' }]);
     const csv = entriesToCsv(await a.db.entries.toArray(), await a.db.accounts.toArray(), await a.db.categories.toArray(), await a.db.people.toArray());
-    expect(csv.split('\n')[0]).toBe('Date,Type,Amount (₹),Account,To account,Category,Person,Note');
+    expect(csv.split('\n')[0]).toBe('Date,Type,Amount (₹),Account,To account,Category,Person,Description,Note');
     expect(csv).toContain("\"'=HYPERLINK(\"\"http://x\"\")\"");
     expect(csv).not.toMatch(/,=HYPERLINK/);
   });

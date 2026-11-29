@@ -106,8 +106,8 @@ export async function restoreBackup(repo: Repository, file: BackupFile): Promise
   log.info('backup', 'Backup restored');
 }
 
-export function backupFileName(date = new Date()): string {
-  return `spend-wise-backup-${date.toISOString().slice(0, 10)}.json`;
+export function backupFileName(date = new Date(), kind = 'backup'): string {
+  return `spend-wise-${kind}-${date.toISOString().slice(0, 10)}.json`;
 }
 
 /** Entries as CSV for a spreadsheet. Cells that start with = + - @ are prefixed so a spreadsheet cannot run them as a formula. */
@@ -119,13 +119,13 @@ export function entriesToCsv(entries: Entry[], accounts: Account[], categories: 
     const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
     return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
-  const rows = [['Date', 'Type', 'Amount (₹)', 'Account', 'To account', 'Category', 'Person', 'Note']];
+  const rows = [['Date', 'Type', 'Amount (₹)', 'Account', 'To account', 'Category', 'Person', 'Description', 'Note']];
   for (const e of entries.filter((x) => !x.deletedAt).sort((a, b) => a.date.localeCompare(b.date))) {
     const c = e.categoryId ? cat.get(e.categoryId) : undefined;
     const parent = c?.parentId ? cat.get(c.parentId) : undefined;
     rows.push([
       e.date, e.type, (e.amount / 100).toFixed(2), acc.get(e.accountId ?? '') ?? '', acc.get(e.toAccountId ?? '') ?? '',
-      c ? (parent ? `${parent.name} > ${c.name}` : c.name) : '', per.get(e.personId ?? '') ?? '', e.description,
+      c ? (parent ? `${parent.name} > ${c.name}` : c.name) : '', per.get(e.personId ?? '') ?? '', e.description, e.note ?? '',
     ]);
   }
   return rows.map((r) => r.map((v) => cell(String(v))).join(',')).join('\n');

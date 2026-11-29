@@ -1,11 +1,13 @@
 import { useId, useState, type ReactNode } from 'react';
 import type { ISODate } from '../domain/dates';
+import { useOnce } from './once';
 import type { Entry, EntryType } from '../domain/model';
 import type { Paise } from '../domain/money';
-import type { EntryInput } from '../domain/validate';
+import { MAX_NOTE, type EntryInput } from '../domain/validate';
 import { AppError } from '../data/repository';
 import { useApp } from './app-context';
-import { AccountOptions, CategoryOptions, Field, Select, Sheet, Toggle } from './components';
+import { AccountOptions, Field, Select, Sheet, Toggle } from './components';
+import { CategoryPicker } from './category-picker';
 import { parseRupeesInput, toInputText } from './format';
 import { AmountInput } from './calculator';
 
@@ -14,6 +16,7 @@ export interface Draft {
   type: EntryType;
   amountText: string;
   description: string;
+  note: string;
   categoryId: string;
   accountId: string;
   toAccountId: string;
@@ -32,7 +35,7 @@ const NEEDS_PERSON: EntryType[] = ['lend', 'repayment', 'pass_through_in'];
 
 export function draftFromEntry(e: Entry, people: { id: string; name: string }[]): Draft {
   return {
-    type: e.type, amountText: toInputText(e.amount), description: e.description, categoryId: e.categoryId ?? '',
+    type: e.type, amountText: toInputText(e.amount), description: e.description, note: e.note ?? '', categoryId: e.categoryId ?? '',
     accountId: e.accountId ?? '', toAccountId: e.toAccountId ?? '', date: e.date,
     personName: people.find((p) => p.id === e.personId)?.name ?? '', split: (e.othersShare ?? 0) > 0,
     othersShareText: e.othersShare ? toInputText(e.othersShare) : '',
@@ -53,6 +56,7 @@ export async function draftToInput(d: Draft, resolvePerson: (name: string) => Pr
   const personId = needsPerson ? await resolvePerson(d.personName) : undefined;
   return {
     type: d.type, date: d.date, amount, description: d.description,
+    note: d.note, // an empty note clears the old one when an entry is edited; saving drops it
     ...(d.type === 'set_aside' || d.type === 'fund_release' ? {} : { accountId: d.accountId }),
     ...(d.type === 'transfer' ? { toAccountId: d.toAccountId } : {}),
     ...(d.type === 'expense' && d.categoryId ? { categoryId: d.categoryId } : {}),
@@ -61,26 +65,26 @@ export async function draftToInput(d: Draft, resolvePerson: (name: string) => Pr
   };
 }
 
-export function EditSheet({ title, initial, onSave, onDelete, deleteLabel = 'Delete', onClose }: {
-  title: string; initial: Draft; onSave: (d: Draft) => Promise<void>; onDelete?: () => Promise<void>; deleteLabel?: string; onClose: () => void;
-}): ReactNode {
-  const { accounts, categories, peopleList, run } = useApp();
-  const [d, setD] = useState<Draft>(initial);
-  const [busy, setBusy] = useState(false);
-  const set = <K extends keyof Draft>(k: K, v: Draft[K]): void => setD((x) => ({ ...x, [k]: v }));
+/** The fields of one entry, used inline on Add and inside the edit sheet. */
+export function EntryFields({ d, set }: { d: Draft; set: <K extends keyof Draft>(k: K, v: Draft[K]) => void }): ReactNode {
+  const { accounts, categories, peopleList, repo, run } = useApp();
   const amount = parseRupeesInput(d.amountText);
   const share = d.split ? parseRupeesInput(d.othersShareText, { allowZero: true }) : 0;
   const yours = amount !== null && share !== null && share <= amount ? amount - share : null;
   const listId = `people-${useId()}`;
-
   return (
-    <Sheet title={title} onClose={onClose}>
+    <>
       <Field label="Amount, in rupees">
         <AmountInput className="fx amount-field" value={d.amountText} onChange={(v) => set('amountText', v)} />
       </Field>
-      <Field label="What for"><input className="fx" maxLength={200} value={d.description} onChange={(e) => set('description', e.target.value)} /></Field>
       <Field label="Type"><Select value={d.type} onChange={(v) => set('type', v as EntryType)}>{EDITABLE_TYPES.map((t) => <option key={t} value={t}>{LABELS[t]}</option>)}</Select></Field>
-      {d.type === 'expense' && <Field label="Category"><Select value={d.categoryId} onChange={(v) => set('categoryId', v)}><option value="">No category</option><CategoryOptions categories={categories} /></Select></Field>}
+      <Field label="What for"><input className="fx" maxLength={200} value={d.description} onChange={(e) => set('description', e.target.value)} /></Field>
+      {d.type === 'expense' && (
+        <div className="field"><span className="lbl">Category</span>
+          <CategoryPicker value={d.categoryId} categories={categories} onChange={(id) => set('categoryId', id)}
+            onCreate={async (name, parentId) => { const made = await run(() => repo.createCategory(name, parentId)); if (!made) throw new AppError('The category could not be added.'); return made; }} />
+        </div>
+      )}
       <div className="two">
         <Field label={d.type === 'transfer' ? 'From' : d.type === 'expense' || d.type === 'lend' ? 'Paid from' : 'Into'}><Select value={d.accountId} onChange={(v) => set('accountId', v)}><AccountOptions accounts={accounts} /></Select></Field>
         <Field label="Date"><input className="fx" type="date" value={d.date} max="2100-12-31" onChange={(e) => set('date', e.target.value)} /></Field>
@@ -103,9 +107,24 @@ export function EditSheet({ title, initial, onSave, onDelete, deleteLabel = 'Del
           {d.split && yours !== null && <div className="banner" style={{ display: 'block', marginTop: 12 }}>Your share is <b style={{ color: 'var(--text)' }}>₹{yours / 100}</b>.</div>}
         </>
       )}
+      <Field label="Note (optional)"><textarea className="fx note" rows={3} maxLength={MAX_NOTE} placeholder="Anything you want to remember about this" value={d.note} onChange={(e) => set('note', e.target.value)} /></Field>
       <datalist id={listId}>{peopleList.map((p) => <option key={p.id} value={p.name} />)}</datalist>
+    </>
+  );
+}
+
+export function EditSheet({ title, initial, onSave, onDelete, deleteLabel = 'Delete', onClose }: {
+  title: string; initial: Draft; onSave: (d: Draft) => Promise<void>; onDelete?: () => Promise<void>; deleteLabel?: string; onClose: () => void;
+}): ReactNode {
+  const { run } = useApp();
+  const [d, setD] = useState<Draft>(initial);
+  const { busy, once } = useOnce();
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]): void => setD((x) => ({ ...x, [k]: v }));
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <EntryFields d={d} set={set} />
       <button type="button" className="btn primary block" style={{ marginTop: 16 }} disabled={busy}
-        onClick={() => { setBusy(true); void run(() => onSave(d)).finally(() => setBusy(false)); }}>Save</button>
+        onClick={() => once(() => run(() => onSave(d)))}>Save</button>
       {onDelete && <button type="button" className="btn danger block" style={{ marginTop: 10 }} onClick={() => void run(onDelete)}>{deleteLabel}</button>}
     </Sheet>
   );

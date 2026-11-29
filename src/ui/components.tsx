@@ -229,7 +229,7 @@ export function TxnRow({ e, accounts, categories, onClick }: { e: Entry; account
       <Coin look={entryLook(e, categories)} />
       <span className="body">
         <span className="title" style={{ display: 'block' }}>{title}</span>
-        <span className="meta">{meta}</span>
+        <span className="meta">{meta}{e.note && <span className="hasnote" role="img" aria-label="Has a note">{Icon.note}</span>}</span>
       </span>
       <span className={`amt ${v.cls}`}>{v.text}</span>
     </>

@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { monthRange } from '../../domain/dates';
 import { accountEffect, spendingByCategory } from '../../domain/ledger';
 import type { Account } from '../../domain/model';
@@ -92,7 +92,9 @@ export function Home({ nav }: { nav: Nav }): ReactNode {
   const low = d.safe.total < 0;
   const safeShown = useCountUp(d.safe.total);
   const spentShown = useCountUp(d.month.spent);
-  const savedShown = useCountUp(d.month.saved);
+  const incomeShown = useCountUp(d.month.income);
+  const [tipHidden, setTipHidden] = useState(() => { try { return localStorage.getItem('sw-hide-payments-tip') === '1'; } catch { return false; } });
+  const hideTip = (): void => { setTipHidden(true); try { localStorage.setItem('sw-hide-payments-tip', '1'); } catch { /* the tip just comes back next time */ } };
   const fundHeld = fundInAccounts(accounts, settings.fundAccountId, d.fund);
   const freeBank = d.safe.bankAndCash - fundHeld;
   const fundAccountName = accounts.find((x) => x.id === settings.fundAccountId && !x.archived)?.name;
@@ -126,10 +128,29 @@ export function Home({ nav }: { nav: Nav }): ReactNode {
 
         <div className="tiles">
           <div className="tile spent"><div className="top"><span className="ico">{Icon.outward}</span>Spent</div><div className="t-amount-lg">{formatRupees(spentShown)}</div></div>
-          <div className="tile saved"><div className="top"><span className="ico">{Icon.outward}</span>Saved</div><div className="t-amount-lg">{formatRupees(savedShown)}</div></div>
+          <div className="tile income"><div className="top"><span className="ico">{Icon.inward}</span>Income</div><div className="t-amount-lg">{formatRupees(incomeShown)}</div></div>
         </div>
 
         <DueCards />
+        {app.recurring.length === 0 && !tipHidden && (
+          <div className="card tip">
+            <span className="coin c-indigo" aria-hidden="true">{Icon.clock}</span>
+            <div className="grow"><b className="w7">Add your monthly payments</b><span className="sub">Rent, EMI, recharges, seettu. They come off Safe to spend until you pay them.</span></div>
+            <div className="tip-actions">
+              <button type="button" className="btn quiet small" onClick={() => nav.go('/commitment/new')}>Add</button>
+              <button type="button" className="link" onClick={hideTip}>Not now</button>
+            </div>
+          </div>
+        )}
+
+        <div className="sect">
+          <div className="sect-h"><h2 className="t-title"><button type="button" className="titlelink" onClick={() => nav.go('/accounts')}>Accounts<span className="chev" aria-hidden="true">{Icon.next}</span></button></h2><button type="button" className="link" aria-label={`${formatRupees(freeBank)} in all accounts. Manage accounts`} onClick={() => nav.go('/accounts')}>{formatRupees(freeBank)} in all</button></div>
+          <div className="group">
+            {bank.map((a) => <AccountRow key={a.id} account={a} accounts={accounts} balance={d.balances[a.id] ?? 0} {...(settings.balanceChecked[a.id] ? { checked: settings.balanceChecked[a.id]! } : {})} fund={a.id === settings.fundAccountId ? d.fund : 0} onClick={() => nav.go(`/account/${a.id}`)} />)}
+            {wallets.length > 0 && <div className="group-label">Kept separate</div>}
+            {wallets.map((a) => <AccountRow key={a.id} account={a} accounts={accounts} balance={d.balances[a.id] ?? 0} onClick={() => nav.go(`/account/${a.id}`)} />)}
+          </div>
+        </div>
 
         {topCats.length > 0 && (
           <div className="sect">
@@ -151,17 +172,12 @@ export function Home({ nav }: { nav: Nav }): ReactNode {
         )}
 
         <div className="sect">
-          <div className="sect-h"><h2 className="t-title">Accounts</h2><span className="cap">{formatRupees(freeBank)} in all</span></div>
+          <div className="sect-h"><h2 className="t-title">Payments, people and savings</h2></div>
           <div className="group">
-            {bank.map((a) => <AccountRow key={a.id} account={a} accounts={accounts} balance={d.balances[a.id] ?? 0} {...(settings.balanceChecked[a.id] ? { checked: settings.balanceChecked[a.id]! } : {})} fund={a.id === settings.fundAccountId ? d.fund : 0} onClick={() => nav.go(`/account/${a.id}`)} />)}
-            {wallets.length > 0 && <div className="group-label">Kept separate</div>}
-            {wallets.map((a) => <AccountRow key={a.id} account={a} accounts={accounts} balance={d.balances[a.id] ?? 0} onClick={() => nav.go(`/account/${a.id}`)} />)}
-          </div>
-        </div>
-
-        <div className="sect">
-          <div className="sect-h"><h2 className="t-title">People and savings</h2></div>
-          <div className="group">
+            <TapRow onClick={() => nav.go('/upcoming')}>
+              <span style={{ flex: 1, minWidth: 0 }}>Monthly payments<span className="sub">{app.recurring.filter((r) => r.active).length === 0 ? 'None added yet' : `${app.recurring.filter((r) => r.active).length} added, ${formatRupees(d.safe.stillDue)} still to pay this month`}</span></span>
+              <span className="chev" aria-hidden="true">{Icon.next}</span>
+            </TapRow>
             <TapRow onClick={() => nav.go('/people')}><span>Owed to you</span><span className="amt">{formatRupees(owedTotal)}<span className="chev" aria-hidden="true">{Icon.next}</span></span></TapRow>
             <TapRow onClick={() => nav.go('/people')}><span>Held for others</span><span className="amt">{formatRupees(d.safe.heldForOthers)}<span className="chev" aria-hidden="true">{Icon.next}</span></span></TapRow>
             <TapRow onClick={() => nav.go('/fund')}>

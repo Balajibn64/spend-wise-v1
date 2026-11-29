@@ -13,6 +13,7 @@ import { Icon } from '../icons';
 import { Coin, categoryLook } from '../look';
 import type { Nav } from '../router';
 import { AmountInput } from '../calculator';
+import { useOnce } from '../once';
 
 const recurringLook = (r: Recurring) => categoryLook({ id: r.id, name: r.name }, []);
 const dueText = (d: DueItem): string => `${shortDate(d.dueDate)}, ${d.daysUntil < 0 ? `overdue by ${-d.daysUntil} day${d.daysUntil === -1 ? '' : 's'}` : d.daysUntil === 0 ? 'today' : `in ${d.daysUntil} day${d.daysUntil === 1 ? '' : 's'}`}`;
@@ -22,7 +23,7 @@ export function PaySheet({ item, onClose }: { item: DueItem; onClose: () => void
   const { repo, accounts, peopleList, entries, derived, run, showToast, confirmFundDip } = useApp();
   const r = item.recurring;
   const seettu = r.type === 'seettu_instalment';
-  const [total, setTotal] = useState(toInputText(r.defaultAmount * (seettu ? 2 : 1)));
+  const [total, setTotal] = useState(r.defaultAmount > 0 ? toInputText(r.defaultAmount * (seettu ? 2 : 1)) : '');
   const [family, setFamily] = useState(seettu ? '' : '0');
   const [who, setWho] = useState(peopleList.find((p) => /father/i.test(p.name))?.name ?? '');
   const [accountId, setAccountId] = useState(r.accountId);
@@ -80,21 +81,10 @@ export function PaySheet({ item, onClose }: { item: DueItem; onClose: () => void
   );
 }
 
-/** Pay a due item: a changing amount opens the sheet, a fixed one is marked paid in a tap. */
+/** Pay a due item. The amount is always asked, filled in with the usual one, because what is actually paid is not always the usual amount. */
 function usePay(): { pay: (i: DueItem) => void; sheet: ReactNode } {
-  const { derived, repo, run, showToast, confirmFundDip, peopleList, entries } = useApp();
   const [paying, setPaying] = useState<DueItem | null>(null);
-  const pay = (item: DueItem): void => {
-    if (item.recurring.amountVaries || heldForPayment(item.recurring.name, peopleList, entries, derived.people)) { setPaying(item); return; }
-    void run(async () => {
-      const extra = await confirmFundDip([{ type: 'expense', amount: item.amount, accountId: item.recurring.accountId }]);
-      if (extra === null) return;
-      const made = await repo.recordRecurringPayment({ recurringId: item.recurring.id, amount: item.amount, date: derived.today });
-      if (extra.length > 0) made.push(...(await repo.addEntries(extra)));
-      showToast(`${item.recurring.name} marked paid`, async () => { await repo.purge(made.map((m) => m.id)); });
-    });
-  };
-  return { pay, sheet: paying ? <PaySheet item={paying} onClose={() => setPaying(null)} /> : null };
+  return { pay: setPaying, sheet: paying ? <PaySheet item={paying} onClose={() => setPaying(null)} /> : null };
 }
 
 /** The Upcoming (amber) and Overdue (red) cards on Home, each with a Pay action per item. */
@@ -134,7 +124,8 @@ export function Upcoming({ nav }: { nav: Nav }): ReactNode {
   const open = derived.due.filter((d) => !d.paid);
   const paid = derived.due.filter((d) => d.paid);
   const total = open.reduce((s, d) => s + d.amount, 0);
-  const week = open.filter((d) => d.daysUntil <= 7);
+  const overdue = open.filter((d) => d.daysUntil < 0);
+  const week = open.filter((d) => d.daysUntil >= 0 && d.daysUntil <= 7);
   const later = open.filter((d) => d.daysUntil > 7);
   const row = (d: DueItem): ReactNode => (
     <div className="row" key={d.recurring.id}>
@@ -142,9 +133,7 @@ export function Upcoming({ nav }: { nav: Nav }): ReactNode {
         <Coin look={recurringLook(d.recurring)} />
         <span><b className="w7">{d.recurring.name}</b><span className="sub">{dueText(d)}{d.recurring.amountVaries ? '' : `, ${formatRupees(d.amount)}`}</span></span>
       </button>
-      {d.recurring.amountVaries
-        ? <button type="button" className="btn quiet small" onClick={() => pay(d)}>Enter amount</button>
-        : <button type="button" className="btn quiet small" onClick={() => pay(d)}>Mark paid</button>}
+      <button type="button" className="btn quiet small" aria-label={`Pay ${d.recurring.name}`} onClick={() => pay(d)}>Pay</button>
     </div>
   );
   return (
@@ -156,7 +145,8 @@ export function Upcoming({ nav }: { nav: Nav }): ReactNode {
           <Empty title="Nothing to pay yet" hint="Add rent, an EMI, recharges or your seettu, and they will show here with their due dates." action={<button type="button" className="btn primary" onClick={() => nav.go('/commitment/new')}>Add a payment</button>} />
         ) : (
           <>
-            <div className="muted" style={{ marginTop: 4 }}>{open.length ? `${formatRupees(total)} still to pay this month` : 'Everything due this month is paid.'}</div>
+            <div className="muted" style={{ marginTop: 4 }}>{open.length ? `${formatRupees(total)} still to pay this month` : derived.due.length ? 'Everything due this month is paid.' : 'Nothing more is due this month.'}</div>
+            {overdue.length > 0 && <><div className="day">Overdue</div><div className="group">{overdue.map(row)}</div></>}
             {week.length > 0 && <><div className="day">This week</div><div className="group">{week.map(row)}</div></>}
             {later.length > 0 && <><div className="day">Later this month</div><div className="group">{later.map(row)}</div></>}
             {paid.length > 0 && (
@@ -167,6 +157,13 @@ export function Upcoming({ nav }: { nav: Nav }): ReactNode {
                 ))}</div>
               </>
             )}
+            <div className="day">All monthly payments</div>
+            <div className="group">{recurring.filter((r) => r.active).sort((a, b) => a.dueDay - b.dueDay).map((r) => (
+              <button type="button" className="row tap" key={r.id} onClick={() => nav.go(r.type === 'seettu_instalment' ? '/seettu' : `/commitment/${r.id}`)}>
+                <span className="lead"><Coin look={recurringLook(r)} /><span><b className="w7">{r.name}</b><span className="sub">{r.amountVaries ? 'Amount changes' : formatRupees(r.defaultAmount)}, due on day {r.dueDay} of each month</span></span></span>
+                <span className="chev" aria-hidden="true">{Icon.next}</span>
+              </button>
+            ))}</div>
             <button type="button" className="link" style={{ marginTop: 20 }} onClick={() => nav.go('/commitment/new')}>Add a payment</button>
           </>
         )}
@@ -242,10 +239,14 @@ export function CommitmentEdit({ nav, id }: { nav: Nav; id: string }): ReactNode
   const [type, setType] = useState<'expense' | 'seettu_instalment'>(existing?.type ?? 'expense');
   const [categoryId, setCategoryId] = useState(existing?.categoryId ?? '');
   const [ends, setEnds] = useState(existing?.endAfterPayments ? String(existing.endAfterPayments) : '');
+  const { busy, once } = useOnce();
   if (!isNew && !existing) return <><Screen><Back nav={nav} label="Upcoming" to="/upcoming" /><Empty title="That payment is gone" hint="It may have been deleted." /></Screen><BottomNav selected="/" /></>;
-  const amt = parseRupeesInput(amount, { allowZero: true });
+  // An amount that changes every month needs no amount here; a fixed one must be above ₹0.
+  const amt = parseRupeesInput(amount, { allowZero: true }) ?? (varies && amount.trim() === '' ? 0 : null);
   const d = Number(day);
-  const valid = name.trim() !== '' && amt !== null && Number.isInteger(d) && d >= 1 && d <= 31;
+  const dayOk = Number.isInteger(d) && d >= 1 && d <= 31;
+  const amountError = amount && amt === null ? 'Enter an amount.' : !varies && amt === 0 && amount ? 'Enter an amount above ₹0, or switch on “Amount changes every month”.' : null;
+  const valid = name.trim() !== '' && amt !== null && (varies || amt > 0) && dayOk;
   return (
     <>
       <Screen>
@@ -253,22 +254,22 @@ export function CommitmentEdit({ nav, id }: { nav: Nav; id: string }): ReactNode
           {!isNew && <button type="button" className="link neg" onClick={() => void run(async () => { await repo.saveRecurring({ ...existing!, active: false }); showToast('Payment removed', async () => { await repo.saveRecurring({ ...existing!, active: true }); }); nav.go('/upcoming'); })}>Delete</button>}</div>
         <h1 className="t-screen">{isNew ? 'New payment' : name}</h1>
         <Field label="Name"><input className="fx" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        <Field label={type === 'seettu_instalment' ? 'Usual share you pay yourself' : 'Amount'} error={amount && amt === null ? 'Enter an amount.' : null}><AmountInput className="fx" value={amount} onChange={(v) => setAmount(v)} /></Field>
+        <Field label={type === 'seettu_instalment' ? 'Usual share you pay yourself' : 'Amount'} error={amountError}><AmountInput className="fx" value={amount} onChange={(v) => setAmount(v)} /></Field>
         <div className="card" style={{ marginTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}><span>Amount changes every month</span><Toggle on={varies} onChange={setVaries} label="Amount changes every month" /></div>
         <div className="two">
-          <Field label="Due on day"><input className="fx" inputMode="numeric" value={day} onChange={(e) => setDay(e.target.value.replace(/\D/g, '').slice(0, 2))} /></Field>
+          <Field label="Due on day" error={day && !dayOk ? 'Choose a day from 1 to 31.' : null}><input className="fx" inputMode="numeric" value={day} onChange={(e) => setDay(e.target.value.replace(/\D/g, '').slice(0, 2))} /></Field>
           <Field label="Paid from"><Select value={accountId} onChange={setAccountId}><AccountOptions accounts={accounts} /></Select></Field>
         </div>
         <Field label="Kind"><Select value={type} onChange={(v) => setType(v as typeof type)}><option value="expense">Normal payment</option><option value="seettu_instalment">Seettu (counts as savings)</option></Select></Field>
         {type === 'expense' && <Field label="Category"><Select value={categoryId} onChange={setCategoryId}><option value="">No category</option>{categories.filter((c) => !c.archived).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>}
         <Field label="Stops after this many payments (leave empty to continue)"><input className="fx" inputMode="numeric" value={ends} onChange={(e) => setEnds(e.target.value.replace(/\D/g, '').slice(0, 3))} /></Field>
-        <button type="button" className="btn primary block" style={{ marginTop: 20 }} disabled={!valid} onClick={() => void run(async () => {
+        <button type="button" className="btn primary block" style={{ marginTop: 20 }} disabled={!valid || busy} onClick={() => once(() => run(async () => {
           await repo.saveRecurring({
             id: existing?.id ?? uid(), name, defaultAmount: amt!, amountVaries: varies, dueDay: d, accountId, type,
             ...(type === 'expense' && categoryId ? { categoryId } : {}), endAfterPayments: ends ? Number(ends) : null, active: true,
           });
           showToast('Saved'); nav.go('/upcoming');
-        })}>Save</button>
+        }))}>Save</button>
       </Screen>
       <BottomNav selected="/" />
     </>

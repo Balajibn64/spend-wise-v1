@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { parseEntries, type ParsedItem } from '../../domain/parser';
 import { speech } from '../../domain/spoken';
+import { useOnce } from '../once';
 import { bestHeard } from '../../domain/voice';
 import { formatRupees, parseRupeesInput, shortDate, toInputText } from '../format';
 import type { Category } from '../../domain/model';
@@ -10,7 +11,7 @@ import { log } from '../../data/logger';
 import { useApp } from '../app-context';
 import { Select, Sheet, TYPE_LABEL, accountName, categoryLabel } from '../components';
 import type { EntryType } from '../../domain/model';
-import { draftToInput, EditSheet, type Draft } from '../entry-form';
+import { draftToInput, EditSheet, EntryFields, type Draft } from '../entry-form';
 import { Icon } from '../icons';
 import { CalcSheet } from '../calculator';
 import { Coin, categoryLook, entryLook, type Look } from '../look';
@@ -131,13 +132,25 @@ function NewCategorySheet({ name, categories, onCreate, onUse, onClose }: {
 }
 
 const itemToDraft = (it: ParsedItem, categoryId: string, today: string): Draft => ({
-  type: it.type, amountText: toInputText(it.amount), description: it.description, categoryId, accountId: it.accountId,
+  type: it.type, amountText: toInputText(it.amount), description: it.description, note: '', categoryId, accountId: it.accountId,
   toAccountId: it.toAccountId ?? '', date: it.date || today, personName: it.personName ?? '', split: !!it.othersShare, othersShareText: it.othersShare ? toInputText(it.othersShare) : '',
 });
 
+/* What was typed is kept on this phone until it is saved or discarded, so leaving the screen (or the app) does not lose it. */
+const DRAFT_KEY = 'sw-add-draft';
+const readDraft = (): string => { try { return localStorage.getItem(DRAFT_KEY) ?? ''; } catch { return ''; } };
+const writeDraft = (t: string): void => { try { if (t.trim()) localStorage.setItem(DRAFT_KEY, t); else localStorage.removeItem(DRAFT_KEY); } catch { /* the draft is a convenience */ } };
+
 export function Add({ nav }: { nav: Nav }): ReactNode {
   const { repo, accounts, categories, peopleList, settings, derived, run, showToast, confirmFundDip } = useApp();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(readDraft);
+  const [leaving, setLeaving] = useState(false);
+  // Manual entry is the main way to add; typing or speaking a sentence is the second. A sentence left unfinished reopens as a sentence.
+  const [mode, setMode] = useState<'manual' | 'text'>(() => (readDraft().trim() ? 'text' : 'manual'));
+  const defaultAccountId = settings.defaultAccountId && accounts.some((a) => a.id === settings.defaultAccountId && !a.archived) ? settings.defaultAccountId : (accounts.find((a) => !a.archived)?.id ?? '');
+  const [md, setMd] = useState<Draft>(() => ({ type: 'expense', amountText: '', description: '', note: '', categoryId: '', accountId: defaultAccountId, toAccountId: '', date: derived.today, personName: '', split: false, othersShareText: '' }));
+  const setManual = <K extends keyof Draft>(k: K, v: Draft[K]): void => setMd((x) => ({ ...x, [k]: v }));
+  const manualStarted = md.amountText.trim() !== '' || md.description.trim() !== '' || md.note.trim() !== '';
   const [fromVoice, setFromVoice] = useState(false);
   const [listening, setListening] = useState(false);
   const [calculating, setCalculating] = useState(false);
@@ -146,10 +159,10 @@ export function Add({ nav }: { nav: Nav }): ReactNode {
   const [chosen, setChosen] = useState<Record<string, string>>({}); // item key -> category id
   const [overrides, setOverrides] = useState<Record<string, Draft>>({}); // item key -> what the user changed it to
   const [removed, setRemoved] = useState<Record<string, true>>({}); // item key -> taken off the list
-  const [busy, setBusy] = useState(false);
+  const { busy, once } = useOnce();
   const taRef = useRef<HTMLTextAreaElement>(null);
   const canSpeak = settings.voiceEnabled && getRecognition() !== null;
-  useEffect(() => { taRef.current?.focus(); }, []);
+  useEffect(() => { if (mode === 'text') taRef.current?.focus(); }, [mode]);
 
   const parseCtx = useMemo(
     () => ({ today: derived.today, accounts, categories, people: peopleList, rules: settings.rules, defaultAccountId: settings.defaultAccountId || (accounts[0]?.id ?? '') }),
@@ -174,14 +187,14 @@ export function Add({ nav }: { nav: Nav }): ReactNode {
   const activeCount = items.filter((_, i) => !isRemoved(i)).length;
   const removedCount = items.length - activeCount;
   const fundNeeded = items.reduce((sum, it, i) => sum + (!isRemoved(i) && isFromFund(it, i) ? amountOf(it, i) : 0), 0);
-  const fundShort = fundNeeded > derived.fund;
+  const fundShort = fundNeeded > 0 && fundNeeded > derived.fund; // a fund already below zero must not block entries that take nothing from it
   const otherId = categories.find((c) => c.name === 'Other' && !c.parentId)?.id ?? '';
 
   /** New text for the sentence. Changes the user made to items that are still in it are kept. */
   const setTextKeeping = (t: string, voice = false): void => {
     const live = new Set(keysFor(parseEntries(t, parseCtx).items));
     const keep = <V,>(o: Record<string, V>): Record<string, V> => Object.fromEntries(Object.entries(o).filter(([k]) => live.has(k)));
-    setText(t); setFromVoice(voice);
+    setText(t); setFromVoice(voice); writeDraft(t);
     setOverrides(keep); setChosen(keep); setRemoved(keep);
   };
   const addChip = (t: string): void => setTextKeeping(text ? `${text}, ${t}` : t);
@@ -221,8 +234,19 @@ export function Add({ nav }: { nav: Nav }): ReactNode {
     const extra = await confirmFundDip(inputs.filter((i) => !fundInputs.has(i)).map((i) => ({ type: i.type, amount: i.amount, ...(i.accountId ? { accountId: i.accountId } : {}), ...(i.toAccountId ? { toAccountId: i.toAccountId } : {}) })));
     if (extra === null) return;
     const made = await repo.addEntries([...inputs, ...releases, ...extra]);
+    writeDraft('');
     nav.replace('/');
     showToast(`Saved ${made.length} ${made.length === 1 ? 'entry' : 'entries'}`, async () => { await repo.purge(made.map((m) => m.id)); });
+  };
+
+  /** Save the form as one entry, asking first if it would take money out of the Emergency fund's account. */
+  const saveManual = async (): Promise<void> => {
+    const input = await draftToInput(md, async (n) => (await repo.findOrCreatePerson(n)).id);
+    const extra = await confirmFundDip([{ type: input.type, amount: input.amount, ...(input.accountId ? { accountId: input.accountId } : {}), ...(input.toAccountId ? { toAccountId: input.toAccountId } : {}) }]);
+    if (extra === null) return;
+    const made = await repo.addEntries([{ ...input, source: 'typed' }, ...extra]);
+    nav.replace('/');
+    showToast(`Saved ${made.length === 1 ? '1 entry' : `${made.length} entries`}`, async () => { await repo.purge(made.map((m) => m.id)); });
   };
 
   const chipsFor = ['Tea ₹20:20 for tea', 'Petrol ₹100:100 for petrol', 'Recharge ₹399:399 recharge', 'Auto ₹60:60 auto'].map((s) => s.split(':') as [string, string]);
@@ -233,7 +257,13 @@ export function Add({ nav }: { nav: Nav }): ReactNode {
     <>
       <main className="content">
         <div className="scr fade-in">
-          <div className="topbar"><h1 className="t-screen">Add</h1><button type="button" className="link muted" onClick={() => nav.back('/')}>Cancel</button></div>
+          <div className="topbar"><h1 className="t-screen">Add</h1><button type="button" className="link muted" onClick={() => ((mode === 'text' ? text.trim() : manualStarted) ? setLeaving(true) : nav.back('/'))}>Cancel</button></div>
+          <div className="seg" role="group" aria-label="How to add" style={{ marginBottom: 14 }}>
+            <button type="button" className={mode === 'manual' ? 'on' : ''} aria-pressed={mode === 'manual'} onClick={() => setMode('manual')}>Manual entry</button>
+            <button type="button" className={mode === 'text' ? 'on' : ''} aria-pressed={mode === 'text'} onClick={() => setMode('text')}>Type or speak</button>
+          </div>
+          {mode === 'manual' && <EntryFields d={md} set={setManual} />}
+          {mode === 'text' && <>
           <label><span className="sr-only">What did you spend or receive?</span>
             <textarea ref={taRef} className="entrybox" rows={3} maxLength={1000} value={text} placeholder="Type or speak, for example: 20 rs for tea, 100 for petrol" onChange={(e) => setTextKeeping(e.target.value)} /></label>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
@@ -290,14 +320,24 @@ export function Add({ nav }: { nav: Nav }): ReactNode {
               {result.ignored.length > 0 && <div className="cap" style={{ marginTop: 10 }}>Skipped, no amount: {result.ignored.join(', ')}</div>}
             </div>
           )}
+          </>}
         </div>
       </main>
       <div className="savebar">
-        <button type="button" className="btn primary block" disabled={activeCount === 0 || busy || fundShort} onClick={() => { setBusy(true); void run(save).finally(() => setBusy(false)); }}>
-          {activeCount ? `Save ${activeCount} ${activeCount === 1 ? 'entry' : 'entries'}` : 'Save'}
-        </button>
+        {mode === 'manual'
+          ? <button type="button" className="btn primary block" disabled={busy || parseRupeesInput(md.amountText) === null} onClick={() => once(() => run(saveManual))}>Save</button>
+          : <button type="button" className="btn primary block" disabled={activeCount === 0 || busy || fundShort} onClick={() => once(() => run(save))}>
+            {activeCount ? `Save ${activeCount} ${activeCount === 1 ? 'entry' : 'entries'}` : 'Save'}
+          </button>}
       </div>
 
+      {leaving && (
+        <Sheet title="Leave without saving?" onClose={() => setLeaving(false)}>
+          <div className="sec-text" style={{ marginTop: 6 }}>What you typed has not been saved as entries.</div>
+          <button type="button" className="btn primary block" style={{ marginTop: 16 }} onClick={() => setLeaving(false)}>Keep editing</button>
+          <button type="button" className="btn danger block" style={{ marginTop: 10 }} onClick={() => { writeDraft(''); nav.back('/'); }}>Discard</button>
+        </Sheet>
+      )}
       {calculating && <CalcSheet onClose={() => setCalculating(false)} onUse={(t) => { setTextKeeping(text.trim() ? `${text.trim()} ${t}` : t); setCalculating(false); taRef.current?.focus(); }} />}
       {listening && <ListeningSheet pick={(g) => bestHeard(g, parseCtx)} onClose={() => setListening(false)} onDone={(t) => { setTextKeeping(text ? `${text}, ${t}` : t, true); setListening(false); }} />}
       {creatingItem && creating !== null && (

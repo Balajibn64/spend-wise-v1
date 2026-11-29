@@ -60,6 +60,8 @@ export interface Entry {
   toAccountId?: string;
   categoryId?: string;
   description: string;
+  /** Optional longer note about the entry, up to 500 characters. */
+  note?: string;
   personId?: string;
   /** Expenses only: the part of the amount somebody else paid or will repay. */
   othersShare?: Paise;

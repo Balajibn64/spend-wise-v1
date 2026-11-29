@@ -32,6 +32,98 @@ describe('Repository', () => {
     await expect(repo.adjustOpeningBalance('missing', 1)).rejects.toThrow(AppError);
   });
 
+  it('two releases from the fund at the same moment cannot both succeed', async () => {
+    const { repo } = await ready();
+    await repo.setAside(500_000, '2026-11-29');
+    const release = (amount: number) => repo.addEntries([{ date: '2026-11-29', type: 'fund_release', amount, description: 'x' }]).then(() => 'ok', (e: Error) => e.message);
+    const results = await Promise.all([release(300_000), release(300_000)]);
+    expect(results.filter((r) => r === 'ok')).toHaveLength(1);
+    expect(results).toContain('The Emergency fund does not hold that much.');
+    const all = await repo.db.entries.toArray();
+    const fund = all.filter((e) => e.type === 'set_aside').reduce((n, e) => n + e.amount, 0) - all.filter((e) => e.type === 'fund_release').reduce((n, e) => n + e.amount, 0);
+    expect(fund).toBe(200_000);
+  });
+
+  it('settings saved at the same moment all keep their change', async () => {
+    const { repo, id } = await ready();
+    await Promise.all([
+      repo.learnRule('dosa', 'food'), repo.learnRule('vada', 'food'),
+      repo.markBalanceChecked(id('Cash'), '2026-11-29'), repo.markBalanceChecked(id('HDFC Bank'), '2026-11-29'),
+      repo.saveSettings({ theme: 'dark' }),
+    ]);
+    const s = await repo.getSettings();
+    expect(Object.keys(s.rules).sort()).toEqual(['dosa', 'vada']);
+    expect(Object.keys(s.balanceChecked)).toHaveLength(2);
+    expect(s.theme).toBe('dark');
+  });
+
+  it('a payment added later starts from the day it is created, so earlier days this month are not overdue', async () => {
+    const { repo, id } = await ready();
+    const base = { name: 'Gym', defaultAmount: 150_000, amountVaries: false, dueDay: 1, accountId: id('Cash'), type: 'expense' as const, endAfterPayments: null, active: true };
+    await repo.saveRecurring({ id: 'gym', ...base });
+    const saved = (await repo.db.recurring.get('gym'))!;
+    expect(saved.activeFrom).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // editing keeps the original start date
+    await repo.db.recurring.update('gym', { activeFrom: '2026-01-15' });
+    await repo.saveRecurring({ id: 'gym', ...base, name: 'Gym membership' });
+    expect((await repo.db.recurring.get('gym'))!.activeFrom).toBe('2026-01-15');
+    // an old payment saved before start dates existed is left as it was
+    await repo.db.recurring.put({ id: 'old', ...base, name: 'Old' });
+    await repo.saveRecurring({ id: 'old', ...base, name: 'Old one' });
+    expect((await repo.db.recurring.get('old'))!.activeFrom).toBeUndefined();
+  });
+
+  it('a fixed payment needs an amount above zero; one that changes every month does not', async () => {
+    const { repo, id } = await ready();
+    const base = { id: 'p1', name: 'Gym', defaultAmount: 0, amountVaries: false, dueDay: 3, accountId: id('Cash'), type: 'expense' as const, endAfterPayments: null, active: true };
+    await expect(repo.saveRecurring(base)).rejects.toThrow('Enter an amount above ₹0');
+    await repo.saveRecurring({ ...base, amountVaries: true });
+    expect((await repo.db.recurring.get('p1'))!.amountVaries).toBe(true);
+    // a ₹0 fixed payment saved by an older version can still be removed and brought back
+    await repo.db.recurring.put({ ...base, id: 'old' });
+    await expect(repo.saveRecurring({ ...base, id: 'old', active: false })).resolves.toBeUndefined();
+  });
+
+  it('keeps an optional note with its line breaks, drops an empty one, and refuses one that is too long', async () => {
+    const { repo, id } = await ready();
+    const base = { date: '2026-11-21', type: 'expense' as const, amount: 2_000, accountId: id('Cash'), description: 'Tea' };
+    const [a] = await repo.addEntries([{ ...base, note: '  with Ravi\nafter the meeting  ' }]);
+    expect(a!.note).toBe('with Ravi\nafter the meeting');
+    const [b] = await repo.addEntries([{ ...base, note: '   ' }]);
+    expect('note' in b!).toBe(false);
+    await expect(repo.addEntries([{ ...base, note: 'x'.repeat(501) }])).rejects.toThrow('The note is too long.');
+    // editing can add, change and clear it
+    expect((await repo.updateEntry(b!.id, { note: 'added later' })).note).toBe('added later');
+    expect('note' in (await repo.updateEntry(b!.id, { note: '' }))).toBe(false);
+    expect((await repo.updateEntry(a!.id, { description: 'Chai' })).note).toBe('with Ravi\nafter the meeting'); // untouched by other edits
+  });
+
+  it('renames and re-types an account, refusing an empty name or one already in use', async () => {
+    const { repo, id } = await ready();
+    await repo.updateAccount(id('Cash'), { name: '  Wallet cash ', kind: 'cash' });
+    expect((await repo.db.accounts.get(id('Cash')))!.name).toBe('Wallet cash');
+    await expect(repo.updateAccount(id('Cash'), { name: '   ' })).rejects.toThrow('Enter a name.');
+    await expect(repo.updateAccount(id('Cash'), { name: 'hdfc bank' })).rejects.toThrow('already have an account with that name');
+  });
+
+  it('hides an account and shows it again, clearing settings that pointed at it, but keeps one bank or cash account and never strands a payment', async () => {
+    const { repo, id } = await ready();
+    await repo.saveSettings({ defaultAccountId: id('Indian Bank'), fundAccountId: id('Indian Bank') });
+    await repo.setAccountArchived(id('Indian Bank'), true);
+    const s = await repo.getSettings();
+    expect(s.defaultAccountId).not.toBe(id('Indian Bank'));
+    expect(s.fundAccountId).toBe('');
+    expect((await repo.db.accounts.get(id('Indian Bank')))!.archived).toBe(true);
+    await repo.setAccountArchived(id('Indian Bank'), false);
+    expect((await repo.db.accounts.get(id('Indian Bank')))!.archived).toBe(false);
+    // SETUP has monthly payments paid from HDFC
+    await expect(repo.setAccountArchived(id('HDFC Bank'), true)).rejects.toThrow('Move or remove its monthly payments first');
+    await repo.db.recurring.clear();
+    await repo.setAccountArchived(id('HDFC Bank'), true);
+    await repo.setAccountArchived(id('Indian Bank'), true);
+    await expect(repo.setAccountArchived(id('Cash'), true)).rejects.toThrow('Keep at least one bank or cash account.');
+  });
+
   it('saves entries and refuses invalid ones with a plain message', async () => {
     const { repo, id } = await ready();
     const [e] = await repo.addEntries([{ date: '2026-11-21', type: 'expense', amount: 2_000, accountId: id('Cash'), description: ' Tea  ' }]);

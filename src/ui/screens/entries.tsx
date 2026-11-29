@@ -24,7 +24,7 @@ export function Entries({ nav }: { nav: Nav }): ReactNode {
       .filter((e) => e.date >= from && e.date <= to)
       .filter((e) => !account || e.accountId === account || e.toAccountId === account)
       .filter((e) => !type || e.type === type)
-      .filter((e) => !needle || `${e.description} ${categoryLabel(categories, e.categoryId)} ${peopleList.find((p) => p.id === e.personId)?.name ?? ''}`.toLowerCase().includes(needle))
+      .filter((e) => !needle || `${e.description} ${e.note ?? ''} ${categoryLabel(categories, e.categoryId)} ${peopleList.find((p) => p.id === e.personId)?.name ?? ''}`.toLowerCase().includes(needle))
       .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
   }, [derived.liveEntries, month, account, type, q, categories, peopleList]);
 
@@ -95,6 +95,7 @@ export function EntryDetail({ nav, id }: { nav: Nav; id: string }): ReactNode {
           <div className="row"><span className="muted">Date</span><span>{fromISO(e.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span></div>
           <div className="row"><span className="muted">Added by</span><span>{{ typed: 'Typed', voice: 'Voice', import: 'Import', recurring: 'Recurring payment' }[e.source ?? 'typed']}</span></div>
         </div>
+        {e.note && <div className="card notecard" style={{ marginTop: 12 }}><span className="lbl">Note</span><p>{e.note}</p></div>}
         <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
           {['seettu_instalment', 'seettu_payout', 'set_aside', 'fund_release'].includes(e.type) ? null : <button type="button" className="btn primary" style={{ flex: 1 }} onClick={() => setEditing(true)}>Edit</button>}
           <button type="button" className="btn danger" style={{ flex: 1 }} onClick={() => void run(del)}>Delete</button>

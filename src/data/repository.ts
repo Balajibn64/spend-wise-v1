@@ -22,6 +22,12 @@ export const uid = (): string =>
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 const clean = (s: string): string => s.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
+/** A note keeps its line breaks. An empty one is dropped. */
+const withNote = <T extends { note?: string }>(e: T): T => {
+  const { note, ...rest } = e;
+  const n = typeof note === 'string' ? note.replace(/\r\n/g, '\n').trim() : '';
+  return (n ? { ...rest, note: n } : rest) as T;
+};
 
 export interface SetupInput {
   accounts: { name: string; kind: AccountKind; openingBalance: Paise }[];
@@ -57,10 +63,18 @@ export class Repository {
     return row ? sanitizeSettings(row.value) : { ...DEFAULT_SETTINGS };
   }
 
+  /** Read, change and write in one step, so two saves at the same moment cannot undo each other. */
+  async updateSettings(change: (current: AppSettings) => Partial<AppSettings>): Promise<AppSettings> {
+    return this.db.transaction('rw', this.db.settings, async () => {
+      const current = await this.getSettings();
+      const next = sanitizeSettings({ ...current, ...change(current) });
+      await this.db.settings.put({ key: 'app', value: next });
+      return next;
+    });
+  }
+
   async saveSettings(patch: Partial<AppSettings>): Promise<AppSettings> {
-    const next = sanitizeSettings({ ...(await this.getSettings()), ...patch });
-    await this.db.settings.put({ key: 'app', value: next });
-    return next;
+    return this.updateSettings(() => patch);
   }
 
   /* ---------- first run ---------- */
@@ -128,17 +142,21 @@ export class Repository {
 
   async addEntries(inputs: EntryInput[]): Promise<Entry[]> {
     if (!inputs.length) return [];
-    const accountIds = await this.activeAccountIds();
     const now = new Date().toISOString();
-    const entries: Entry[] = inputs.map((i) => {
-      const problem = validateEntry(i, accountIds);
-      if (problem) throw new AppError(problem);
-      return { ...i, description: clean(i.description), id: uid(), createdAt: now };
+    // One transaction for the checks and the write: two saves at the same moment are taken in turn, so the fund check sees the first one.
+    const entries = await this.db.transaction('rw', [this.db.entries, this.db.accounts], async () => {
+      const accountIds = await this.activeAccountIds();
+      const made: Entry[] = inputs.map((i) => {
+        const problem = validateEntry(i, accountIds);
+        if (problem) throw new AppError(problem);
+        return withNote({ ...i, description: clean(i.description), id: uid(), createdAt: now });
+      });
+      // The fund cannot go below zero: money cannot be taken out of it that was never put in.
+      const change = made.reduce((n, e) => n + (e.type === 'set_aside' ? e.amount : e.type === 'fund_release' ? -e.amount : 0), 0);
+      if (change < 0 && fundBalance(await this.db.entries.toArray()) + change < 0) throw new AppError('The Emergency fund does not hold that much.');
+      await this.db.entries.bulkAdd(made);
+      return made;
     });
-    // The fund cannot go below zero: money cannot be taken out of it that was never put in.
-    const change = entries.reduce((n, e) => n + (e.type === 'set_aside' ? e.amount : e.type === 'fund_release' ? -e.amount : 0), 0);
-    if (change < 0 && fundBalance(await this.db.entries.toArray()) + change < 0) throw new AppError('The Emergency fund does not hold that much.');
-    await this.db.entries.bulkAdd(entries);
     log.info('entries', `Saved ${entries.length} entries`);
     return entries;
   }
@@ -151,27 +169,29 @@ export class Repository {
   }
 
   async updateEntry(id: string, patch: Partial<EntryInput>): Promise<Entry> {
-    const current = await this.db.entries.get(id);
-    if (!current) throw new AppError('That entry no longer exists.');
-    const next: Entry = { ...current, ...patch, description: clean(patch.description ?? current.description) };
-    const problem = validateEntry(next, await this.activeAccountIds());
-    if (problem) throw new AppError(problem);
-    await this.fundMustStayCovered((all) => all.map((e) => (e.id === id ? next : e)));
-    await this.db.entries.put(next);
-    return next;
+    return this.db.transaction('rw', [this.db.entries, this.db.accounts], async () => {
+      const current = await this.db.entries.get(id);
+      if (!current) throw new AppError('That entry no longer exists.');
+      const next: Entry = withNote({ ...current, ...patch, description: clean(patch.description ?? current.description) });
+      const problem = validateEntry(next, await this.activeAccountIds());
+      if (problem) throw new AppError(problem);
+      await this.fundMustStayCovered((all) => all.map((e) => (e.id === id ? next : e)));
+      await this.db.entries.put(next);
+      return next;
+    });
   }
 
   async softDelete(ids: string[]): Promise<void> {
     const at = new Date().toISOString();
-    await this.fundMustStayCovered((all) => all.map((e) => (ids.includes(e.id) ? { ...e, deletedAt: at } : e)));
     await this.db.transaction('rw', this.db.entries, async () => {
+      await this.fundMustStayCovered((all) => all.map((e) => (ids.includes(e.id) ? { ...e, deletedAt: at } : e)));
       for (const id of ids) await this.db.entries.update(id, { deletedAt: at });
     });
   }
 
   async restore(ids: string[]): Promise<void> {
-    await this.fundMustStayCovered((all) => all.map((e) => (ids.includes(e.id) ? { ...e, deletedAt: undefined } : e)));
     await this.db.transaction('rw', this.db.entries, async () => {
+      await this.fundMustStayCovered((all) => all.map((e) => (ids.includes(e.id) ? { ...e, deletedAt: undefined } : e)));
       for (const id of ids) await this.db.entries.update(id, { deletedAt: undefined });
     });
   }
@@ -235,8 +255,7 @@ export class Repository {
   async learnRule(keyword: string, categoryId: string): Promise<void> {
     const k = keyword.trim().toLowerCase();
     if (!k || k.length > 40) return;
-    const s = await this.getSettings();
-    await this.saveSettings({ rules: { ...s.rules, [k]: categoryId } });
+    await this.updateSettings((s) => ({ rules: { ...s.rules, [k]: categoryId } }));
   }
 
   /* ---------- accounts ---------- */
@@ -250,6 +269,46 @@ export class Repository {
     return account;
   }
 
+  /** Rename an account or change its kind. Names stay different from each other among the accounts in use. */
+  async updateAccount(id: string, patch: { name?: string; kind?: AccountKind }): Promise<void> {
+    await this.db.transaction('rw', this.db.accounts, async () => {
+      const a = await this.db.accounts.get(id);
+      if (!a) throw new AppError('That account was not found.');
+      const next: Partial<Account> = {};
+      if (patch.name !== undefined) {
+        const n = clean(patch.name);
+        if (!n) throw new AppError('Enter a name.');
+        const clash = (await this.db.accounts.toArray()).find((x) => x.id !== id && !x.archived && x.name.toLowerCase() === n.toLowerCase());
+        if (clash) throw new AppError('You already have an account with that name.');
+        next.name = n;
+      }
+      if (patch.kind !== undefined) next.kind = patch.kind;
+      await this.db.accounts.update(id, next);
+    });
+  }
+
+  /** Hide an account that is no longer used (its entries stay), or show it again. */
+  async setAccountArchived(id: string, archived: boolean): Promise<void> {
+    await this.db.transaction('rw', [this.db.accounts, this.db.recurring, this.db.settings], async () => {
+      const all = await this.db.accounts.toArray();
+      const a = all.find((x) => x.id === id);
+      if (!a) throw new AppError('That account was not found.');
+      if (archived) {
+        if (!all.some((x) => x.id !== id && !x.archived && x.kind !== 'wallet')) throw new AppError('Keep at least one bank or cash account.');
+        const using = (await this.db.recurring.toArray()).filter((r) => r.active && r.accountId === id);
+        if (using.length) throw new AppError(`Move or remove its monthly payments first (${using.map((r) => r.name).join(', ')}).`);
+      }
+      await this.db.accounts.update(id, { archived });
+      if (archived) {
+        const fallback = all.find((x) => x.id !== id && !x.archived && x.kind !== 'wallet')?.id ?? '';
+        await this.updateSettings((s) => ({
+          ...(s.defaultAccountId === id ? { defaultAccountId: fallback } : {}),
+          ...(s.fundAccountId === id ? { fundAccountId: '' } : {}),
+        }));
+      }
+    });
+  }
+
   /** Move an account's starting balance by `delta`, so the balance shown matches the bank without adding an entry. */
   async adjustOpeningBalance(accountId: string, delta: Paise): Promise<void> {
     if (!Number.isSafeInteger(delta)) throw new AppError('Enter a valid amount.');
@@ -259,15 +318,20 @@ export class Repository {
   }
 
   async markBalanceChecked(accountId: string, date: string): Promise<void> {
-    const s = await this.getSettings();
-    await this.saveSettings({ balanceChecked: { ...s.balanceChecked, [accountId]: date } });
+    await this.updateSettings((s) => ({ balanceChecked: { ...s.balanceChecked, [accountId]: date } }));
   }
 
   /* ---------- recurring, seettu, fund ---------- */
   async saveRecurring(r: Recurring): Promise<void> {
     if (!clean(r.name)) throw new AppError('Enter a name.');
     if (!(r.dueDay >= 1 && r.dueDay <= 31)) throw new AppError('Choose a day from 1 to 31.');
-    await this.db.recurring.put({ ...r, name: clean(r.name) });
+    // A fixed payment needs an amount. (Removing or bringing back an existing one is always allowed.)
+    if (r.active && !r.amountVaries && !(Number.isSafeInteger(r.defaultAmount) && r.defaultAmount > 0)) throw new AppError('Enter an amount above ₹0, or mark the amount as changing every month.');
+    // A payment starts counting from the day it is created, so a due day earlier this month is not shown as overdue.
+    // One that already exists keeps the start date it has.
+    const existing = await this.db.recurring.get(r.id);
+    const activeFrom = r.activeFrom ?? (existing ? existing.activeFrom : todayISO());
+    await this.db.recurring.put({ ...r, name: clean(r.name), ...(activeFrom ? { activeFrom } : {}) });
   }
 
   /** Record one payment of a recurring item; for a seettu, also the family money that came in. */

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { freshRepo, SETUP } from '../data/testing';
 import { App } from './App';
@@ -8,6 +8,12 @@ beforeAll(() => {
   window.matchMedia = window.matchMedia ?? ((q: string) => ({ matches: false, media: q, addEventListener: () => undefined, removeEventListener: () => undefined }) as unknown as MediaQueryList);
 });
 beforeEach(() => { window.location.hash = '/'; });
+
+/** Add opens on the manual form; most of these tests type a sentence, which is the second tab. */
+const openText = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
+  await user.click(await screen.findByRole('link', { name: /add entry/i }));
+  await user.click(await screen.findByRole('button', { name: 'Type or speak' }));
+};
 
 const mount = (repo = freshRepo()) => {
   render(<AppProvider repo={repo}><App /></AppProvider>);
@@ -25,18 +31,31 @@ describe('first run', () => {
     await add('hdfc', /^HDFC Bank/);
     await add('indian ban', /^Indian Bank/);
     await add('amazon', /^Amazon Pay/);
+    await user.click(screen.getByRole('button', { name: 'Next' })); // balances are their own step
     await user.type(screen.getByLabelText('HDFC Bank balance'), '14200');
     await user.type(screen.getByLabelText('Indian Bank balance'), '3150');
     await user.type(screen.getByLabelText('Cash balance'), '640');
     await user.type(screen.getByLabelText('Amazon Pay balance'), '180');
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.click(await screen.findByRole('button', { name: /not now/i }));
     expect(await screen.findByText('Safe to spend')).toBeInTheDocument();
-    // 14,200 + 3,150 + 640; no monthly payments were switched on
+    // 14,200 + 3,150 + 640; setup no longer asks for monthly payments, Home offers to add them
+    expect(screen.getByText('Add your monthly payments')).toBeInTheDocument();
+    expect(await repo.db.recurring.count()).toBe(0);
     await waitFor(async () => expect((await repo.getSettings()).onboardingDone).toBe(true));
     expect(await repo.db.accounts.count()).toBe(4);
     expect(screen.getByText(/in all/)).toHaveTextContent('₹ 17,990');
+  });
+
+  it('Home offers to add monthly payments until there is one or it is dismissed', async () => {
+    localStorage.removeItem('sw-hide-payments-tip');
+    const user = userEvent.setup();
+    const repo = freshRepo();
+    await repo.setup({ ...SETUP, recurring: [] });
+    mount(repo);
+    await user.click(await screen.findByRole('button', { name: 'Not now' }));
+    expect(screen.queryByText('Add your monthly payments')).not.toBeInTheDocument();
+    localStorage.removeItem('sw-hide-payments-tip');
   });
 
   it('needs at least one account, and lets you add one that is not in the list', async () => {
@@ -47,8 +66,9 @@ describe('first run', () => {
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
     await user.type(screen.getByLabelText('Find your account'), 'Mylapore Co-operative');
     await user.click(screen.getByRole('button', { name: /^Add Mylapore Co-operative$/ }));
+    expect(screen.getByRole('button', { name: 'Remove Mylapore Co-operative' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByLabelText('Mylapore Co-operative balance')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
   });
 
   it('suggests Indian banks and payment apps as you type', async () => {
@@ -66,7 +86,7 @@ describe('first run', () => {
     expect(screen.getByRole('option', { name: /^PhonePe Wallet/ })).toBeInTheDocument();
     expect(screen.getByText(/Google Pay, PhonePe and BHIM pay from your bank/)).toBeInTheDocument();
     await user.keyboard('{Enter}');
-    expect(screen.getByLabelText('PhonePe Wallet balance')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove PhonePe Wallet' })).toBeInTheDocument();
   });
 
   it('does not accept a bad opening balance', async () => {
@@ -75,6 +95,7 @@ describe('first run', () => {
     await user.click(await screen.findByRole('button', { name: /set up/i }));
     await user.type(screen.getByLabelText('Find your account'), 'hdfc');
     await user.click(screen.getByRole('option', { name: /^HDFC Bank/ }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.type(screen.getByLabelText('HDFC Bank balance'), 'abc');
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
     expect(screen.getByText(/not a valid number/i)).toBeInTheDocument();
@@ -96,11 +117,21 @@ describe('everyday use', () => {
     expect(screen.getByText('Kept separate')).toBeInTheDocument();
   });
 
+  it('Home shows what came in and what went out this month', async () => {
+    const repo = await ready();
+    expect(screen.getByText('Spent')).toBeInTheDocument();
+    expect(screen.getByText('Income')).toBeInTheDocument();
+    expect(screen.queryByText('Saved')).not.toBeInTheDocument();
+    const cash = (await repo.db.accounts.toArray()).find((a) => a.name === 'Cash')!;
+    await repo.addEntries([{ date: new Date().toISOString().slice(0, 10), type: 'income', amount: 500_000, accountId: cash.id, description: 'Salary' }]);
+    await waitFor(() => expect(document.querySelector('.tile.income .t-amount-lg')!.textContent).toMatch(/5,000/));
+  });
+
   it('quick spend: preview, save, and safe-to-spend falls; undo restores it', async () => {
     const user = userEvent.setup();
     const repo = await ready();
     const safeBefore = document.querySelector('.purse .t-hero')!.textContent;
-    await user.click(screen.getByRole('link', { name: /add entry/i }));
+    await openText(user);
     await user.type(await screen.findByRole('textbox', { name: /what did you spend/i }), '20 rs for tea, 100 for petrol');
     expect(await screen.findByText('2 entries found')).toBeInTheDocument();
     expect(screen.getByText('Food › Tea')).toBeInTheDocument();
@@ -126,10 +157,256 @@ describe('everyday use', () => {
     expect(await repo.db.entries.count()).toBe(0);
   });
 
+  it('taps that land in the same instant save the entries once', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    await openText(user);
+    await user.type(await screen.findByRole('textbox'), '45 for dosa, 120 petrol');
+    const save = await screen.findByRole('button', { name: /save 2 entries/i });
+    act(() => { save.click(); save.click(); save.click(); });
+    await waitFor(async () => expect(await repo.db.entries.count()).toBeGreaterThan(0));
+    await new Promise((r) => setTimeout(r, 300));
+    expect(await repo.db.entries.count()).toBe(2);
+  });
+
+  it('a fund that is already below zero does not stop an ordinary entry being saved', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    const cash = (await repo.db.accounts.toArray()).find((a) => a.name === 'Cash')!;
+    // damage that an older version could leave behind: money released from a fund that held nothing
+    await repo.db.entries.add({ id: 'bad', date: '2026-11-01', type: 'fund_release', amount: 100_000, description: 'x', createdAt: '2026-11-01T00:00:00Z' });
+    await openText(user);
+    await user.type(await screen.findByRole('textbox'), '20 for tea');
+    expect(await screen.findByRole('button', { name: /save 1 entry/i })).toBeEnabled();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(cash).toBeDefined();
+  });
+
+  it('keeps what was typed when leaving Add, asks before discarding it, and clears it once saved', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    await openText(user);
+    await user.type(await screen.findByRole('textbox'), '25 for tea');
+    // leave without Cancel (the app is switched, or the back button is used) and come back: the text is still there
+    window.location.hash = '#/';
+    await screen.findByText('Safe to spend');
+    await openText(user);
+    expect(await screen.findByRole('textbox')).toHaveValue('25 for tea');
+    // Cancel asks first; Keep editing stays
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(await screen.findByText('Leave without saving?')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Keep editing' }));
+    expect(screen.getByRole('textbox')).toHaveValue('25 for tea');
+    // Discard leaves and forgets it
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user.click(screen.getByRole('button', { name: 'Discard' }));
+    await openText(user);
+    expect(await screen.findByRole('textbox')).toHaveValue('');
+    // saving clears the draft
+    await user.type(screen.getByRole('textbox'), '30 for tea');
+    await user.click(await screen.findByRole('button', { name: /save 1 entry/i }));
+    await waitFor(async () => expect(await repo.db.entries.count()).toBe(1));
+    await openText(user);
+    expect(await screen.findByRole('textbox')).toHaveValue('');
+  });
+
+  it('will not save a fixed payment of ₹0 and says why', async () => {
+    const user = userEvent.setup();
+    await ready();
+    window.location.hash = '#/commitment/new';
+    await user.type(await screen.findByLabelText('Name'), 'Gym');
+    const amount = screen.getByLabelText('Amount');
+    await user.type(amount, '0');
+    expect(await screen.findByText(/Enter an amount above ₹0/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await user.click(screen.getByRole('switch', { name: /amount changes every month/i }));
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+    window.location.hash = '#/';
+  });
+
+  it('saves a copy of the current data before a restore replaces it', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    const cash = (await repo.db.accounts.toArray()).find((a) => a.name === 'Cash')!;
+    await repo.addEntries([{ date: '2026-11-21', type: 'expense', amount: 4_000, accountId: cash.id, description: 'Newer entry' }]);
+    const { createBackup } = await import('../data/backup');
+    const other = freshRepo();
+    await other.setup({ ...SETUP, recurring: [] });
+    const file = new File([JSON.stringify(await createBackup(other))], 'old.json', { type: 'application/json' });
+    const saved: Blob[] = [];
+    URL.createObjectURL = (b: Blob | MediaSource) => { saved.push(b as Blob); return 'blob:test'; };
+    URL.revokeObjectURL = () => undefined;
+    window.location.hash = '#/settings/backup';
+    await user.upload(await screen.findByLabelText(/restore/i, { selector: 'input' }).catch(() => document.querySelector('input[type=file]') as HTMLInputElement), file);
+    await user.click(await screen.findByRole('button', { name: 'Replace my data' }));
+    await waitFor(() => expect(saved).toHaveLength(1));
+    const copy = JSON.parse(await saved[0]!.text()) as { data: { entries: { description: string }[] } };
+    expect(copy.data.entries.map((e) => e.description)).toContain('Newer entry'); // the copy holds what was there before
+    await waitFor(async () => expect(await repo.db.entries.count()).toBe(0)); // and the restore then replaced it
+  });
+
+  it('adds a note to an entry, shows it on the entry and in the list, finds it by search, and can clear it', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    const cash = (await repo.db.accounts.toArray()).find((a) => a.name === 'Cash')!;
+    const [e] = await repo.addEntries([{ date: new Date().toLocaleDateString('en-CA'), type: 'expense', amount: 4_500, accountId: cash.id, description: 'Dosa' }]);
+    window.location.hash = `#/entry/${e!.id}`;
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    await user.type(screen.getByLabelText('Note (optional)'), 'paid for Anand too');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await screen.findByText('paid for Anand too', {}, { timeout: 4000 })).toBeInTheDocument();
+    expect((await repo.db.entries.get(e!.id))!.note).toBe('paid for Anand too');
+    // the list marks it, and search looks inside notes
+    window.location.hash = '#/entries';
+    expect(await screen.findByRole('img', { name: 'Has a note' })).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/search/i), 'anand');
+    expect(await screen.findByText('Dosa')).toBeInTheDocument();
+    // clearing it removes it
+    window.location.hash = `#/entry/${e!.id}`;
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    await user.clear(screen.getByLabelText('Note (optional)'));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(async () => expect('note' in (await repo.db.entries.get(e!.id))!).toBe(false));
+    expect(screen.queryByText('paid for Anand too')).not.toBeInTheDocument();
+  });
+
+  it('paying a due item always asks for the amount, filled in with the usual one', async () => {
+    const user = userEvent.setup();
+    const repo = freshRepo();
+    await repo.setup({ ...SETUP, recurring: [{ name: 'Rent', defaultAmount: 650_000, amountVaries: false, dueDay: 1, accountName: 'HDFC Bank', type: 'expense' }] });
+    // an overdue payment: it started before this month's due day
+    const rent = (await repo.db.recurring.toArray())[0]!;
+    await repo.db.recurring.update(rent.id, { activeFrom: '2000-01-01' });
+    window.location.hash = '#/';
+    mount(repo);
+    await user.click(await screen.findByRole('button', { name: /pay rent/i }));
+    const sheet = await screen.findByRole('dialog', { name: /rent/i });
+    const amount = within(sheet).getByLabelText(/amount this month/i);
+    expect(amount).toHaveValue('6500');
+    await user.clear(amount);
+    await user.type(amount, '7000');
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }));
+    await waitFor(async () => expect((await repo.db.entries.toArray()).find((e) => e.recurringId === rent.id)?.amount).toBe(700_000));
+    window.location.hash = '#/';
+  });
+
+  it('lists every monthly payment you entered, and Home links to the list', async () => {
+    const user = userEvent.setup();
+    const repo = freshRepo();
+    await repo.setup({ ...SETUP, recurring: [] });
+    const cash = (await repo.db.accounts.toArray()).find((a) => a.name === 'Cash')!;
+    // a payment whose due day already passed this month has nothing due now, but must still be listed
+    await repo.saveRecurring({ id: 'gym', name: 'Gym', defaultAmount: 150_000, amountVaries: false, dueDay: 1, accountId: cash.id, type: 'expense', endAfterPayments: null, active: true });
+    window.location.hash = '#/';
+    mount(repo);
+    await user.click(await screen.findByRole('button', { name: /monthly payments/i }));
+    expect(await screen.findByText('All monthly payments')).toBeInTheDocument();
+    expect(screen.getByText(/Gym/)).toBeInTheDocument();
+    expect(screen.getByText(/due on day 1 of each month/)).toBeInTheDocument();
+    window.location.hash = '#/';
+  });
+
+  it('shows overdue payments under their own heading, not under This week', async () => {
+    const repo = freshRepo();
+    await repo.setup({ ...SETUP, recurring: [{ name: 'Rent', defaultAmount: 650_000, amountVaries: false, dueDay: 1, accountName: 'HDFC Bank', type: 'expense' }] });
+    const rent = (await repo.db.recurring.toArray())[0]!;
+    await repo.db.recurring.update(rent.id, { activeFrom: '2000-01-01' });
+    window.location.hash = '#/upcoming';
+    mount(repo);
+    expect(await screen.findByText('Overdue')).toBeInTheDocument();
+    expect(screen.queryByText('This week')).not.toBeInTheDocument();
+  });
+
+  it('opens on the manual form; the category is found as you type and the entry saves with it', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    await user.click(screen.getByRole('link', { name: /add entry/i }));
+    expect(await screen.findByRole('button', { name: 'Manual entry' })).toHaveAttribute('aria-pressed', 'true');
+    const save = screen.getByRole('button', { name: 'Save' });
+    expect(save).toBeDisabled(); // needs an amount first
+    await user.type(screen.getByLabelText(/amount, in rupees/i), '45');
+    await user.type(screen.getByLabelText('What for'), 'Dosa');
+    await user.type(screen.getByLabelText('Category'), 'tea');
+    await user.click(await screen.findByRole('option', { name: /^Tea/ }));
+    // choosing a subcategory by name fills in both boxes
+    expect(screen.getByLabelText('Category')).toHaveValue('Food');
+    expect(screen.getByLabelText('Subcategory')).toHaveValue('Tea');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(async () => expect(await repo.db.entries.count()).toBe(1));
+    const e = (await repo.db.entries.toArray())[0]!;
+    expect(e).toMatchObject({ type: 'expense', amount: 4_500, description: 'Dosa', categoryId: 'food-tea' });
+  });
+
+  it('after a category is chosen, an optional subcategory is suggested as you type', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    await user.click(screen.getByRole('link', { name: /add entry/i }));
+    expect(screen.queryByLabelText('Subcategory')).not.toBeInTheDocument(); // only once there is a category
+    await user.type(await screen.findByLabelText('Category'), 'food');
+    await user.click(await screen.findByRole('option', { name: /^Food/ }));
+    expect(screen.getByLabelText('Category')).toHaveValue('Food');
+    await user.type(screen.getByLabelText('Subcategory'), 'lun');
+    await user.click(await screen.findByRole('option', { name: /^Lunch/ }));
+    expect(screen.getByLabelText('Subcategory')).toHaveValue('Lunch');
+    // it can be left empty or cleared, which keeps the main category
+    await user.click(screen.getByLabelText('Subcategory'));
+    await user.click(await screen.findByRole('option', { name: 'No subcategory' }));
+    expect(screen.getByLabelText('Subcategory')).toHaveValue('');
+    expect(screen.getByLabelText('Category')).toHaveValue('Food');
+    // a subcategory that does not exist can be added under the main one
+    await user.type(screen.getByLabelText('Subcategory'), 'Biryani');
+    await user.click(await screen.findByRole('button', { name: /add “biryani” under food/i }));
+    await user.click(await screen.findByRole('button', { name: /^Add “Biryani” under Food$/ }));
+    await waitFor(async () => expect((await repo.db.categories.toArray()).find((c) => c.name === 'Biryani')?.parentId).toBe('food'));
+    expect(screen.getByLabelText('Subcategory')).toHaveValue('Biryani');
+  });
+
+  it('offers to add what was typed as a new category when none matches, under a main category if wanted', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    await user.click(screen.getByRole('link', { name: /add entry/i }));
+    await user.type(await screen.findByLabelText('Category'), 'Dosa Corner');
+    expect(screen.queryByRole('option', { name: /dosa corner/i })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /add “dosa corner” as a new category/i }));
+    await user.selectOptions(screen.getByLabelText('Put it under'), 'Under Food');
+    await user.click(screen.getByRole('button', { name: 'Add category' }));
+    await waitFor(async () => expect((await repo.db.categories.toArray()).find((c) => c.name === 'Dosa Corner')?.parentId).toBe('food'));
+    expect(screen.getByLabelText('Category')).toHaveValue('Food');
+    expect(screen.getByLabelText('Subcategory')).toHaveValue('Dosa Corner');
+  });
+
+  it('the Accounts heading on Home opens the Accounts screen, where an account can be edited, hidden and shown again', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    await user.click(await screen.findByRole('button', { name: 'Accounts' }));
+    expect(await screen.findByRole('heading', { name: 'Accounts', level: 1 })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Cash/ }));
+    await user.click(await screen.findByRole('button', { name: 'Edit account' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit account' });
+    const name = within(dialog).getByLabelText('Name');
+    await user.clear(name);
+    await user.type(name, 'Pocket cash');
+    const bal = within(dialog).getByLabelText('Balance today');
+    await user.clear(bal);
+    await user.type(bal, '1000');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(async () => expect((await repo.db.accounts.toArray()).find((a) => a.name === 'Pocket cash')?.openingBalance).toBeDefined());
+    const cash = (await repo.db.accounts.toArray()).find((a) => a.name === 'Pocket cash')!;
+    expect((await import('../domain/ledger')).accountBalances(await repo.db.accounts.toArray(), await repo.db.entries.toArray())[cash.id]).toBe(100_000);
+    expect(await repo.db.entries.count()).toBe(0); // no entry was added for the balance change
+    // hide it, then show it again from Accounts
+    await user.click(await screen.findByRole('button', { name: 'Edit account' }));
+    await user.click(await screen.findByRole('button', { name: 'Hide this account' }));
+    await user.click(await screen.findByRole('button', { name: 'Hide it' }));
+    await user.click(await screen.findByRole('button', { name: 'Show Pocket cash again' }));
+    await waitFor(async () => expect((await repo.db.accounts.get(cash.id))!.archived).toBe(false));
+  });
+
   it('asks about a category it does not know', async () => {
     const user = userEvent.setup();
     await ready();
-    await user.click(screen.getByRole('link', { name: /add entry/i }));
+    await openText(user);
     await user.type(await screen.findByRole('textbox', { name: /what did you spend/i }), '200 for crackers');
     await user.click(await screen.findByRole('button', { name: 'New category' }));
     const dialog = await screen.findByRole('dialog', { name: /new category/i });
@@ -143,9 +420,9 @@ describe('everyday use', () => {
   it('hides the Speak button when the browser has no speech recognition', async () => {
     const user = userEvent.setup();
     await ready();
-    await user.click(screen.getByRole('link', { name: /add entry/i }));
+    await openText(user);
     await screen.findByRole('textbox', { name: /what did you spend/i });
-    expect(screen.queryByRole('button', { name: /speak/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^speak$/i })).not.toBeInTheDocument();
   });
 
   it('says why voice failed, and lets you try again', async () => {
@@ -161,8 +438,8 @@ describe('everyday use', () => {
     try {
       const user = userEvent.setup();
       await ready();
-      await user.click(screen.getByRole('link', { name: /add entry/i }));
-      await user.click(await screen.findByRole('button', { name: /speak/i }));
+      await openText(user);
+      await user.click(await screen.findByRole('button', { name: /^speak$/i }));
       expect(await screen.findByText(/needs an internet connection/i)).toBeInTheDocument();
       const before = Fake.starts;
       await user.click(screen.getByRole('button', { name: 'Try again' }));
@@ -175,7 +452,7 @@ describe('everyday use', () => {
   it('shows a plain message instead of crashing when something is refused', async () => {
     const user = userEvent.setup();
     await ready();
-    await user.click(screen.getByRole('link', { name: /add entry/i }));
+    await openText(user);
     await user.type(await screen.findByRole('textbox', { name: /what did you spend/i }), 'lent 500');
     await user.click(await screen.findByRole('button', { name: 'Save 1 entry' }));
     expect(await screen.findByText(/say who it is for/i)).toBeInTheDocument();
@@ -198,7 +475,7 @@ describe('Money a family member sent for a payment', () => {
     await repo.addEntries([{ date: '2026-11-01', type: 'pass_through_in', amount: 200_000, accountId: hdfc.id, personId: father.id, description: 'Sent by Father, for Sangam' }]);
     window.location.hash = '/upcoming';
     mount(repo);
-    await user.click(await screen.findByRole('button', { name: 'Enter amount' }));
+    await user.click(await screen.findByRole('button', { name: 'Pay Sangam' }));
     const sheet = await screen.findByRole('dialog', { name: /sangam/i });
     expect(within(sheet).getByRole('switch', { name: /money father sent/i })).toBeChecked();
     expect(within(sheet).getByText(/Use the ₹\s2,000 Father sent/)).toBeInTheDocument();
@@ -238,7 +515,7 @@ describe('The numbers on screen add up', () => {
     // The rows in the Accounts list add up to the same "in all" figure the heading shows.
     const sect = screen.getByRole('heading', { name: 'Accounts' }).closest('.sect-h')!.parentElement!;
     const rows = [...sect.querySelectorAll('.arow .num')].map((n) => amountOf(n.textContent));
-    const inAll = amountOf(sect.querySelector('.sect-h .cap')?.textContent);
+    const inAll = amountOf(sect.querySelector('.sect-h .link')?.textContent);
     expect(inAll).toBe(14_870);
     expect(rows.filter((_, i) => i < 3).reduce((n, v) => n + v, 0)).toBe(inAll); // HDFC, Indian Bank, Cash
   });
@@ -282,6 +559,7 @@ describe('Calculator and spoken shares', () => {
     await repo.setup({ ...SETUP, recurring: [] });
     window.location.hash = '/add';
     mount(repo);
+    await user.click(await screen.findByRole('button', { name: 'Type or speak' }));
     await user.type(await screen.findByRole('textbox', { name: /what did you spend/i }), '50 for tea and 200 for dinner where person x paid 70 on that or has to send 70 in that');
     expect(await screen.findByText('X’s share ₹ 70')).toBeInTheDocument();
     expect(screen.getByText('Your part ₹ 130')).toBeInTheDocument();
@@ -304,6 +582,7 @@ describe('Changing what was found while adding', () => {
     await repo.setup({ ...SETUP, recurring: [] });
     window.location.hash = '/add';
     mount(repo);
+    await user.click(await screen.findByRole('button', { name: 'Type or speak' }));
     const box = await screen.findByRole('textbox', { name: /what did you spend/i });
     return { user, repo, box };
   };
@@ -554,6 +833,7 @@ describe('Emergency fund', () => {
       await repo.setAside(300_000, '2026-11-01');
       window.location.hash = '/add';
       mount(repo);
+      await user.click(await screen.findByRole('button', { name: 'Type or speak' }));
       return { repo, user, indian };
     };
 

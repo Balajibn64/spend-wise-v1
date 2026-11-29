@@ -2,6 +2,7 @@ import type { Entry } from './model';
 
 export const MAX_AMOUNT: number = 100_000_000_000; // ₹100 crore in paise, a sanity limit
 export const MAX_TEXT = 200;
+export const MAX_NOTE = 500;
 
 /** True for a real calendar date written YYYY-MM-DD. */
 export function isValidISODate(s: unknown): s is string {
@@ -21,7 +22,8 @@ export function validateEntry(e: EntryInput, accountIds: ReadonlySet<string>): s
   if (!Number.isSafeInteger(e.amount) || e.amount <= 0) return 'Enter an amount above ₹0.';
   if (e.amount > MAX_AMOUNT) return 'That amount is too large.';
   if (!isValidISODate(e.date)) return 'That date is not valid.';
-  if (typeof e.description !== 'string' || e.description.length > MAX_TEXT) return 'The note is too long.';
+  if (typeof e.description !== 'string' || e.description.length > MAX_TEXT) return 'The description is too long.';
+  if (e.note !== undefined && (typeof e.note !== 'string' || e.note.length > MAX_NOTE)) return 'The note is too long.';
   const needsAccount = e.type !== 'set_aside' && e.type !== 'fund_release';
   if (needsAccount && (!e.accountId || !accountIds.has(e.accountId))) return 'Choose an account.';
   if (e.type === 'transfer') {

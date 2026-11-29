@@ -1,12 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { useApp } from '../app-context';
 import { AccountOptions, Back, BottomNav, CategoryOptions, Empty, Field, Screen, Select, Sheet, TapRow, TxnRow } from '../components';
-import { dayLabel, formatRupees, MONTH_NAMES, parseRupeesInput, shortDate, minusRupees } from '../format';
+import { dayLabel, formatRupees, MONTH_NAMES, parseRupeesInput, shortDate, minusRupees, toInputText } from '../format';
 import { Coin } from '../look';
 import { Icon } from '../icons';
 import { AccountRow, AccountSummary, FundCard, fundInAccounts } from './home';
 import { monthRange } from '../../domain/dates';
-import type { AccountKind } from '../../domain/model';
+import type { Account, AccountKind } from '../../domain/model';
 import type { Nav } from '../router';
 import { AmountInput } from '../calculator';
 
@@ -28,6 +28,14 @@ export function Accounts({ nav, open }: { nav: Nav; open?: 'transfer' }): ReactN
         {fundInAccounts(accounts, settings.fundAccountId, d.fund) > 0 && <div className="cap">Not counting your {formatRupees(d.fund)} Emergency fund. Open the account to see it.</div>}
         <div className="group" style={{ marginTop: 14 }}>{bank.map(row)}</div>
         {wallets.length > 0 && <><div className="cap" style={{ margin: '18px 4px 8px' }}>Kept separate</div><div className="group">{wallets.map(row)}</div></>}
+        {accounts.some((a) => a.archived) && (
+          <>
+            <div className="cap" style={{ margin: '18px 4px 8px' }}>Hidden accounts</div>
+            <div className="group">{accounts.filter((a) => a.archived).map((a) => (
+              <div className="row" key={a.id}><span>{a.name}<span className="sub">Not counted in your totals</span></span><button type="button" className="btn quiet small" aria-label={`Show ${a.name} again`} onClick={() => void run(async () => { await repo.setAccountArchived(a.id, false); showToast(`${a.name} is back`); })}>Show</button></div>
+            ))}</div>
+          </>
+        )}
         <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
           <button type="button" className="btn primary" style={{ flex: 1 }} onClick={() => setSheet('transfer')}>{Icon.transfer}Transfer</button>
           <button type="button" className="btn secondary" style={{ flex: 1 }} onClick={() => nav.go('/balance')}>Check a balance</button>
@@ -84,6 +92,7 @@ function AddAccountSheet({ onClose }: { onClose: () => void }): ReactNode {
 
 export function AccountDetail({ nav, id }: { nav: Nav; id: string }): ReactNode {
   const { accounts, categories, derived: d, settings } = useApp();
+  const [editing, setEditing] = useState(false);
   const a = accounts.find((x) => x.id === id);
   if (!a) return <><Screen><Back nav={nav} label="Accounts" to="/accounts" /><Empty title="Account not found" hint="It may have been removed." /></Screen><BottomNav selected="/" /></>;
   const month = monthRange(Number(d.today.slice(0, 4)), Number(d.today.slice(5, 7)));
@@ -96,7 +105,7 @@ export function AccountDetail({ nav, id }: { nav: Nav; id: string }): ReactNode 
         <div style={{ marginTop: 6 }}>
           <AccountSummary account={a} balance={d.balances[id] ?? 0} month={month} fund={id === settings.fundAccountId ? d.fund : 0} {...(settings.balanceChecked[id] ? { checked: settings.balanceChecked[id]! } : {})} onClick={() => nav.go(`/balance/${id}`)} />
         </div>
-        <div style={{ display: 'flex', gap: 10, marginTop: 14 }}><button type="button" className="btn secondary small" onClick={() => nav.go(`/balance/${id}`)}>Check balance</button></div>
+        <div style={{ display: 'flex', gap: 10, marginTop: 14 }}><button type="button" className="btn secondary small" onClick={() => nav.go(`/balance/${id}`)}>Check balance</button><button type="button" className="btn secondary small" onClick={() => setEditing(true)}>Edit account</button></div>
         {list.length === 0 ? <Empty title="No entries" hint="Nothing has been recorded in this account yet." /> : days.map((day) => (
           <div key={day}><div className="day">{dayLabel(day, d.today)}</div><div className="group">{list.filter((e) => e.date === day).map((e) => (
             <TxnRow key={e.id} e={e} accounts={accounts} categories={categories} onClick={() => nav.go(`/entry/${e.id}`)} />
@@ -104,6 +113,41 @@ export function AccountDetail({ nav, id }: { nav: Nav; id: string }): ReactNode 
         ))}
       </Screen>
       <BottomNav selected="/" />
+      {editing && <EditAccountSheet account={a} balance={d.balances[id] ?? 0} onClose={() => setEditing(false)} onHidden={() => nav.replace('/accounts')} />}
+    </>
+  );
+}
+
+/** Rename an account, change its kind or its balance today, or hide it. */
+function EditAccountSheet({ account, balance, onClose, onHidden }: { account: Account; balance: number; onClose: () => void; onHidden: () => void }): ReactNode {
+  const { repo, run, showToast } = useApp();
+  const [name, setName] = useState(account.name);
+  const [kind, setKind] = useState<AccountKind>(account.kind);
+  const [text, setText] = useState(toInputText(balance));
+  const [hiding, setHiding] = useState(false);
+  const b = parseRupeesInput(text, { allowZero: true });
+  return (
+    <>
+      <Sheet title="Edit account" onClose={onClose}>
+        <Field label="Name"><input className="fx" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></Field>
+        <span className="lbl">Type</span>
+        <div className="seg" role="radiogroup" aria-label="Type of account">{(['bank', 'cash', 'wallet'] as const).map((k) => <button type="button" key={k} role="radio" aria-checked={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{k === 'bank' ? 'Bank' : k === 'cash' ? 'Cash' : 'Wallet'}</button>)}</div>
+        <Field label="Balance today" error={b === null ? 'Enter an amount.' : null}><AmountInput className="fx" value={text} onChange={setText} /></Field>
+        <div className="cap" style={{ marginTop: 6 }}>Changing the balance moves the account's starting balance, so no entry is added.</div>
+        <button type="button" className="btn primary block" style={{ marginTop: 16 }} disabled={!name.trim() || b === null} onClick={() => void run(async () => {
+          await repo.updateAccount(account.id, { name, kind });
+          if (b !== null && b !== balance) await repo.adjustOpeningBalance(account.id, b - balance);
+          onClose(); showToast('Account saved');
+        })}>Save</button>
+        <button type="button" className="btn danger block" style={{ marginTop: 10 }} onClick={() => setHiding(true)}>Hide this account</button>
+      </Sheet>
+      {hiding && (
+        <Sheet title="Hide this account?" onClose={() => setHiding(false)} over>
+          <div className="sec-text" style={{ marginTop: 6 }}>{account.name} and its {formatRupees(balance)} will no longer count in your totals or appear in lists. Its entries stay, and you can show it again from Accounts.</div>
+          <button type="button" className="btn danger block" style={{ marginTop: 16 }} onClick={() => void run(async () => { await repo.setAccountArchived(account.id, true); showToast(`${account.name} hidden`); onHidden(); })}>Hide it</button>
+          <button type="button" className="btn secondary block" style={{ marginTop: 10 }} onClick={() => setHiding(false)}>Cancel</button>
+        </Sheet>
+      )}
     </>
   );
 }

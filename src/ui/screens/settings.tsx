@@ -152,8 +152,8 @@ function Backup({ nav }: { nav: Nav }): ReactNode {
       <div className="cap" style={{ marginTop: 8 }}>Your data lives only on this phone, so back it up regularly.</div>
       {pending && (
         <Sheet title="Restore this backup?" onClose={() => setPending(null)}>
-          <div className="sec-text" style={{ marginTop: 6 }}>This replaces everything on this phone with {pending.data.entries.length} entries and {pending.data.accounts.length} accounts from the backup{pending.exportedAt ? `, saved on ${new Date(pending.exportedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}. This cannot be undone, so back up first if you are not sure.</div>
-          <button type="button" className="btn danger block" style={{ marginTop: 16 }} onClick={() => void run(async () => { await restoreBackup(repo, pending); setPending(null); showToast('Backup restored'); nav.go('/'); })}>Replace my data</button>
+          <div className="sec-text" style={{ marginTop: 6 }}>This replaces everything on this phone with {pending.data.entries.length} entries and {pending.data.accounts.length} accounts from the backup{pending.exportedAt ? `, saved on ${new Date(pending.exportedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}. A copy of what is on this phone now is saved to your downloads first, so you can go back to it.</div>
+          <button type="button" className="btn danger block" style={{ marginTop: 16 }} onClick={() => void run(async () => { download(backupFileName(new Date(), 'before-restore'), JSON.stringify(await createBackup(repo)), 'application/json'); await restoreBackup(repo, pending); setPending(null); showToast('Backup restored. A copy of your earlier data was saved to your downloads'); nav.go('/'); })}>Replace my data</button>
           <button type="button" className="btn secondary block" style={{ marginTop: 10 }} onClick={() => setPending(null)}>Cancel</button>
         </Sheet>
       )}
