@@ -24,6 +24,7 @@ describe('first run', () => {
     expect(screen.queryByLabelText('HDFC Bank balance')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'HDFC Bank' }));
     await user.click(screen.getByRole('button', { name: 'Indian Bank' }));
+    await user.click(screen.getByRole('button', { name: 'Payment apps' }));
     await user.click(screen.getByRole('button', { name: 'Amazon Pay' }));
     await user.type(screen.getByLabelText('HDFC Bank balance'), '14200');
     await user.type(screen.getByLabelText('Indian Bank balance'), '3150');
@@ -43,12 +44,25 @@ describe('first run', () => {
     const user = userEvent.setup();
     mount();
     await user.click(await screen.findByRole('button', { name: /set up/i }));
-    await user.click(screen.getByRole('button', { name: 'Cash' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Cash' }));
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
     await user.type(screen.getByLabelText('Other account name'), 'Post Office Savings');
     await user.click(screen.getByRole('button', { name: 'Add' }));
     expect(screen.getByLabelText('Post Office Savings balance')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+  });
+
+  it('lists the banks of India, searchable, with payment apps and cash apart', async () => {
+    const user = userEvent.setup();
+    mount();
+    await user.click(await screen.findByRole('button', { name: /set up/i }));
+    expect(screen.getByRole('button', { name: 'Canara Bank' })).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Search banks'), 'federal');
+    expect(screen.getByRole('button', { name: 'Federal Bank' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Canara Bank' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Payment apps' }));
+    expect(screen.getByRole('button', { name: 'PhonePe Wallet' })).toBeInTheDocument();
+    expect(screen.getByText(/Google Pay, PhonePe and BHIM only pay from your bank/)).toBeInTheDocument();
   });
 
   it('does not accept a bad opening balance', async () => {
