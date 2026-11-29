@@ -4,12 +4,13 @@ import { useApp } from '../app-context';
 import { NoBottomNav, Select, Toggle } from '../components';
 import { parseRupeesInput } from '../format';
 import { Icon } from '../icons';
-import { BANK_GROUPS, CASH_CHOICES, WALLET_APPS, type Choice } from '../bank-list';
+import { ALL_CHOICES, POPULAR, type Choice } from '../bank-list';
 import type { Nav } from '../router';
 
 interface AccountRow { name: string; kind: AccountKind; balance: string }
 interface PayRow { name: string; amount: string; day: string; varies: boolean; on: boolean; type: 'expense' | 'seettu_instalment'; account: string; category?: string }
 
+const UPI_APP = /\b(?:google\s?pay|gpay|g pay|phone\s?pe|phonepe|bhim|upi)\b/i;
 const KIND_LABEL: Record<AccountKind, string> = { bank: 'Bank', cash: 'Cash', wallet: 'Wallet' };
 // Things many people pay every month. All start switched off with no amount, so nothing is assumed about you.
 const PAYMENTS: PayRow[] = [
@@ -25,9 +26,7 @@ export function Onboarding({ nav }: { nav: Nav }): ReactNode {
   const { repo, run } = useApp();
   const [step, setStep] = useState(0);
   const [accounts, setAccounts] = useState<AccountRow[]>([{ name: 'Cash', kind: 'cash', balance: '' }]);
-  const [kindTab, setKindTab] = useState<'bank' | 'wallet' | 'cash'>('bank');
   const [find, setFind] = useState('');
-  const [other, setOther] = useState('');
   const [otherKind, setOtherKind] = useState<AccountKind>('bank');
   const [payments, setPayments] = useState<PayRow[]>(PAYMENTS);
   const [voice, setVoice] = useState(true);
@@ -37,8 +36,15 @@ export function Onboarding({ nav }: { nav: Nav }): ReactNode {
   const named = accounts.filter((a) => a.name.trim());
   const has = (name: string): boolean => accounts.some((a) => a.name.toLowerCase() === name.toLowerCase());
   const toggle = (name: string, kind: AccountKind): void => setAccounts((x) => (has(name) ? x.filter((r) => r.name.toLowerCase() !== name.toLowerCase()) : [...x, { name, kind, balance: '' }]));
-  const addOther = (): void => { const n = other.trim(); if (n && !has(n)) setAccounts((x) => [...x, { name: n, kind: otherKind, balance: '' }]); setOther(''); };
-  const chip = (c: Choice): ReactNode => <button type="button" key={c.name} className={`chip${has(c.name) ? ' on' : ''}`} aria-pressed={has(c.name)} onClick={() => toggle(c.name, c.kind)}>{c.name}</button>;
+  const typed = find.trim();
+  const exact = ALL_CHOICES.some((c) => c.name.toLowerCase() === typed.toLowerCase()) || has(typed);
+  // Names that start with what was typed come first, then names with a word that starts with it, then names that contain it.
+  const rank = (name: string): number => { const n = name.toLowerCase(), q = typed.toLowerCase(); return n.startsWith(q) ? 0 : n.split(/[\s&]+/).some((w) => w.startsWith(q)) ? 1 : n.includes(q) ? 2 : 3; };
+  const suggestions = (typed
+    ? ALL_CHOICES.filter((c) => !has(c.name) && rank(c.name) < 3).sort((x, y) => rank(x.name) - rank(y.name))
+    : POPULAR.filter((c) => !has(c.name))).slice(0, 8);
+  const pick = (c: Choice): void => { toggle(c.name, c.kind); setFind(''); };
+  const addTyped = (): void => { if (typed && !has(typed)) setAccounts((x) => [...x, { name: typed, kind: otherKind, balance: '' }]); setFind(''); };
   // A payment is taken from the first bank account unless the person picks another.
   const payer = named.find((a) => a.kind === 'bank')?.name ?? named[0]?.name ?? '';
 
@@ -74,48 +80,26 @@ export function Onboarding({ nav }: { nav: Nav }): ReactNode {
           <>
             <div className="cap">Step 1 of 3</div><div className="bar" style={{ marginTop: 6 }}><i style={{ width: '33%' }} /></div>
             <div className="title-lg" style={{ marginTop: 14 }}>Where is your money?</div>
-            <div className="sec-text" style={{ marginTop: 4 }}>Choose the banks, payment apps and cash you use. You can add or change them later.</div>
-            <div className="seg" role="group" aria-label="Kind of account" style={{ marginTop: 14 }}>
-              {([['bank', 'Banks'], ['wallet', 'Payment apps'], ['cash', 'Cash in hand']] as const).map(([k, label]) => (
-                <button type="button" key={k} className={kindTab === k ? 'on' : ''} aria-pressed={kindTab === k} onClick={() => setKindTab(k)}>{label}</button>
+            <div className="sec-text" style={{ marginTop: 4 }}>Start typing your bank or payment app and pick it from the suggestions. You can add or change them later.</div>
+            <input className="fx" style={{ marginTop: 14 }} type="search" autoComplete="off" placeholder="Type a bank or payment app" aria-label="Find your account" value={find}
+              onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); const first = suggestions[0]; if (first) pick(first); else addTyped(); } }} />
+            <div className="suggest" role="listbox" aria-label="Suggestions">
+              {suggestions.map((c) => (
+                <button type="button" role="option" aria-selected="false" key={c.name} className="sug" onClick={() => pick(c)}>
+                  <span>{c.name}</span><span className="sub">{KIND_LABEL[c.kind]}</span>
+                </button>
               ))}
+              {typed && !exact && !suggestions.some((c) => rank(c.name) === 0) && (
+                <div className="sug-new">
+                  <span>Add “{typed}” as</span>
+                  <div className="seg" role="radiogroup" aria-label="Kind of account">
+                    {(['bank', 'cash', 'wallet'] as const).map((k) => <button type="button" key={k} role="radio" aria-checked={otherKind === k} className={otherKind === k ? 'on' : ''} onClick={() => setOtherKind(k)}>{KIND_LABEL[k]}</button>)}
+                  </div>
+                  <button type="button" className="btn quiet block" onClick={addTyped}>Add {typed}</button>
+                </div>
+              )}
             </div>
-            {kindTab === 'bank' && (
-              <>
-                <input className="fx" style={{ marginTop: 12 }} type="search" placeholder="Search banks" aria-label="Search banks" value={find} onChange={(e) => setFind(e.target.value)} />
-                {BANK_GROUPS.map((g) => {
-                  const items = g.items.filter((c) => c.name.toLowerCase().includes(find.trim().toLowerCase()));
-                  return items.length === 0 ? null : (
-                    <div key={g.title}>
-                      <span className="lbl" style={{ marginTop: 14 }}>{g.title}</span>
-                      <div className="chips">{items.map(chip)}</div>
-                    </div>
-                  );
-                })}
-                {!BANK_GROUPS.some((g) => g.items.some((c) => c.name.toLowerCase().includes(find.trim().toLowerCase()))) && <div className="cap" style={{ marginTop: 12 }}>No bank matches. Add it by name below.</div>}
-              </>
-            )}
-            {kindTab === 'wallet' && (
-              <>
-                <div className="chips" style={{ marginTop: 14 }}>{WALLET_APPS.map(chip)}</div>
-                <div className="cap" style={{ marginTop: 10 }}>These hold money themselves, so they are kept apart from your bank and cash total. Google Pay, PhonePe and BHIM only pay from your bank, so choose that bank under Banks.</div>
-              </>
-            )}
-            {kindTab === 'cash' && (
-              <>
-                <div className="chips" style={{ marginTop: 14 }}>{CASH_CHOICES.map(chip)}</div>
-                <div className="cap" style={{ marginTop: 10 }}>Money in your wallet or at home.</div>
-              </>
-            )}
-            {named.length > 0 && <div className="cap" style={{ marginTop: 14 }}>Chosen: {named.map((a) => a.name).join(', ')}</div>}
-            <span className="lbl" style={{ marginTop: 18 }}>Not in the list? Add it</span>
-            <div className="two" style={{ alignItems: 'center' }}>
-              <input className="fx" maxLength={60} placeholder="Account name" aria-label="Other account name" value={other} onChange={(e) => setOther(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addOther(); }} />
-              <button type="button" className="btn quiet" disabled={!other.trim() || has(other.trim())} onClick={addOther}>Add</button>
-            </div>
-            <div className="seg" role="radiogroup" aria-label="Kind of account" style={{ marginTop: 10 }}>
-              {(['bank', 'cash', 'wallet'] as const).map((k) => <button type="button" key={k} role="radio" aria-checked={otherKind === k} className={otherKind === k ? 'on' : ''} onClick={() => setOtherKind(k)}>{KIND_LABEL[k]}</button>)}
-            </div>
+            {UPI_APP.test(typed) && <div className="cap" style={{ marginTop: 8 }}>Google Pay, PhonePe and BHIM pay from your bank, so choose that bank. Apps that hold money themselves, like Amazon Pay and Paytm Wallet, are in the list.</div>}
             {named.length > 0 && (
               <>
                 <div className="title-lg" style={{ marginTop: 24 }}>What each one holds today</div>

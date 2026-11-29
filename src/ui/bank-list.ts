@@ -20,3 +20,7 @@ export const WALLET_APPS: Choice[] = ['Amazon Pay', 'Paytm Wallet', 'PhonePe Wal
 export const CASH_CHOICES: Choice[] = [{ name: 'Cash', kind: 'cash' }];
 
 export const ALL_CHOICES: Choice[] = [...BANK_GROUPS.flatMap((g) => g.items), ...WALLET_APPS, ...CASH_CHOICES];
+
+/** Shown before anything is typed, so most people need one tap. */
+export const POPULAR: Choice[] = ['State Bank of India', 'HDFC Bank', 'ICICI Bank', 'Axis Bank', 'Kotak Mahindra Bank', 'Indian Bank', 'Canara Bank', 'Bank of Baroda', 'Amazon Pay', 'Paytm Wallet', 'Cash']
+  .map((n) => ALL_CHOICES.find((c) => c.name === n) as Choice);

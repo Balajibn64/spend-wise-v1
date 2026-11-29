@@ -442,6 +442,12 @@ select.fx { appearance: none; -webkit-appearance: none; cursor: pointer; padding
 .tbl { border: 1.5px solid var(--line); border-radius: var(--r-tile); overflow: hidden; font-size: .75rem; margin-top: 6px; background: var(--surface); }
 .tbl div { display: grid; grid-template-columns: 1.2fr .8fr 1.4fr .8fr; gap: 4px; padding: 7px 10px; border-bottom: 1px solid var(--line); }
 .tbl div:last-child { border-bottom: 0; } .tbl .th { background: var(--surface-2); font-weight: 600; color: var(--muted); }
+.suggest { margin-top: 6px; background: var(--surface); border-radius: var(--r-card); overflow: hidden; }
+.suggest:empty { display: none; }
+.sug { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 0 16px; text-align: left; font-weight: 700; transition: background-color .15s var(--ease); }
+.sug + .sug, .sug + .sug-new { border-top: 1px solid var(--line); }
+.sug:active { background: var(--primary-soft); }
+.sug-new { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; font-weight: 700; }
 .mrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
 .mrow2 { padding: 12px 14px 14px; }
 .mrow2 + .mrow2 { border-top: 1px solid var(--line); }
