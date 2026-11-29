@@ -1,3 +1,4 @@
+import { speech } from './spoken';
 import { evaluate } from './calc';
 import { findCategoryByPath } from './categories';
 import { addDays, type ISODate } from './dates';
@@ -177,6 +178,21 @@ export function splitSegments(text: string): string[] {
     let piece = raw;
     for (let i = hits.length - 1; i >= 0; i -= 1) piece = piece.slice(0, (hits[i] as ShareHit).start) + `§${i}§` + piece.slice((hits[i] as ShareHit).end);
     const tokens = piece.split(/\s+/);
+    // "tea 20 rupees petrol 100 rupees": the amount comes after the thing, so each item ends at its amount.
+    const numberAt = tokens.map((t) => isNumberToken(t));
+    const amountsAfter = numberAt.filter(Boolean).length >= 2 && !numberAt[0] && !isCurrencyToken(tokens[0] as string)
+      && (numberAt[tokens.length - 1] || (isCurrencyToken(tokens[tokens.length - 1] as string) && numberAt[tokens.length - 2]))
+      && !tokens.some((t) => /^(?:for|on|of|from|to|by)$/i.test(t));
+    if (amountsAfter) {
+      let item: string[] = [];
+      for (let i = 0; i < tokens.length; i += 1) {
+        item.push(tokens[i] as string);
+        if (numberAt[i] && !isCurrencyToken(tokens[i + 1] ?? '')) { out.push(item.join(' ')); item = []; }
+        else if (isCurrencyToken(tokens[i] as string) && numberAt[i - 1]) { out.push(item.join(' ')); item = []; }
+      }
+      if (item.length) out.push(item.join(' '));
+      continue;
+    }
     let chunk: string[] = [];
     let seenNumber = false;
     let wordAfterNumber = false;
@@ -369,7 +385,7 @@ function takeShare(seg: string, ctx: ParseContext, previous: ParsedItem | undefi
 export function parseEntries(text: string, ctx: ParseContext): ParseResult {
   const items: ParsedItem[] = [];
   const ignored: string[] = [];
-  for (const folded of splitSegments(foldSums(text))) {
+  for (const folded of splitSegments(foldSums(speech(text)))) {
     if (takeShare(folded, ctx, items[items.length - 1])) continue;
     const { text: cleaned, share } = pullShare(folded, ctx);
     const item = parseSegment(cleaned, ctx);

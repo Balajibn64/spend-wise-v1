@@ -19,7 +19,17 @@ describe('Repository', () => {
     expect(await repo.db.recurring.count()).toBe(2);
     const s = await repo.getSettings();
     expect(s.onboardingDone).toBe(true);
-    expect(accounts.find((a) => a.id === s.defaultAccountId)?.name).toBe('Indian Bank');
+    // the first bank account the person added, not a bank chosen for them
+    expect(accounts.find((a) => a.id === s.defaultAccountId)?.name).toBe('HDFC Bank');
+  });
+
+  it('moves a starting balance so the balance matches the bank without adding an entry', async () => {
+    const { repo, id } = await ready();
+    const before = (await repo.db.accounts.get(id('Cash')))!.openingBalance;
+    await repo.adjustOpeningBalance(id('Cash'), 25_000);
+    expect((await repo.db.accounts.get(id('Cash')))!.openingBalance).toBe(before + 25_000);
+    expect(await repo.db.entries.count()).toBe(0);
+    await expect(repo.adjustOpeningBalance('missing', 1)).rejects.toThrow(AppError);
   });
 
   it('saves entries and refuses invalid ones with a plain message', async () => {

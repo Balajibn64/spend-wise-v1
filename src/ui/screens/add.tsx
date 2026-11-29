@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { parseEntries, type ParsedItem } from '../../domain/parser';
+import { speech } from '../../domain/spoken';
+import { bestHeard } from '../../domain/voice';
 import { formatRupees, parseRupeesInput, shortDate, toInputText } from '../format';
 import type { Category } from '../../domain/model';
 import type { EntryInput } from '../../domain/validate';
@@ -16,8 +18,8 @@ import type { Nav } from '../router';
 
 /* ---- browser speech recognition, typed just enough for what we use ---- */
 interface Recognition {
-  lang: string; interimResults: boolean; continuous: boolean;
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { length: number }> }) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
   onstart: (() => void) | null;
@@ -43,8 +45,9 @@ export function voiceProblem(code: string): string {
   }
 }
 
-function ListeningSheet({ onDone, onClose }: { onDone: (text: string) => void; onClose: () => void }): ReactNode {
+function ListeningSheet({ pick, onDone, onClose }: { pick: (guesses: string[]) => string; onDone: (text: string) => void; onClose: () => void }): ReactNode {
   const [heard, setHeard] = useState('');
+  const guesses = useRef<string[]>([]);
   const [problem, setProblem] = useState<string | null>(() => (getRecognition() ? null : 'Voice isn’t available in this browser. Type your entry instead.'));
   const [attempt, setAttempt] = useState(0);
   const [phase, setPhase] = useState<'starting' | 'listening' | 'ended'>('starting');
@@ -54,9 +57,15 @@ function ListeningSheet({ onDone, onClose }: { onDone: (text: string) => void; o
     if (!Ctor) return;
     const r = new Ctor();
     let gotSpeech = false, failed = false, retriedLang = false;
-    r.lang = 'en-IN'; r.interimResults = true; r.continuous = false;
+    r.lang = 'en-IN'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 5;
     r.onstart = () => setPhase('listening');
-    r.onresult = (e) => { gotSpeech = true; setHeard(Array.from(e.results).map((x) => x[0]?.transcript ?? '').join(' ').trim()); };
+    r.onresult = (e) => {
+      gotSpeech = true;
+      const results = Array.from(e.results);
+      // Guess number j of the whole sentence is guess j of every part, or the favourite where a part has fewer guesses.
+      guesses.current = Array.from({ length: 5 }, (_v, j) => results.map((x) => (x[j] ?? x[0])?.transcript ?? '').join(' ').trim()).filter((g, j, all) => g && all.indexOf(g) === j);
+      setHeard(speech(guesses.current[0] ?? ''));
+    };
     r.onerror = (e) => {
       log.warn('voice', `Recognition error: ${e.error}`);
       if (e.error === 'aborted') return; // we stopped it ourselves
@@ -71,7 +80,7 @@ function ListeningSheet({ onDone, onClose }: { onDone: (text: string) => void; o
     }, 0);
     return () => { window.clearTimeout(starter); r.onend = null; try { r.abort(); } catch { /* already stopped */ } };
   }, [attempt]);
-  const retry = (): void => { setProblem(null); setHeard(''); setPhase('starting'); setAttempt((n) => n + 1); };
+  const retry = (): void => { setProblem(null); setHeard(''); guesses.current = []; setPhase('starting'); setAttempt((n) => n + 1); };
   return (
     <Sheet title="Listening" onClose={onClose}>
       {(() => {
@@ -92,7 +101,7 @@ function ListeningSheet({ onDone, onClose }: { onDone: (text: string) => void; o
               <button type="button" className="btn secondary" onClick={onClose}>Cancel</button>
               {problem && getRecognition()
                 ? <button type="button" className="btn primary" onClick={retry}>Try again</button>
-                : <button type="button" className="btn primary" disabled={!heard} onClick={() => { try { rec.current?.stop(); } catch { /* ignore */ } onDone(heard); }}>Done</button>}
+                : <button type="button" className="btn primary" disabled={!heard} onClick={() => { try { rec.current?.stop(); } catch { /* ignore */ } onDone(guesses.current.length ? pick(guesses.current) : heard); }}>Done</button>}
             </div>
             {!problem && phase === 'ended' && heard && <button type="button" className="link again" onClick={retry}>Say it again</button>}
           </div>
@@ -290,7 +299,7 @@ export function Add({ nav }: { nav: Nav }): ReactNode {
       </div>
 
       {calculating && <CalcSheet onClose={() => setCalculating(false)} onUse={(t) => { setTextKeeping(text.trim() ? `${text.trim()} ${t}` : t); setCalculating(false); taRef.current?.focus(); }} />}
-      {listening && <ListeningSheet onClose={() => setListening(false)} onDone={(t) => { setTextKeeping(text ? `${text}, ${t}` : t, true); setListening(false); }} />}
+      {listening && <ListeningSheet pick={(g) => bestHeard(g, parseCtx)} onClose={() => setListening(false)} onDone={(t) => { setTextKeeping(text ? `${text}, ${t}` : t, true); setListening(false); }} />}
       {creatingItem && creating !== null && (
         <NewCategorySheet name={creatingItem.newCategoryName ?? creatingItem.description} categories={categories} onClose={() => setCreating(null)}
           onUse={(id) => { setChosen((c) => ({ ...c, [keyOf(creatingItem, creating)]: id })); setCreating(null); }}

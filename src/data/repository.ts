@@ -90,7 +90,7 @@ export class Repository {
         });
       }
       if (recurring.length) await this.db.recurring.bulkAdd(recurring);
-      const defaultAccount = accounts.find((a) => a.kind === 'bank' && /indian/i.test(a.name)) ?? accounts.find((a) => a.kind === 'bank') ?? accounts[0];
+      const defaultAccount = accounts.find((a) => a.kind === 'bank') ?? accounts.find((a) => a.kind !== 'wallet') ?? accounts[0];
       await this.saveSettings({ onboardingDone: true, defaultAccountId: defaultAccount?.id ?? '', categoriesVersion: CATEGORIES_VERSION });
     });
     log.info('setup', 'First-run setup saved');
@@ -248,6 +248,14 @@ export class Repository {
     const account: Account = { id: uid(), name: n, kind, openingBalance, position };
     await this.db.accounts.add(account);
     return account;
+  }
+
+  /** Move an account's starting balance by `delta`, so the balance shown matches the bank without adding an entry. */
+  async adjustOpeningBalance(accountId: string, delta: Paise): Promise<void> {
+    if (!Number.isSafeInteger(delta)) throw new AppError('Enter a valid amount.');
+    const a = await this.db.accounts.get(accountId);
+    if (!a) throw new AppError('That account was not found.');
+    await this.db.accounts.update(accountId, { openingBalance: a.openingBalance + delta });
   }
 
   async markBalanceChecked(accountId: string, date: string): Promise<void> {

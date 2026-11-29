@@ -109,13 +109,14 @@ export function AccountDetail({ nav, id }: { nav: Nav; id: string }): ReactNode 
 }
 
 export function BalanceCheck({ nav, id }: { nav: Nav; id?: string }): ReactNode {
-  const { accounts, derived: d, repo, run, showToast } = useApp();
+  const { accounts, derived: d, repo, run, showToast, settings } = useApp();
   const checkable = accounts.filter((a) => !a.archived);
   const [accountId, setAccountId] = useState(id ?? checkable.find((a) => a.kind === 'bank')?.id ?? checkable[0]?.id ?? '');
   const app = d.balances[accountId] ?? 0;
   const [text, setText] = useState('');
   const shown = parseRupeesInput(text, { allowZero: true });
   const diff = shown === null ? null : shown - app;
+  const first = !settings.balanceChecked[accountId];
   const done = async (): Promise<void> => { await repo.markBalanceChecked(accountId, d.today); nav.go('/accounts'); };
   return (
     <Screen>
@@ -130,7 +131,13 @@ export function BalanceCheck({ nav, id }: { nav: Nav; id?: string }): ReactNode 
         ? <><div className="banner block" style={{ marginTop: 16 }}>The balances match.</div><button type="button" className="btn primary block" style={{ marginTop: 16 }} onClick={() => void run(done)}>Done</button></>
         : <>
             <div className="banner block" style={{ marginTop: 16 }}><b className="ink">{formatRupees(Math.abs(diff))} {diff < 0 ? 'less' : 'more'}</b> in the {accounts.find((a) => a.id === accountId)?.kind === 'cash' ? 'cash' : 'bank'} than in the app.</div>
-            <button type="button" className="btn primary block" style={{ marginTop: 16 }} onClick={() => void run(async () => {
+            {first && <div className="cap" style={{ marginTop: 10 }}>This is the first check for this account. If you did not enter a starting balance, or it was a guess, this is the gap. Setting the starting balance fixes it without adding an entry.</div>}
+            {first && <button type="button" className="btn primary block" style={{ marginTop: 16 }} onClick={() => void run(async () => {
+              await repo.adjustOpeningBalance(accountId, diff);
+              await repo.markBalanceChecked(accountId, d.today);
+              nav.go('/accounts'); showToast('Starting balance set. The balances match now', async () => { await repo.adjustOpeningBalance(accountId, -diff); });
+            })}>Set my starting balance to {formatRupees(shown ?? 0)}</button>}
+            <button type="button" className={`btn block ${first ? 'secondary' : 'primary'}`} style={{ marginTop: first ? 10 : 16 }} onClick={() => void run(async () => {
               const other = (await repo.db.categories.toArray()).find((c) => c.name === 'Other' && !c.parentId);
               const made = await repo.addEntries([{ date: d.today, type: diff < 0 ? 'expense' : 'income', amount: Math.abs(diff), accountId, description: diff < 0 ? 'Unlogged spending' : 'Unlogged income', ...(diff < 0 && other ? { categoryId: other.id } : {}) }]);
               await repo.markBalanceChecked(accountId, d.today);

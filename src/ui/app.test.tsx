@@ -19,6 +19,12 @@ describe('first run', () => {
     const user = userEvent.setup();
     const repo = mount();
     await user.click(await screen.findByRole('button', { name: /set up, 3 short steps/i }));
+    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument(); // no bottom bar during setup
+    // Nothing is chosen for you except Cash: tap the accounts you have.
+    expect(screen.queryByLabelText('HDFC Bank balance')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'HDFC Bank' }));
+    await user.click(screen.getByRole('button', { name: 'Indian Bank' }));
+    await user.click(screen.getByRole('button', { name: 'Amazon Pay' }));
     await user.type(screen.getByLabelText('HDFC Bank balance'), '14200');
     await user.type(screen.getByLabelText('Indian Bank balance'), '3150');
     await user.type(screen.getByLabelText('Cash balance'), '640');
@@ -27,16 +33,29 @@ describe('first run', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.click(await screen.findByRole('button', { name: /not now/i }));
     expect(await screen.findByText('Safe to spend')).toBeInTheDocument();
-    // 14,200 + 3,150 + 640 − seettu ₹10,000 − recharges ₹1,000 (rent and EMI fall before the setup date or on it)
+    // 14,200 + 3,150 + 640; no monthly payments were switched on
     await waitFor(async () => expect((await repo.getSettings()).onboardingDone).toBe(true));
     expect(await repo.db.accounts.count()).toBe(4);
     expect(screen.getByText(/in all/)).toHaveTextContent('₹ 17,990');
+  });
+
+  it('needs at least one account, and lets you add one that is not in the list', async () => {
+    const user = userEvent.setup();
+    mount();
+    await user.click(await screen.findByRole('button', { name: /set up/i }));
+    await user.click(screen.getByRole('button', { name: 'Cash' }));
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    await user.type(screen.getByLabelText('Other account name'), 'Post Office Savings');
+    await user.click(screen.getByRole('button', { name: 'Add' }));
+    expect(screen.getByLabelText('Post Office Savings balance')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
   });
 
   it('does not accept a bad opening balance', async () => {
     const user = userEvent.setup();
     mount();
     await user.click(await screen.findByRole('button', { name: /set up/i }));
+    await user.click(screen.getByRole('button', { name: 'HDFC Bank' }));
     await user.type(screen.getByLabelText('HDFC Bank balance'), 'abc');
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
     expect(screen.getByText(/not a valid number/i)).toBeInTheDocument();
@@ -73,6 +92,19 @@ describe('everyday use', () => {
     await user.click(screen.getByRole('button', { name: 'Undo' }));
     await waitFor(async () => expect(await repo.db.entries.count()).toBe(0));
     await waitFor(() => expect(document.querySelector('.purse .t-hero')!.textContent).toBe(safeBefore));
+  });
+
+  it('the first balance check can set the starting balance instead of adding an unlogged entry', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    window.location.hash = '#/balance';
+    await user.type(await screen.findByLabelText('Your bank shows'), '15000');
+    expect(screen.getByText(/first check for this account/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /set my starting balance/i }));
+    await waitFor(async () => expect(Object.keys((await repo.getSettings()).balanceChecked)).toHaveLength(1));
+    const hdfc = (await repo.db.accounts.toArray()).find((a) => a.name === 'HDFC Bank')!;
+    expect(hdfc.openingBalance).toBe(1_500_000);
+    expect(await repo.db.entries.count()).toBe(0);
   });
 
   it('asks about a category it does not know', async () => {

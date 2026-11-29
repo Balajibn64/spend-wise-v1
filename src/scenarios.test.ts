@@ -444,9 +444,9 @@ describe('typed and spoken sentences', () => {
     const r = parseEntries('20 for tea, 100 for petrol and 50 snacks', CTX).items;
     expect(r.map((i) => i.amount)).toEqual([rs(20), rs(100), rs(50)]);
   });
-  it('ignores what has no amount, including numbers spoken as words', () => {
+  it('ignores what has no amount, and reads numbers spoken as words', () => {
     expect(parseEntries('tea', CTX).items).toHaveLength(0);
-    expect(parseEntries('twenty for tea', CTX).items).toHaveLength(0);
+    expect(parseEntries('twenty for tea', CTX).items.map((i) => i.amount)).toEqual([rs(20)]);
     expect(parseEntries('0 tea', CTX).items).toHaveLength(0);
     expect(parseEntries('', CTX).items).toHaveLength(0);
   });
