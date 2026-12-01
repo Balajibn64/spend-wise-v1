@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { monthRange, todayISO, type ISODate } from '../domain/dates';
+import { todayISO, type ISODate } from '../domain/dates';
+import { currentPeriod, type Period } from '../domain/periods';
 import { accountBalances, accountEffect, fundBalance, live, personBalances, safeToSpend, seettuNet, summarize, type PeriodSummary, type SafeToSpend } from '../domain/ledger';
 import type { Account, Category, Entry, EntryType, Person, Recurring } from '../domain/model';
 import type { EntryInput } from '../domain/validate';
@@ -24,6 +25,8 @@ export interface Derived {
   due: DueItem[];
   safe: SafeToSpend;
   month: PeriodSummary;
+  /** The days `month` covers: a pay cycle or a calendar month, by the Month view setting. */
+  period: Period;
   fund: Paise;
   seettu: Paise;
   liveEntries: Entry[];
@@ -145,17 +148,18 @@ export function AppProvider({ repo, children }: { repo: Repository; children: Re
     if (!ready) return null;
     const [y, m] = [Number(today.slice(0, 4)), Number(today.slice(5, 7))];
     const due = dueItemsForMonth(recurring, entries, y, m, today);
-    const { from, to } = monthRange(y, m);
+    const period = currentPeriod(settings.monthView, entries, today);
     return {
       today, due, liveEntries: live(entries),
       balances: accountBalances(accounts, entries),
       people: personBalances(entries),
       safe: safeToSpend(accounts, entries, stillToPay(due)),
-      month: summarize(entries, from, to),
+      month: summarize(entries, period.from, period.to),
+      period,
       fund: fundBalance(entries),
       seettu: seettuNet(entries),
     };
-  }, [ready, accounts, entries, recurring, today]);
+  }, [ready, accounts, entries, recurring, today, settings]);
 
   useEffect(() => {
     if (accounts && settings && derived) dip.update({ accounts, fundAccountId: settings.fundAccountId, balances: derived.balances, fund: derived.fund, today: derived.today });

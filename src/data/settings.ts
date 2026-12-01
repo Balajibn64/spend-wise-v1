@@ -21,6 +21,8 @@ export interface AppSettings {
   categoriesVersion: number;
   /** When each account's balance was last matched with the bank (ISO date). */
   balanceChecked: Record<string, string>;
+  /** How monthly figures are counted: from each salary to the next, or by calendar month. */
+  monthView: 'cycle' | 'calendar';
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -39,6 +41,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   fundAccountId: '',
   categoriesVersion: 1,
   balanceChecked: {},
+  monthView: 'cycle',
 };
 
 const SCALES = [1, 1.15, 1.3] as const;
@@ -71,5 +74,6 @@ export function sanitizeSettings(raw: unknown): AppSettings {
     fundAccountId: typeof s.fundAccountId === 'string' ? s.fundAccountId : d.fundAccountId,
     categoriesVersion: Number.isSafeInteger(s.categoriesVersion) ? (s.categoriesVersion as number) : d.categoriesVersion,
     balanceChecked: strMap(s.balanceChecked),
+    monthView: s.monthView === 'calendar' ? 'calendar' : 'cycle',
   };
 }

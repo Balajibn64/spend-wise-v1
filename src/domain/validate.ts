@@ -23,6 +23,7 @@ export function validateEntry(e: EntryInput, accountIds: ReadonlySet<string>): s
   if (e.amount > MAX_AMOUNT) return 'That amount is too large.';
   if (!isValidISODate(e.date)) return 'That date is not valid.';
   if (typeof e.description !== 'string' || e.description.length > MAX_TEXT) return 'The description is too long.';
+  if (e.isSalary !== undefined && (typeof e.isSalary !== 'boolean' || (e.isSalary && e.type !== 'income'))) return 'Only income can be marked as salary.';
   if (e.note !== undefined && (typeof e.note !== 'string' || e.note.length > MAX_NOTE)) return 'The note is too long.';
   const needsAccount = e.type !== 'set_aside' && e.type !== 'fund_release';
   if (needsAccount && (!e.accountId || !accountIds.has(e.accountId))) return 'Choose an account.';

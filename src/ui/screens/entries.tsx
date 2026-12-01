@@ -1,24 +1,27 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { fromISO, monthRange } from '../../domain/dates';
+import { fromISO } from '../../domain/dates';
+import { periodOf, shiftPeriod } from '../../domain/periods';
 import type { EntryType } from '../../domain/model';
-import { dayLabel, formatRupees, MONTH_NAMES } from '../format';
+import { dayLabel, formatRupees } from '../format';
 import { useApp } from '../app-context';
 import { AccountOptions, Back, BottomNav, Empty, Screen, Select, TYPE_LABEL, TxnRow, accountName, amountView, categoryLabel } from '../components';
 import { draftFromEntry, draftToInput, EditSheet } from '../entry-form';
 import { Icon } from '../icons';
+import { MonthViewSheet } from '../month-view';
 import { Coin, entryLook } from '../look';
 import type { Nav } from '../router';
 
 export function Entries({ nav }: { nav: Nav }): ReactNode {
-  const { derived, accounts, categories, peopleList } = useApp();
+  const { derived, accounts, categories, peopleList, entries, settings } = useApp();
   const [q, setQ] = useState('');
   const [account, setAccount] = useState('');
   const [type, setType] = useState('');
-  const [month, setMonth] = useState(derived.today.slice(0, 7));
+  const [picking, setPicking] = useState(false);
+  const [anchor, setAnchor] = useState<string | null>(null); // a day inside the period being looked at; null is the current one
+  const period = periodOf(settings.monthView, entries, anchor ?? derived.today, derived.today);
 
   const list = useMemo(() => {
-    const [y, m] = month.split('-').map(Number) as [number, number];
-    const { from, to } = monthRange(y, m);
+    const { from, to } = period;
     const needle = q.trim().toLowerCase();
     return derived.liveEntries
       .filter((e) => e.date >= from && e.date <= to)
@@ -26,21 +29,17 @@ export function Entries({ nav }: { nav: Nav }): ReactNode {
       .filter((e) => !type || e.type === type)
       .filter((e) => !needle || `${e.description} ${e.note ?? ''} ${categoryLabel(categories, e.categoryId)} ${peopleList.find((p) => p.id === e.personId)?.name ?? ''}`.toLowerCase().includes(needle))
       .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
-  }, [derived.liveEntries, month, account, type, q, categories, peopleList]);
+  }, [derived.liveEntries, period, account, type, q, categories, peopleList]);
 
-  const shift = (delta: number): void => {
-    const [y, m] = month.split('-').map(Number) as [number, number];
-    const d = new Date(y, m - 1 + delta, 1);
-    setMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
-  };
+  const next = shiftPeriod(settings.monthView, entries, period, 1, derived.today);
+  const shift = (delta: -1 | 1): void => { const p = shiftPeriod(settings.monthView, entries, period, delta, derived.today); if (p) setAnchor(p.from); };
   const days = [...new Set(list.map((e) => e.date))];
-  const [my, mm] = month.split('-').map(Number) as [number, number];
 
   return (
     <>
       <Screen>
         <div className="topbar"><h1 className="t-screen">Entries</h1>
-          <span className="month-nav"><button type="button" aria-label="Previous month" onClick={() => shift(-1)}>{Icon.back}</button><span>{MONTH_NAMES[mm - 1]}{my !== Number(derived.today.slice(0, 4)) ? ` ${my}` : ''}</span><button type="button" aria-label="Next month" onClick={() => shift(1)}>{Icon.next}</button></span>
+          <span className="month-nav"><button type="button" aria-label="Previous month" onClick={() => shift(-1)}>{Icon.back}</button><button type="button" className="mp" aria-label={`${period.label}, ${period.cycle ? 'pay cycle' : 'calendar month'}. Change how months are counted`} onClick={() => setPicking(true)}>{period.label}<small>{period.cycle ? 'Pay cycle' : 'Calendar month'}</small></button><button type="button" aria-label="Next month" disabled={next === null} onClick={() => shift(1)}>{Icon.next}</button></span>
         </div>
         <label className="fx" style={{ marginTop: 10, gap: 10, cursor: 'text' }}><span className="chev">{Icon.search}</span><span className="sr-only">Search entries</span>
           <input style={{ flex: 1, background: 'none', border: 0, outline: 0, minWidth: 0 }} placeholder="Search entries" value={q} onChange={(e) => setQ(e.target.value)} /></label>
@@ -60,6 +59,7 @@ export function Entries({ nav }: { nav: Nav }): ReactNode {
         ))}
       </Screen>
       <BottomNav selected="/entries" />
+      {picking && <MonthViewSheet onClose={() => setPicking(false)} />}
     </>
   );
 }
@@ -92,6 +92,7 @@ export function EntryDetail({ nav, id }: { nav: Nav; id: string }): ReactNode {
           {e.toAccountId && <div className="row"><span className="muted">To</span><span>{accountName(accounts, e.toAccountId)}</span></div>}
           {person && <div className="row"><span className="muted">Person</span><span>{person}</span></div>}
           {e.othersShare ? <div className="row"><span className="muted">Paid by someone else</span><span>{formatRupees(e.othersShare)}</span></div> : null}
+          {e.isSalary && <div className="row"><span className="muted">Salary</span><span>Starts a pay cycle</span></div>}
           <div className="row"><span className="muted">Date</span><span>{fromISO(e.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span></div>
           <div className="row"><span className="muted">Added by</span><span>{{ typed: 'Typed', voice: 'Voice', import: 'Import', recurring: 'Recurring payment' }[e.source ?? 'typed']}</span></div>
         </div>

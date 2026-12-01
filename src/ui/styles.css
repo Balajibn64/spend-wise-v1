@@ -167,11 +167,17 @@ svg { flex: none; }
 .rowmore:active { background: var(--surface-2); }
 .ibtn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .dotbadge { position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--negative); border: 2px solid var(--surface); box-sizing: content-box; }
-.month-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 12px; border-radius: var(--r-pill); background: rgba(0,0,0,.16); color: var(--on-sky); box-shadow: 0 0 0 1px rgba(255,255,255,.45); font-weight: 700; font-size: .9375rem; }
+.month-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 12px; border-radius: var(--r-pill); background: rgba(0,0,0,.16); color: var(--on-sky); box-shadow: 0 0 0 1px rgba(255,255,255,.45); font-weight: 700; font-size: .9375rem; }
 .month-pill svg, .month-nav svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .month-nav { display: inline-flex; align-items: center; gap: 2px; background: var(--surface); color: var(--text); border-radius: var(--r-pill); padding: 2px; font-weight: 700; font-size: .9375rem; }
 .month-nav button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--r-pill); }
 .month-nav span { min-width: 82px; text-align: center; }
+.mp { display: inline-flex; flex-direction: column; line-height: 1.15; text-align: inherit; font: inherit; color: inherit; }
+.month-pill { cursor: pointer; }
+.month-pill .chev { display: inline-flex; opacity: .8; }
+.month-pill .chev svg { width: 16px; height: 16px; }
+.mp small { font-size: .6875rem; font-weight: 600; opacity: .75; }
+.month-nav button.mp { width: auto; min-width: 108px; height: 44px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--r-pill); }
 
 /* surfaces */
 .card { background: var(--surface); border-radius: var(--r-card); padding: 16px; }
@@ -455,7 +461,8 @@ select.fx { appearance: none; -webkit-appearance: none; cursor: pointer; padding
 .suggest { margin-top: 6px; background: var(--surface); border-radius: var(--r-card); overflow: hidden; }
 .suggest:empty { display: none; }
 .sug { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 0 16px; text-align: left; font-weight: 700; transition: background-color .15s var(--ease); }
-.sug + .sug, .sug + .titlelink { display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; min-height: 44px; }
+.sug + .sug, .sug + .month-nav button:disabled { opacity: .35; }
+.titlelink { display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; min-height: 44px; }
 .titlelink .chev { color: var(--muted); display: inline-flex; }
 .titlelink .chev svg { width: 18px; height: 18px; }
 .catpick { position: relative; }

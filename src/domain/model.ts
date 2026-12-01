@@ -62,6 +62,8 @@ export interface Entry {
   description: string;
   /** Optional longer note about the entry, up to 500 characters. */
   note?: string;
+  /** Income only: the salary that starts a new pay cycle. */
+  isSalary?: boolean;
   personId?: string;
   /** Expenses only: the part of the amount somebody else paid or will repay. */
   othersShare?: Paise;

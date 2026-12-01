@@ -5,7 +5,6 @@ import { dayLabel, formatRupees, MONTH_NAMES, parseRupeesInput, shortDate, minus
 import { Coin } from '../look';
 import { Icon } from '../icons';
 import { AccountRow, AccountSummary, FundCard, fundInAccounts } from './home';
-import { monthRange } from '../../domain/dates';
 import type { Account, AccountKind } from '../../domain/model';
 import type { Nav } from '../router';
 import { AmountInput } from '../calculator';
@@ -95,7 +94,7 @@ export function AccountDetail({ nav, id }: { nav: Nav; id: string }): ReactNode 
   const [editing, setEditing] = useState(false);
   const a = accounts.find((x) => x.id === id);
   if (!a) return <><Screen><Back nav={nav} label="Accounts" to="/accounts" /><Empty title="Account not found" hint="It may have been removed." /></Screen><BottomNav selected="/" /></>;
-  const month = monthRange(Number(d.today.slice(0, 4)), Number(d.today.slice(5, 7)));
+  const month = d.period;
   const list = d.liveEntries.filter((e) => e.accountId === id || e.toAccountId === id).sort((x, y) => y.date.localeCompare(x.date) || y.createdAt.localeCompare(x.createdAt)).slice(0, 100);
   const days = [...new Set(list.map((e) => e.date))];
   return (

@@ -1,13 +1,13 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { monthRange } from '../../domain/dates';
 import { accountEffect, spendingByCategory } from '../../domain/ledger';
 import type { Account } from '../../domain/model';
-import { formatRupees, MONTH_NAMES, shortDate, minusRupees } from '../format';
+import { formatRupees, shortDate, minusRupees } from '../format';
 import { computeAlerts } from '../alerts';
 import { useApp } from '../app-context';
 import { BottomNav, Empty, Rupees, Screen, TapRow, TxnRow } from '../components';
 import { Icon } from '../icons';
 import { useCountUp } from '../motion';
+import { MonthViewSheet } from '../month-view';
 import { Coin, accountHue, categoryLook, hueFg } from '../look';
 import type { Nav } from '../router';
 import { DueCards } from './upcoming';
@@ -86,7 +86,6 @@ export function Home({ nav }: { nav: Nav }): ReactNode {
   const alerts = computeAlerts(app);
   const bank = accounts.filter((a) => a.kind !== 'wallet' && !a.archived);
   const wallets = accounts.filter((a) => a.kind === 'wallet' && !a.archived);
-  const m = Number(d.today.slice(5, 7));
   const owedTotal = peopleList.reduce((sum, p) => sum + Math.max(0, d.people[p.id] ?? 0), 0);
   const recent = [...d.liveEntries].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt)).slice(0, 5);
   const low = d.safe.total < 0;
@@ -94,13 +93,14 @@ export function Home({ nav }: { nav: Nav }): ReactNode {
   const spentShown = useCountUp(d.month.spent);
   const incomeShown = useCountUp(d.month.income);
   const [tipHidden, setTipHidden] = useState(() => { try { return localStorage.getItem('sw-hide-payments-tip') === '1'; } catch { return false; } });
+  const [picking, setPicking] = useState(false);
   const hideTip = (): void => { setTipHidden(true); try { localStorage.setItem('sw-hide-payments-tip', '1'); } catch { /* the tip just comes back next time */ } };
   const fundHeld = fundInAccounts(accounts, settings.fundAccountId, d.fund);
   const freeBank = d.safe.bankAndCash - fundHeld;
   const fundAccountName = accounts.find((x) => x.id === settings.fundAccountId && !x.archived)?.name;
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-  const { from, to } = monthRange(Number(d.today.slice(0, 4)), m);
+  const { from, to } = d.period;
   const topCats = useMemo(() => spendingByCategory(app.entries, categories, from, to).slice(0, 3), [app.entries, categories, from, to]);
   const spentTotal = d.month.spent || 1;
 
@@ -109,7 +109,7 @@ export function Home({ nav }: { nav: Nav }): ReactNode {
       <Screen hero>
         <h1 className="sr-only">Home</h1>
         <div className="topbar">
-          <span className="month-pill">{Icon.calendar}{MONTH_NAMES[m - 1]}</span>
+          <button type="button" className="month-pill" aria-label={`${d.period.label}, ${d.period.cycle ? 'pay cycle' : 'calendar month'}. Change how months are counted`} onClick={() => setPicking(true)}>{Icon.calendar}<span className="mp">{d.period.label}<small>{d.period.cycle ? 'Pay cycle' : 'Calendar month'}</small></span><span className="chev" aria-hidden="true">{Icon.down}</span></button>
           <span style={{ display: 'flex', gap: 8 }}>
             <button type="button" className="ibtn" aria-label={alerts.length ? `Alerts, ${alerts.length} new` : 'Alerts'} onClick={() => nav.go('/alerts')}>{Icon.bell}{alerts.length > 0 && <i className="dotbadge" />}</button>
             <button type="button" className="ibtn" aria-label="Settings" onClick={() => nav.go('/settings')}>{Icon.gear}</button>
@@ -194,6 +194,7 @@ export function Home({ nav }: { nav: Nav }): ReactNode {
         </div>
       </Screen>
       <BottomNav selected="/" />
+      {picking && <MonthViewSheet onClose={() => setPicking(false)} />}
     </>
   );
 }

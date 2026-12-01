@@ -17,6 +17,7 @@ export interface Draft {
   amountText: string;
   description: string;
   note: string;
+  isSalary: boolean;
   categoryId: string;
   accountId: string;
   toAccountId: string;
@@ -35,7 +36,7 @@ const NEEDS_PERSON: EntryType[] = ['lend', 'repayment', 'pass_through_in'];
 
 export function draftFromEntry(e: Entry, people: { id: string; name: string }[]): Draft {
   return {
-    type: e.type, amountText: toInputText(e.amount), description: e.description, note: e.note ?? '', categoryId: e.categoryId ?? '',
+    type: e.type, amountText: toInputText(e.amount), description: e.description, note: e.note ?? '', isSalary: e.isSalary === true, categoryId: e.categoryId ?? '',
     accountId: e.accountId ?? '', toAccountId: e.toAccountId ?? '', date: e.date,
     personName: people.find((p) => p.id === e.personId)?.name ?? '', split: (e.othersShare ?? 0) > 0,
     othersShareText: e.othersShare ? toInputText(e.othersShare) : '',
@@ -56,6 +57,7 @@ export async function draftToInput(d: Draft, resolvePerson: (name: string) => Pr
   const personId = needsPerson ? await resolvePerson(d.personName) : undefined;
   return {
     type: d.type, date: d.date, amount, description: d.description,
+    isSalary: d.type === 'income' && d.isSalary, // off clears the mark when an entry is edited; saving drops it
     note: d.note, // an empty note clears the old one when an entry is edited; saving drops it
     ...(d.type === 'set_aside' || d.type === 'fund_release' ? {} : { accountId: d.accountId }),
     ...(d.type === 'transfer' ? { toAccountId: d.toAccountId } : {}),
@@ -106,6 +108,12 @@ export function EntryFields({ d, set }: { d: Draft; set: <K extends keyof Draft>
           )}
           {d.split && yours !== null && <div className="banner" style={{ display: 'block', marginTop: 12 }}>Your share is <b style={{ color: 'var(--text)' }}>₹{yours / 100}</b>.</div>}
         </>
+      )}
+      {d.type === 'income' && (
+        <div className="card" style={{ marginTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+          <span>This is my salary<span className="sub" style={{ display: 'block', color: 'var(--muted)', fontSize: '.875rem' }}>It starts a new pay cycle for your monthly figures.</span></span>
+          <Toggle on={d.isSalary} onChange={(v) => set('isSalary', v)} label="This is my salary" />
+        </div>
       )}
       <Field label="Note (optional)"><textarea className="fx note" rows={3} maxLength={MAX_NOTE} placeholder="Anything you want to remember about this" value={d.note} onChange={(e) => set('note', e.target.value)} /></Field>
       <datalist id={listId}>{peopleList.map((p) => <option key={p.id} value={p.name} />)}</datalist>

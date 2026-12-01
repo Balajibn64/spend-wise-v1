@@ -132,7 +132,7 @@ function NewCategorySheet({ name, categories, onCreate, onUse, onClose }: {
 }
 
 const itemToDraft = (it: ParsedItem, categoryId: string, today: string): Draft => ({
-  type: it.type, amountText: toInputText(it.amount), description: it.description, note: '', categoryId, accountId: it.accountId,
+  type: it.type, amountText: toInputText(it.amount), description: it.description, note: '', isSalary: it.type === 'income' && /\bsalary\b/i.test(it.description), categoryId, accountId: it.accountId,
   toAccountId: it.toAccountId ?? '', date: it.date || today, personName: it.personName ?? '', split: !!it.othersShare, othersShareText: it.othersShare ? toInputText(it.othersShare) : '',
 });
 
@@ -148,7 +148,7 @@ export function Add({ nav }: { nav: Nav }): ReactNode {
   // Manual entry is the main way to add; typing or speaking a sentence is the second. A sentence left unfinished reopens as a sentence.
   const [mode, setMode] = useState<'manual' | 'text'>(() => (readDraft().trim() ? 'text' : 'manual'));
   const defaultAccountId = settings.defaultAccountId && accounts.some((a) => a.id === settings.defaultAccountId && !a.archived) ? settings.defaultAccountId : (accounts.find((a) => !a.archived)?.id ?? '');
-  const [md, setMd] = useState<Draft>(() => ({ type: 'expense', amountText: '', description: '', note: '', categoryId: '', accountId: defaultAccountId, toAccountId: '', date: derived.today, personName: '', split: false, othersShareText: '' }));
+  const [md, setMd] = useState<Draft>(() => ({ type: 'expense', amountText: '', description: '', note: '', isSalary: false, categoryId: '', accountId: defaultAccountId, toAccountId: '', date: derived.today, personName: '', split: false, othersShareText: '' }));
   const setManual = <K extends keyof Draft>(k: K, v: Draft[K]): void => setMd((x) => ({ ...x, [k]: v }));
   const manualStarted = md.amountText.trim() !== '' || md.description.trim() !== '' || md.note.trim() !== '';
   const [fromVoice, setFromVoice] = useState(false);
@@ -216,6 +216,7 @@ export function Add({ nav }: { nav: Nav }): ReactNode {
         const cat = it.type === 'expense' ? catId(it, i) || otherId : '';
         input = {
           date: it.date, type: it.type, amount: it.amount, accountId: isFromFund(it, i) && fundId ? fundId : it.accountId, description: it.description, source: fromVoice ? 'voice' : 'typed',
+          ...(it.type === 'income' && /\bsalary\b/i.test(it.description) ? { isSalary: true } : {}),
           ...(it.toAccountId ? { toAccountId: it.toAccountId } : {}), ...(cat ? { categoryId: cat } : {}), ...(personId ? { personId } : {}),
           ...(it.othersShare && personId ? { othersShare: it.othersShare } : {}),
         };

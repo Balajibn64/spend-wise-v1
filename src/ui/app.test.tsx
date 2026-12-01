@@ -8,6 +8,9 @@ beforeAll(() => {
   window.matchMedia = window.matchMedia ?? ((q: string) => ({ matches: false, media: q, addEventListener: () => undefined, removeEventListener: () => undefined }) as unknown as MediaQueryList);
 });
 beforeEach(() => { window.location.hash = '/'; });
+afterEach(() => { vi.useRealTimers(); });
+/** Some tests depend on how far into the month it is; they run on a fixed day, so they do not change with the date. */
+const onThe20th = (): void => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 10, 20, 12)); };
 
 /** Add opens on the manual form; most of these tests type a sentence, which is the second tab. */
 const openText = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
@@ -272,6 +275,7 @@ describe('everyday use', () => {
   });
 
   it('paying a due item always asks for the amount, filled in with the usual one', async () => {
+    onThe20th();
     const user = userEvent.setup();
     const repo = freshRepo();
     await repo.setup({ ...SETUP, recurring: [{ name: 'Rent', defaultAmount: 650_000, amountVaries: false, dueDay: 1, accountName: 'HDFC Bank', type: 'expense' }] });
@@ -292,6 +296,7 @@ describe('everyday use', () => {
   });
 
   it('lists every monthly payment you entered, and Home links to the list', async () => {
+    onThe20th();
     const user = userEvent.setup();
     const repo = freshRepo();
     await repo.setup({ ...SETUP, recurring: [] });
@@ -308,6 +313,7 @@ describe('everyday use', () => {
   });
 
   it('shows overdue payments under their own heading, not under This week', async () => {
+    onThe20th();
     const repo = freshRepo();
     await repo.setup({ ...SETUP, recurring: [{ name: 'Rent', defaultAmount: 650_000, amountVaries: false, dueDay: 1, accountName: 'HDFC Bank', type: 'expense' }] });
     const rent = (await repo.db.recurring.toArray())[0]!;
@@ -401,6 +407,115 @@ describe('everyday use', () => {
     await user.click(await screen.findByRole('button', { name: 'Hide it' }));
     await user.click(await screen.findByRole('button', { name: 'Show Pocket cash again' }));
     await waitFor(async () => expect((await repo.db.accounts.get(cash.id))!.archived).toBe(false));
+  });
+
+  it('Insights follows the pay cycle by default and can switch to calendar months; income is a tile and Saved is its own row', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 11, 1, 12)); // 1 December, the day after the salary
+    const user = userEvent.setup();
+    const repo = freshRepo();
+    await repo.setup({ ...SETUP, recurring: [] });
+    const cash = (await repo.db.accounts.toArray()).find((a) => a.name === 'Cash')!;
+    await repo.addEntries([
+      { date: '2026-11-29', type: 'expense', amount: 20_000, accountId: cash.id, description: 'Groceries' },
+      { date: '2026-11-30', type: 'income', amount: 5_000_000, accountId: cash.id, description: 'Salary', isSalary: true },
+      { date: '2026-12-01', type: 'expense', amount: 10_000, accountId: cash.id, description: 'Tea' },
+    ]);
+    window.location.hash = '#/insights';
+    mount(repo);
+    const tile = (cls: string) => document.querySelector(`.tile.${cls} .t-amount-lg`)!.textContent;
+    await screen.findByText('Where it went');
+    expect(screen.getByText('December')).toBeInTheDocument(); // the cycle that began on 30 November
+    expect(screen.getByLabelText('Dates covered')).toHaveTextContent('since 30 Nov');
+    expect(document.querySelector('.month-nav .mp small')!.textContent).toBe('Pay cycle'); // says which way months are counted
+    expect(tile('income')).toMatch(/50,000/);
+    expect(tile('spent')).toMatch(/100/);
+    expect(document.querySelector('.tile.saved')).toBeNull();
+    expect(screen.getByText('Saved')).toBeInTheDocument();
+    // calendar months: December alone has no income; November has the salary and the groceries
+    await user.click(screen.getByRole('button', { name: /change how months are counted/i }));
+    await user.click(await screen.findByRole('radio', { name: /calendar month/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); // one tap chose it and closed the sheet
+    await waitFor(() => expect(document.querySelector('.month-nav .mp small')!.textContent).toBe('Calendar month'));
+    await waitFor(() => expect(tile('income')).toMatch(/^₹\s0$/));
+    await user.click(screen.getByRole('button', { name: 'Previous month' }));
+    await waitFor(() => expect(tile('income')).toMatch(/50,000/));
+    expect(tile('spent')).toMatch(/200/);
+    expect((await repo.getSettings()).monthView).toBe('calendar');
+  });
+
+  it('marking an income entry as salary is kept, and can be turned off again', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    const cash = (await repo.db.accounts.toArray()).find((a) => a.name === 'Cash')!;
+    const [inc] = await repo.addEntries([{ date: '2026-11-21', type: 'income', amount: 5_000_000, accountId: cash.id, description: 'Pay' }]);
+    window.location.hash = `#/entry/${inc!.id}`;
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('switch', { name: 'This is my salary' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(async () => expect((await repo.db.entries.get(inc!.id))!.isSalary).toBe(true));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('switch', { name: 'This is my salary' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(async () => expect('isSalary' in (await repo.db.entries.get(inc!.id))!).toBe(false));
+  });
+
+  it('an income typed or spoken as "salary" is marked as the salary that starts a pay cycle', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    await openText(user);
+    await user.type(await screen.findByRole('textbox', { name: /what did you spend/i }), 'got salary 50000');
+    await user.click(await screen.findByRole('button', { name: /save 1 entry/i }));
+    await waitFor(async () => expect(await repo.db.entries.count()).toBe(1));
+    expect((await repo.db.entries.toArray())[0]).toMatchObject({ type: 'income', amount: 5_000_000, isSalary: true });
+  });
+
+  it('Home says under the month whether it is a pay cycle or a calendar month', async () => {
+    const repo = await ready();
+    expect(document.querySelector('.month-pill .mp small')!.textContent).toBe('Calendar month'); // no salary marked yet
+    const cash = (await repo.db.accounts.toArray()).find((a) => a.name === 'Cash')!;
+    await repo.addEntries([{ date: new Date().toLocaleDateString('en-CA'), type: 'income', amount: 5_000_000, accountId: cash.id, description: 'Salary', isSalary: true }]);
+    await waitFor(() => expect(document.querySelector('.month-pill .mp small')!.textContent).toBe('Pay cycle'));
+  });
+
+  it('tapping the month on Home opens a sheet; one tap on a choice switches how months are counted and closes it', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    expect((await repo.getSettings()).monthView).toBe('cycle');
+    await user.click(document.querySelector('.month-pill') as HTMLElement);
+    const sheet = await screen.findByRole('dialog', { name: /how months are counted/i });
+    expect(within(sheet).getByText(/No salary is marked yet/i)).toBeInTheDocument(); // says why it is still counting by the calendar
+    expect(within(sheet).getByRole('radio', { name: /pay cycle/i })).toHaveAttribute('aria-checked', 'true');
+    await user.click(within(sheet).getByRole('radio', { name: /calendar month/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(async () => expect((await repo.getSettings()).monthView).toBe('calendar'));
+  });
+
+  it('the same sheet opens from Entries, and closing it without choosing changes nothing', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    window.location.hash = '#/entries';
+    await screen.findByRole('heading', { name: 'Entries' });
+    await user.click(await screen.findByRole('button', { name: /change how months are counted/i }));
+    await screen.findByRole('dialog', { name: /how months are counted/i });
+    await user.click(await screen.findByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect((await repo.getSettings()).monthView).toBe('cycle');
+  });
+
+  it('Insights shows the pie first, with Pie before Bars, and Bars one tap away', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    const cash = (await repo.db.accounts.toArray()).find((a) => a.name === 'Cash')!;
+    await repo.addEntries([{ date: new Date().toLocaleDateString('en-CA'), type: 'expense', amount: 5_000, accountId: cash.id, description: 'Tea', categoryId: 'food-tea' }]);
+    window.location.hash = '#/insights';
+    await screen.findByText('Where it went');
+    const [first, second] = [...screen.getByRole('group', { name: 'Chart style' }).querySelectorAll('button')].map((b) => b.textContent);
+    expect([first, second]).toEqual(['Pie', 'Bars']);
+    expect(document.querySelector('.donut')).not.toBeNull(); // the pie is what opens
+    await user.click(screen.getByRole('button', { name: 'Bars' }));
+    expect(document.querySelector('.donut')).toBeNull();
+    expect(document.querySelector('.cat-row')).not.toBeNull();
   });
 
   it('asks about a category it does not know', async () => {

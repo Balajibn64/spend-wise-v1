@@ -22,11 +22,11 @@ export const uid = (): string =>
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 const clean = (s: string): string => s.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
-/** A note keeps its line breaks. An empty one is dropped. */
-const withNote = <T extends { note?: string }>(e: T): T => {
-  const { note, ...rest } = e;
+/** A note keeps its line breaks. An empty one is dropped, and so is a salary mark that is off. */
+const withNote = <T extends { note?: string; isSalary?: boolean }>(e: T): T => {
+  const { note, isSalary, ...rest } = e;
   const n = typeof note === 'string' ? note.replace(/\r\n/g, '\n').trim() : '';
-  return (n ? { ...rest, note: n } : rest) as T;
+  return { ...rest, ...(n ? { note: n } : {}), ...(isSalary === true ? { isSalary: true } : {}) } as T;
 };
 
 export interface SetupInput {

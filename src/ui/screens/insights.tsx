@@ -1,17 +1,26 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { monthRange } from '../../domain/dates';
+import { calendarPeriod, fromKey, keyOf, periodOf, shiftPeriod, type Period } from '../../domain/periods';
 import { spendingByCategory, summarize, type CategoryTotal } from '../../domain/ledger';
-import { formatRupees, MONTH_NAMES } from '../format';
+import { formatRupees } from '../format';
 import { useApp } from '../app-context';
 import { Back, BottomNav, Empty, Screen, TxnRow } from '../components';
 import { Icon } from '../icons';
+import { MonthViewSheet } from '../month-view';
 import { useCountUp } from '../motion';
 import { Coin, categoryLook, hueFg, type Hue, type Look } from '../look';
 import type { Nav } from '../router';
 
-function useMonth(today: string): { y: number; m: number; label: string; shift: (n: number) => void } {
-  const [[y, m], set] = useState<[number, number]>([Number(today.slice(0, 4)), Number(today.slice(5, 7))]);
-  return { y, m, label: `${MONTH_NAMES[m - 1]}${y !== Number(today.slice(0, 4)) ? ` ${y}` : ''}`, shift: (n) => { const d = new Date(y, m - 1 + n, 1); set([d.getFullYear(), d.getMonth() + 1]); } };
+/** The period being looked at on Insights, and how to step to the one before or after it. */
+function usePeriod(): { period: Period; shift: (n: -1 | 1) => void; canNext: boolean } {
+  const { derived, entries, settings } = useApp();
+  const [anchor, setAnchor] = useState<string | null>(null); // a day inside the period being looked at; null is the current one
+  const view = settings.monthView;
+  const period = periodOf(view, entries, anchor ?? derived.today, derived.today);
+  const next = shiftPeriod(view, entries, period, 1, derived.today);
+  return {
+    period, canNext: next !== null,
+    shift: (n) => { const p = shiftPeriod(view, entries, period, n, derived.today); if (p) setAnchor(p.from); },
+  };
 }
 
 type View = 'bars' | 'pie';
@@ -69,33 +78,36 @@ function Pie({ rows, total, month, lookOf, onPick }: { rows: CategoryTotal[]; to
 }
 
 export function Insights({ nav }: { nav: Nav }): ReactNode {
-  const { derived, entries, categories } = useApp();
-  const { y, m, label, shift } = useMonth(derived.today);
+  const { entries, categories, settings } = useApp();
+  const { period, shift, canNext } = usePeriod();
+  const [picking, setPicking] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
-  const [view, setView] = useState<View>('bars');
-  const { from, to } = monthRange(y, m);
+  const [view, setView] = useState<View>('pie');
+  const { from, to, label } = period;
   const sum = useMemo(() => summarize(entries, from, to), [entries, from, to]);
   const cats = useMemo(() => spendingByCategory(entries, categories, from, to), [entries, categories, from, to]);
   const lookOf = (r: CategoryTotal) => categoryLook(categories.find((c) => c.id === r.categoryId), categories);
-  const goTo = (r: CategoryTotal): void => nav.go(`/category/${r.categoryId}/${y}-${m}`);
+  const goTo = (r: CategoryTotal): void => nav.go(`/category/${r.categoryId}/${keyOf(period)}`);
   return (
     <>
       <Screen>
         <div className="topbar"><h1 className="t-screen">Insights</h1>
-          <span className="month-nav"><button type="button" aria-label="Previous month" onClick={() => shift(-1)}>{Icon.back}</button><span>{label}</span><button type="button" aria-label="Next month" onClick={() => shift(1)}>{Icon.next}</button></span>
+          <span className="month-nav"><button type="button" aria-label="Previous month" onClick={() => shift(-1)}>{Icon.back}</button><button type="button" className="mp" aria-label={`${label}, ${period.cycle ? 'pay cycle' : 'calendar month'}. Change how months are counted`} onClick={() => setPicking(true)}>{label}<small>{period.cycle ? 'Pay cycle' : 'Calendar month'}</small></button><button type="button" aria-label="Next month" disabled={!canNext} onClick={() => shift(1)}>{Icon.next}</button></span>
         </div>
+        {period.range && <div className="cap" aria-label="Dates covered" style={{ marginTop: 8 }}>{period.range}</div>}
         <div className="tiles">
           <div className="tile spent"><span className="cap">Spent</span><div className="t-amount-lg">{formatRupees(sum.spent)}</div></div>
-          <div className="tile saved"><span className="cap">Saved</span><div className="t-amount-lg">{formatRupees(sum.saved)}</div></div>
+          <div className="tile income"><span className="cap">Income</span><div className="t-amount-lg">{formatRupees(sum.income)}</div></div>
         </div>
+        <div className="group" style={{ marginTop: 12 }}><div className="row"><span>Saved<span className="sub">Emergency fund and seettu, this {settings.monthView === 'cycle' ? 'cycle' : 'month'}</span></span><span className="amt pos">{formatRupees(sum.saved)}</span></div></div>
         {cats[0] && sum.spent > 0 && <div className="insight">{Icon.sparkle}<span>{cats[0].name} is {Math.round((cats[0].total / sum.spent) * 100)}% of what you spent.</span></div>}
         <div className="sect">
           <div className="sect-h"><h2 className="t-title">Where it went</h2></div>
           {cats.length === 0 ? <Empty title="Nothing spent" hint="No spending is recorded for this month yet." /> : (
             <>
               <div className="seg" role="group" aria-label="Chart style" style={{ marginBottom: 12 }}>
-                <button type="button" className={view === 'bars' ? 'on' : ''} aria-pressed={view === 'bars'} onClick={() => setView('bars')}>Bars</button>
                 <button type="button" className={view === 'pie' ? 'on' : ''} aria-pressed={view === 'pie'} onClick={() => setView('pie')}>Pie</button>
+                <button type="button" className={view === 'bars' ? 'on' : ''} aria-pressed={view === 'bars'} onClick={() => setView('bars')}>Bars</button>
               </div>
               {view === 'pie' ? <Pie rows={cats} total={sum.spent || 1} month={label} lookOf={lookOf} onPick={goTo} /> : (
                 <div className="group">
@@ -121,14 +133,18 @@ export function Insights({ nav }: { nav: Nav }): ReactNode {
         </div>
       </Screen>
       <BottomNav selected="/insights" />
+      {picking && <MonthViewSheet onClose={() => setPicking(false)} />}
     </>
   );
 }
 
 export function CategoryDetail({ nav, id, month }: { nav: Nav; id: string; month?: string }): ReactNode {
-  const { derived, entries, categories, accounts } = useApp();
-  const [y, m] = (month ?? derived.today.slice(0, 7)).split('-').map(Number) as [number, number];
-  const { from, to } = monthRange(y, m);
+  const { derived, entries, categories, accounts, settings } = useApp();
+  // The period comes in the address as "from_to" (a pay cycle) or "2026-11" (a calendar month).
+  const range = month ? fromKey(month) : null;
+  const [y, m] = (range ? range.from.slice(0, 7) : (month ?? derived.today.slice(0, 7))).split('-').map(Number) as [number, number];
+  const period = range ? periodOf(settings.monthView, entries, range.from, derived.today) : calendarPeriod(y, m, derived.today);
+  const { from, to } = range ?? period;
   const cat = categories.find((c) => c.id === id);
   const row = spendingByCategory(entries, categories, from, to).find((c) => c.categoryId === id);
   const total = summarize(entries, from, to).spent;
@@ -143,7 +159,7 @@ export function CategoryDetail({ nav, id, month }: { nav: Nav; id: string; month
         <div className="card" style={{ marginTop: 6, textAlign: 'center', padding: '22px 16px' }}>
           <span style={{ display: 'inline-block' }}><Coin look={look} size="lg" /></span>
           <div className="t-title" style={{ marginTop: 8 }}>{cat.name}</div>
-          <div className="muted">{MONTH_NAMES[m - 1]}</div>
+          <div className="muted">{period.label}</div>
           <div className="t-figure neg" style={{ marginTop: 6 }}>{formatRupees(row?.total ?? 0)}</div>
           <div className="muted" style={{ marginTop: 4 }}>{total ? Math.round(((row?.total ?? 0) / total) * 100) : 0}% of what you spent</div>
         </div>
