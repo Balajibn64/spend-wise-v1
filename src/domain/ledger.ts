@@ -66,8 +66,9 @@ export function personBalances(entries: Entry[]): Record<string, Paise> {
   return result;
 }
 
-/** The user's own spending in an entry: the whole amount minus any share somebody else covers. */
+/** The user's own spending in an entry: the whole amount minus any share somebody else covers. A seettu instalment is spending too. */
 export function spendingOf(e: Entry): Paise {
+  if (e.type === 'seettu_instalment') return e.amount;
   return e.type === 'expense' ? e.amount - (e.othersShare ?? 0) : 0;
 }
 
@@ -76,9 +77,9 @@ export function incomeOf(e: Entry): Paise {
   return e.type === 'income' || e.type === 'family_support' || e.type === 'reward' ? e.amount : 0;
 }
 
-/** Savings made: seettu instalments and money set aside. A payout is savings coming back, so it is not "saved". */
+/** Savings made: money set aside in the Emergency fund. (A seettu instalment is spending, not saving.) */
 export function savedOf(e: Entry): Paise {
-  if (e.type === 'seettu_instalment' || e.type === 'set_aside') return e.amount;
+  if (e.type === 'set_aside') return e.amount;
   if (e.type === 'fund_release') return -e.amount;
   return 0;
 }
@@ -158,7 +159,7 @@ export function spendingByCategory(
   for (const e of live(entries)) {
     const spend = spendingOf(e);
     if (spend === 0 || !inRange(e.date, from, to)) continue;
-    const cat = byId.get(e.categoryId ?? '') ?? byId.get(fallbackCategoryId);
+    const cat = byId.get(e.categoryId ?? '') ?? byId.get(e.type === 'seettu_instalment' ? 'seettu' : fallbackCategoryId) ?? byId.get(fallbackCategoryId);
     if (!cat) continue;
     const top = cat.parentId ? (byId.get(cat.parentId) ?? cat) : cat;
     let row = tops.get(top.id);

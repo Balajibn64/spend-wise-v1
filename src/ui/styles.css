@@ -443,6 +443,7 @@ select.fx { appearance: none; -webkit-appearance: none; cursor: pointer; padding
 .pierow.on { background: var(--primary-soft); }
 .pierow .grow { flex: 1; min-width: 0; }
 .coin.rest { background: var(--surface-2); color: var(--muted); }
+.pierow .share:not(.c-peacock):not(.c-marigold):not(.c-magenta):not(.c-teal):not(.c-indigo):not(.c-orange):not(.c-plum) { background: var(--surface-2); color: var(--muted); }
 .pierow .share { min-width: 52px; text-align: center; padding: 6px 10px; border-radius: var(--r-pill); font-weight: 800; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .cat-sub + .cat-sub { border-top: 1px solid var(--line); }
 .cat-row .body { flex: 1; } .cat-row .pct { color: var(--muted); font-weight: 600; font-size: .8125rem; }
@@ -462,6 +463,20 @@ select.fx { appearance: none; -webkit-appearance: none; cursor: pointer; padding
 .suggest:empty { display: none; }
 .sug { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 0 16px; text-align: left; font-weight: 700; transition: background-color .15s var(--ease); }
 .sug + .sug, .sug + .month-nav button:disabled { opacity: .35; }
+.totalcard { margin-top: 50px; /* the title above has its own 34px, which the header band is taller than */  padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.stmt { margin: 0; display: flex; flex-direction: column; }
+.stmt .line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; }
+.stmt dt { color: var(--muted); font-weight: 600; }
+.stmt dt small { display: block; font-size: .75rem; font-weight: 600; opacity: .85; }
+.stmt dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stmt dd.neg { color: var(--negative); }
+.stmt .line.big dt { color: var(--text); font-weight: 700; }
+.stmt .line.big dd { font-size: 1.5rem; font-weight: 800; letter-spacing: -.01em; }
+.stmt .line.total { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px; }
+.stmt .line.total dt { color: var(--text); font-weight: 700; }
+.stmt .line.total dd { font-size: 1.125rem; font-weight: 800; }
+.totalcard .cap { color: var(--muted); line-height: 1.35; }
+.totalcard .t-amount-lg { margin: 0; }
 .titlelink { display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; min-height: 44px; }
 .titlelink .chev { color: var(--muted); display: inline-flex; }
 .titlelink .chev svg { width: 18px; height: 18px; }

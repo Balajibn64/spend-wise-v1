@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { fromISO } from '../../domain/dates';
-import { periodOf, shiftPeriod } from '../../domain/periods';
+import { midOf, periodOf, shiftPeriod } from '../../domain/periods';
 import type { EntryType } from '../../domain/model';
 import { dayLabel, formatRupees } from '../format';
 import { useApp } from '../app-context';
@@ -32,7 +32,7 @@ export function Entries({ nav }: { nav: Nav }): ReactNode {
   }, [derived.liveEntries, period, account, type, q, categories, peopleList]);
 
   const next = shiftPeriod(settings.monthView, entries, period, 1, derived.today);
-  const shift = (delta: -1 | 1): void => { const p = shiftPeriod(settings.monthView, entries, period, delta, derived.today); if (p) setAnchor(p.from); };
+  const shift = (delta: -1 | 1): void => { const p = shiftPeriod(settings.monthView, entries, period, delta, derived.today); if (p) setAnchor(midOf(p)); };
   const days = [...new Set(list.map((e) => e.date))];
 
   return (

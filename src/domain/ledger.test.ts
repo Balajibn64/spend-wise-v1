@@ -60,7 +60,7 @@ describe('people balances', () => {
 });
 
 describe('summary, savings and seettu', () => {
-  it('does not count transfers, lending, seettu or pass-through as spending', () => {
+  it('does not count transfers, lending or pass-through as spending, but a seettu instalment is spending and not saving', () => {
     const entries = [
       entry({ type: 'expense', amount: 20_000, accountId: 'cash' }),
       entry({ type: 'transfer', amount: 500_000, accountId: 'hdfc', toAccountId: 'indian' }),
@@ -69,8 +69,8 @@ describe('summary, savings and seettu', () => {
       entry({ type: 'pass_through_in', amount: 300_000, accountId: 'hdfc', personId: 'father' }),
     ];
     const s = summarize(entries, '2026-11-01', '2026-11-30');
-    expect(s.spent).toBe(20_000);
-    expect(s.saved).toBe(2_000_000);
+    expect(s.spent).toBe(20_000 + 2_000_000);
+    expect(s.saved).toBe(0);
     expect(s.income).toBe(0);
   });
   it('counts income, rewards and family support as money in', () => {

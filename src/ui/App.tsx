@@ -3,6 +3,7 @@ import { useApp } from './app-context';
 import { FundDipView } from './fund-dip';
 import { NavHost, ToastView } from './components';
 import { useRoute } from './router';
+import { useSwipeTabs } from './swipe';
 import { Accounts, AccountDetail, BalanceCheck, Fund } from './screens/accounts';
 import { Add } from './screens/add';
 import { Entries, EntryDetail } from './screens/entries';
@@ -38,6 +39,7 @@ function useAppearance(): void {
 function Routes(): ReactNode {
   const nav = useRoute();
   const { settings } = useApp();
+  useSwipeTabs(nav);
   const [a, b, c] = nav.seg;
   if (!settings.onboardingDone) return <Onboarding nav={nav} />;
   switch (a) {

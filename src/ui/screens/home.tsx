@@ -23,15 +23,16 @@ const fundNote = (balance: number, fund: number): string =>
   balance >= fund ? `Not counting ${formatRupees(fund)} Emergency fund` : `Holds less than the ${formatRupees(fund)} Emergency fund`;
 
 /** An account as one flat row: a small colour dot says which account, the balance is the loudest thing. */
-export function AccountRow({ account, accounts, balance, checked, fund = 0, onClick }: {
-  account: Account; accounts: Account[]; balance: number; checked?: string; fund?: number; onClick: () => void;
+export function AccountRow({ account, accounts, balance, checked, fund = 0, includeFund = false, onClick }: {
+  account: Account; accounts: Account[]; balance: number; checked?: string; fund?: number; includeFund?: boolean; onClick: () => void;
 }): ReactNode {
   const hue = accountHue(account, accounts);
-  const shown = balance - fund; // the Emergency fund is not counted here; the account's own page shows it
+  // Lists on Home leave the Emergency fund out. On Accounts the whole balance is shown, so it can be checked against the bank.
+  const shown = includeFund ? balance : balance - fund;
   return (
     <button type="button" className="arow" onClick={onClick} aria-label={`${account.name}, ${formatRupees(shown)}`}>
       <span className={`coin c-${hue}`} aria-hidden="true">{account.kind === 'bank' ? Icon.bank : account.kind === 'cash' ? Icon.cash : Icon.wallet}</span>
-      <span className="body"><span className="title">{account.name}</span><span className="sub">{fund > 0 ? fundNote(balance, fund) : accountSub(account, checked)}</span></span>
+      <span className="body"><span className="title">{account.name}</span><span className="sub">{fund > 0 ? (includeFund ? `${formatRupees(Math.min(fund, balance))} of this is your Emergency fund` : fundNote(balance, fund)) : accountSub(account, checked)}</span></span>
       <span className="num">{formatRupees(shown)}</span>
       <span className="chev" aria-hidden="true">{Icon.next}</span>
     </button>

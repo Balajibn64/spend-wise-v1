@@ -72,7 +72,7 @@ export function PaySheet({ item, onClose }: { item: DueItem; onClose: () => void
       <Field label="Paid from"><Select value={accountId} onChange={setAccountId}><AccountOptions accounts={accounts} /></Select></Field>
       {seettu && own !== null && t !== null && (
         <div className="banner block" style={{ marginTop: 14 }}>
-          Your own share is <b className="ink">{formatRupees(own)}</b>. Seettu savings after this: <b className="ink">{formatRupees(derived.seettu + t)}</b>.
+          Your own share is <b className="ink">{formatRupees(own)}</b>. Paid into your seettu so far, with this: <b className="ink">{formatRupees(derived.seettu + t)}</b>.
         </div>
       )}
       {seettu && f !== null && t !== null && f > t && <div className="msg-err">Family support cannot be more than the instalment.</div>}
@@ -260,7 +260,7 @@ export function CommitmentEdit({ nav, id }: { nav: Nav; id: string }): ReactNode
           <Field label="Due on day" error={day && !dayOk ? 'Choose a day from 1 to 31.' : null}><input className="fx" inputMode="numeric" value={day} onChange={(e) => setDay(e.target.value.replace(/\D/g, '').slice(0, 2))} /></Field>
           <Field label="Paid from"><Select value={accountId} onChange={setAccountId}><AccountOptions accounts={accounts} /></Select></Field>
         </div>
-        <Field label="Kind"><Select value={type} onChange={(v) => setType(v as typeof type)}><option value="expense">Normal payment</option><option value="seettu_instalment">Seettu (counts as savings)</option></Select></Field>
+        <Field label="Kind"><Select value={type} onChange={(v) => setType(v as typeof type)}><option value="expense">Normal payment</option><option value="seettu_instalment">Seettu (counts as spending)</option></Select></Field>
         {type === 'expense' && <Field label="Category"><Select value={categoryId} onChange={setCategoryId}><option value="">No category</option>{categories.filter((c) => !c.archived).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>}
         <Field label="Stops after this many payments (leave empty to continue)"><input className="fx" inputMode="numeric" value={ends} onChange={(e) => setEnds(e.target.value.replace(/\D/g, '').slice(0, 3))} /></Field>
         <button type="button" className="btn primary block" style={{ marginTop: 20 }} disabled={!valid || busy} onClick={() => once(() => run(async () => {

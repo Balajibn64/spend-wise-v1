@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { freshRepo, SETUP } from '../data/testing';
 import { App } from './App';
@@ -518,6 +518,91 @@ describe('everyday use', () => {
     expect(document.querySelector('.cat-row')).not.toBeNull();
   });
 
+  it('the calculator opened from the manual form is drawn over the whole screen, not inside the scrolling page', async () => {
+    const user = userEvent.setup();
+    await ready();
+    await user.click(screen.getByRole('link', { name: /add entry/i }));
+    await user.click(await screen.findByRole('button', { name: 'Calculator' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Calculator' });
+    expect(sheet.parentElement).toHaveClass('app'); // a direct child of the app frame, so it sits at the bottom of the screen
+    await user.click(within(sheet).getByRole('button', { name: '5' }));
+    await user.click(within(sheet).getByRole('button', { name: '0' }));
+    await user.click(within(sheet).getByRole('button', { name: /^Use/ }));
+    expect(screen.getByLabelText(/amount, in rupees/i)).toHaveValue('50');
+  });
+
+  it('the pie folds all but six categories into one slice, and still says how many categories there are', async () => {
+    const repo = await ready();
+    const cash = (await repo.db.accounts.toArray()).find((a) => a.name === 'Cash')!;
+    const today = new Date().toLocaleDateString('en-CA');
+    const ids = ['food', 'transport', 'bills', 'rent', 'health', 'apparel', 'household', 'festival'];
+    await repo.addEntries(ids.map((c, i) => ({ date: today, type: 'expense' as const, amount: (10 - i) * 10_000, accountId: cash.id, categoryId: c, description: c })));
+    window.location.hash = '#/insights';
+    await screen.findByText('Where it went');
+    expect(document.querySelectorAll('.slice')).toHaveLength(7); // six named slices and "Everything else"
+    expect(screen.getByText('Everything else')).toBeInTheDocument();
+    expect(document.querySelector('.donut-mid')!.textContent).toContain('8 categories');
+  });
+
+  it('a swipe on a main screen moves to the next or previous one, and not where it should not', async () => {
+    await ready();
+    const app = document.querySelector('.app')!;
+    const swipe = (from: number, to: number, target: Element = app, dy = 0): void => {
+      fireEvent.touchStart(target, { touches: [{ clientX: from, clientY: 300 }] });
+      fireEvent.touchEnd(target, { changedTouches: [{ clientX: to, clientY: 300 + dy }] });
+    };
+    await waitFor(() => { swipe(300, 120); expect(window.location.hash).toBe('#/entries'); }); // left: next (retried until the screen is listening)
+    await screen.findByRole('heading', { name: 'Entries' });
+    expect(window.location.hash).toBe('#/entries');
+    swipe(300, 120, app, 150); // mostly downward: not a swipe
+    expect(window.location.hash).toBe('#/entries');
+    swipe(300, 270); // too short
+    expect(window.location.hash).toBe('#/entries');
+    swipe(120, 300); // right: back to the previous one
+    await screen.findByRole('heading', { name: 'Home' });
+    expect(window.location.hash).toMatch(/^#?\/?$|^#\/$/);
+    swipe(120, 300); // already the first tab: nowhere to go
+    expect(window.location.hash).not.toBe('#/people');
+    // a search box is left alone
+    window.location.hash = '#/entries';
+    const box = await screen.findByPlaceholderText('Search entries');
+    swipe(300, 120, box);
+    expect(window.location.hash).toBe('#/entries');
+  });
+
+  it('a swipe does nothing on Add or while a sheet is open', async () => {
+    const user = userEvent.setup();
+    await ready();
+    const app = document.querySelector('.app')!;
+    const swipe = (from: number, to: number): void => { fireEvent.touchStart(app, { touches: [{ clientX: from, clientY: 300 }] }); fireEvent.touchEnd(app, { changedTouches: [{ clientX: to, clientY: 300 }] }); };
+    await user.click(screen.getByRole('link', { name: /add entry/i }));
+    await screen.findByRole('button', { name: 'Manual entry' });
+    swipe(300, 120);
+    expect(window.location.hash).toBe('#/add');
+  });
+
+  it('the Accounts screen shows the bank total with the fund, then without it, then with cash, and the whole balance of each account', async () => {
+    const repo = freshRepo();
+    await repo.setup({ ...SETUP, recurring: [] });
+    const hdfc = (await repo.db.accounts.toArray()).find((a) => a.name === 'HDFC Bank')!;
+    await repo.saveSettings({ fundAccountId: hdfc.id });
+    await repo.setAside(500_000, '2026-11-01');
+    window.location.hash = '#/accounts';
+    mount(repo);
+    const card = await screen.findByLabelText('Balance of your accounts');
+    const line = (label: string) => [...card.querySelectorAll('.line')].find((l) => l.querySelector('dt')!.textContent!.startsWith(label))!.querySelector('dd')!.textContent!;
+    // HDFC 14,200 + Indian Bank 3,150 = 17,350 as the banks show it, the 5,000 fund inside HDFC; cash is 640
+    expect(line('In bank accounts')).toMatch(/17,350/);
+    expect(line('Emergency fund')).toMatch(/5,000/);
+    expect(line('Free in bank accounts')).toMatch(/12,350/);
+    expect(line('Cash in hand')).toMatch(/640/);
+    expect(line('Free to spend from')).toMatch(/12,990/);
+    // the account list shows what the bank shows, and says how much of it is the fund
+    const row = screen.getByRole('button', { name: /^HDFC Bank, / });
+    expect(row).toHaveTextContent(/14,200/);
+    expect(row).toHaveTextContent(/5,000 of this is your Emergency fund/);
+  });
+
   it('asks about a category it does not know', async () => {
     const user = userEvent.setup();
     await ready();
@@ -902,10 +987,10 @@ describe('Emergency fund', () => {
       await user.click(within(sheet).getByRole('button', { name: 'Save transfer' }));
     };
 
-    it('lists the account without the fund, and shows the fund and free parts on its own page', async () => {
+    it('lists the account with its whole balance and the fund noted, and shows the fund and free parts on its own page', async () => {
       const { repo, user } = await start();
-      expect(await screen.findByText('Not counting ₹ 5,000 Emergency fund')).toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: 'HDFC Bank, ₹\u202F9,200' }));
+      expect(await screen.findByText('₹ 5,000 of this is your Emergency fund')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'HDFC Bank, ₹\u202F14,200' }));
       expect(await screen.findByText('Free to use')).toBeInTheDocument();
       expect(screen.getByText('Emergency fund')).toBeInTheDocument();
       const hdfc = (await repo.db.accounts.toArray()).find((x) => x.name === 'HDFC Bank')!;

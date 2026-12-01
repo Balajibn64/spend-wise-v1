@@ -95,6 +95,11 @@ export function shiftPeriod(view: MonthView, entries: Entry[], p: Period, delta:
 /** True when the period contains `today`, so there is nothing later to go to. */
 export const isCurrent = (p: Period, today: ISODate): boolean => today >= p.from && today <= p.to;
 
+/**
+ * A day in the middle of the period. Remembering this, and not the first day, keeps the same named month when the way months are
+ * counted is switched: the cycle named "November" (30 Oct to 29 Nov) becomes the calendar November, not October.
+ */
+export const midOf = (p: Period): ISODate => addDays(p.from, Math.floor((p.to === OPEN_END ? 29 : Math.min(29, daysBetween(p.from, p.to))) / 2));
 export const keyOf = (p: Period): string => `${p.from}_${p.to}`;
 export const fromKey = (key: string): { from: ISODate; to: ISODate } | null => {
   const [a, b] = key.split('_');

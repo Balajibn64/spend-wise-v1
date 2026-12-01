@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { calendarPeriod, fromKey, keyOf, periodOf, shiftPeriod, type Period } from '../../domain/periods';
-import { spendingByCategory, summarize, type CategoryTotal } from '../../domain/ledger';
+import { calendarPeriod, fromKey, keyOf, midOf, periodOf, shiftPeriod, type Period } from '../../domain/periods';
+import { spendingByCategory, spendingOf, summarize, type CategoryTotal } from '../../domain/ledger';
 import { formatRupees } from '../format';
 import { useApp } from '../app-context';
 import { Back, BottomNav, Empty, Screen, TxnRow } from '../components';
@@ -19,7 +19,7 @@ function usePeriod(): { period: Period; shift: (n: -1 | 1) => void; canNext: boo
   const next = shiftPeriod(view, entries, period, 1, derived.today);
   return {
     period, canNext: next !== null,
-    shift: (n) => { const p = shiftPeriod(view, entries, period, n, derived.today); if (p) setAnchor(p.from); },
+    shift: (n) => { const p = shiftPeriod(view, entries, period, n, derived.today); if (p) setAnchor(midOf(p)); },
   };
 }
 
@@ -59,7 +59,7 @@ function Pie({ rows, total, month, lookOf, onPick }: { rows: CategoryTotal[]; to
           <div className="donut-mid" aria-live="polite">
             <span className="cap">{chosen ? chosen.name : `Spent in ${month}`}</span>
             <b className="fig">{formatRupees(middle)}</b>
-            <span className="cap">{chosen ? `${Math.round((chosen.value / total) * 100)}% of spending` : `${slices.length} ${slices.length === 1 ? 'category' : 'categories'}`}</span>
+            <span className="cap">{chosen ? `${Math.round((chosen.value / total) * 100)}% of spending` : `${rows.length} ${rows.length === 1 ? 'category' : 'categories'}`}</span>
           </div>
         </div>
         {chosen?.row && <button type="button" className="btn quiet seeall" onClick={() => onPick(chosen.row as CategoryTotal)}>See {chosen.name} entries {Icon.next}</button>}
@@ -99,7 +99,7 @@ export function Insights({ nav }: { nav: Nav }): ReactNode {
           <div className="tile spent"><span className="cap">Spent</span><div className="t-amount-lg">{formatRupees(sum.spent)}</div></div>
           <div className="tile income"><span className="cap">Income</span><div className="t-amount-lg">{formatRupees(sum.income)}</div></div>
         </div>
-        <div className="group" style={{ marginTop: 12 }}><div className="row"><span>Saved<span className="sub">Emergency fund and seettu, this {settings.monthView === 'cycle' ? 'cycle' : 'month'}</span></span><span className="amt pos">{formatRupees(sum.saved)}</span></div></div>
+        <div className="group" style={{ marginTop: 12 }}><div className="row"><span>Saved<span className="sub">Emergency fund, this {settings.monthView === 'cycle' ? 'cycle' : 'month'}</span></span><span className="amt pos">{formatRupees(sum.saved)}</span></div></div>
         {cats[0] && sum.spent > 0 && <div className="insight">{Icon.sparkle}<span>{cats[0].name} is {Math.round((cats[0].total / sum.spent) * 100)}% of what you spent.</span></div>}
         <div className="sect">
           <div className="sect-h"><h2 className="t-title">Where it went</h2></div>
@@ -129,7 +129,7 @@ export function Insights({ nav }: { nav: Nav }): ReactNode {
               )}
             </>
           )}
-          <div className="cap" style={{ marginTop: 14 }}>Only real spending is counted. Moving money between your accounts, seettu, family money passing through and lending are not spending, so they are left out.</div>
+          <div className="cap" style={{ marginTop: 14 }}>Only real spending is counted. Moving money between your accounts, family money passing through and lending are not spending, so they are left out.</div>
         </div>
       </Screen>
       <BottomNav selected="/insights" />
@@ -149,7 +149,7 @@ export function CategoryDetail({ nav, id, month }: { nav: Nav; id: string; month
   const row = spendingByCategory(entries, categories, from, to).find((c) => c.categoryId === id);
   const total = summarize(entries, from, to).spent;
   const ids = new Set([id, ...categories.filter((c) => c.parentId === id).map((c) => c.id)]);
-  const list = derived.liveEntries.filter((e) => e.type === 'expense' && e.date >= from && e.date <= to && ids.has(e.categoryId ?? '')).sort((a, b) => b.date.localeCompare(a.date));
+  const list = derived.liveEntries.filter((e) => spendingOf(e) > 0 && e.date >= from && e.date <= to && ids.has(e.categoryId ?? (e.type === 'seettu_instalment' ? 'seettu' : ''))).sort((a, b) => b.date.localeCompare(a.date));
   if (!cat) return <><Screen><Back nav={nav} label="Insights" to="/insights" /><Empty title="Category not found" hint="It may have been removed." /></Screen><BottomNav selected="/insights" /></>;
   const look = categoryLook(cat, categories);
   return (

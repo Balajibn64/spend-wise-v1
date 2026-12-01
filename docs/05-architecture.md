@@ -54,7 +54,7 @@ Each person has one **signed running balance**: positive means they owe you, neg
 | lend | - amount | none | + amount |
 | repayment received | + amount | none | - amount |
 | pass-through in (family sends money to be paid onward) | + amount | none | - amount |
-| seettu instalment | - amount | none (counts as savings) | none |
+| seettu instalment | - amount | none (counts as spending, under Seettu) | none |
 | seettu payout | + amount | none | none |
 | balance adjustment | +/- difference | none | none |
 

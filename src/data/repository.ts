@@ -339,6 +339,8 @@ export class Repository {
     const r = await this.db.recurring.get(p.recurringId);
     if (!r) throw new AppError('That payment no longer exists.');
     const inputs: EntryInput[] = [];
+    // A seettu instalment is spending, filed under the Seettu category when there is one.
+    const seettuCategory = r.type === 'seettu_instalment' && !r.categoryId ? (await this.db.categories.toArray()).find((c) => c.name.toLowerCase() === 'seettu' && !c.parentId && !c.archived)?.id : undefined;
     if (r.type === 'seettu_instalment' && p.familySupport && p.familySupport.amount > 0) {
       if (p.familySupport.amount > p.amount) throw new AppError('Family support cannot be more than the instalment.');
       inputs.push({
@@ -352,7 +354,7 @@ export class Repository {
     inputs.push({
       date: p.date, type: r.type === 'seettu_instalment' ? 'seettu_instalment' : 'expense', amount: p.amount,
       accountId: r.accountId, description: r.name, recurringId: r.id, source: 'recurring',
-      ...(r.categoryId ? { categoryId: r.categoryId } : {}),
+      ...(r.categoryId ? { categoryId: r.categoryId } : seettuCategory ? { categoryId: seettuCategory } : {}),
       ...(shared ? { personId: shared.personId, othersShare: shared.amount } : {}),
     });
     return this.addEntries(inputs);

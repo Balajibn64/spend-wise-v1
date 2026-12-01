@@ -124,6 +124,18 @@ describe('Repository', () => {
     await expect(repo.setAccountArchived(id('Cash'), true)).rejects.toThrow('Keep at least one bank or cash account.');
   });
 
+  it('a seettu instalment is filed under the Seettu category and shows up in spending by category', async () => {
+    const { repo, id } = await ready();
+    const { spendingByCategory } = await import('../domain/ledger');
+    await repo.saveRecurring({ id: 's', name: 'Seettu', defaultAmount: 1_000_000, amountVaries: true, dueDay: 25, accountId: id('HDFC Bank'), type: 'seettu_instalment', endAfterPayments: null, active: true });
+    const [paid] = await repo.recordRecurringPayment({ recurringId: 's', amount: 2_000_000, date: '2026-11-25' });
+    expect(paid!.categoryId).toBe('seettu');
+    // an older instalment saved without a category lands there too
+    await repo.db.entries.add({ id: 'old', date: '2026-11-26', type: 'seettu_instalment', amount: 500_000, accountId: id('HDFC Bank'), description: 'Seettu', createdAt: '2026-11-26T00:00:00Z' });
+    const rows = spendingByCategory(await repo.db.entries.toArray(), await repo.db.categories.toArray(), '2026-11-01', '2026-11-30');
+    expect(rows.find((r) => r.name === 'Seettu')?.total).toBe(2_500_000);
+  });
+
   it('saves entries and refuses invalid ones with a plain message', async () => {
     const { repo, id } = await ready();
     const [e] = await repo.addEntries([{ date: '2026-11-21', type: 'expense', amount: 2_000, accountId: id('Cash'), description: ' Tea  ' }]);

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { categoryPath } from '../domain/categories';
 import type { Account, Category, Entry, EntryType } from '../domain/model';
 import { formatRupees } from './format';
@@ -6,6 +7,7 @@ import { useApp } from './app-context';
 import { Icon } from './icons';
 import { Coin, entryLook } from './look';
 import { canAnimate } from './motion';
+import { tabIndexOf } from './swipe';
 import type { Nav } from './router';
 
 export const TYPE_LABEL: Record<EntryType, string> = {
@@ -48,11 +50,13 @@ export function Back({ nav, label = 'Back', to }: { nav: Nav; label?: string; to
 let lastRoute = '';
 const depthOf = (hash: string): number => Math.max(1, hash.replace(/^#/, '').split('/').filter(Boolean).length);
 
-/** How a screen arrives: a screen opened from another slides in from the right, going back slides in from the left, switching tabs fades. */
+/** How a screen arrives: a screen opened from another slides in from the right, going back slides in from the left, and moving between the main screens slides the way the bottom bar is ordered. */
 export function Screen({ children, hero }: { children: ReactNode; hero?: boolean }): ReactNode {
   const [route] = useState(() => window.location.hash);
   const [how] = useState(() => {
     const now = depthOf(route), before = lastRoute ? depthOf(lastRoute) : now;
+    const a = tabIndexOf(lastRoute), b = tabIndexOf(route);
+    if (lastRoute && a >= 0 && b >= 0 && a !== b) return b > a ? 'push' : 'pop'; // tab to tab: toward the new tab's side
     return lastRoute && now > before ? 'push' : lastRoute && now < before ? 'pop' : 'fade-in';
   });
   useEffect(() => { lastRoute = route; }, [route]);
@@ -128,7 +132,9 @@ export function Sheet({ title, onClose, children, over }: { title: string; onClo
     return () => document.removeEventListener('keydown', onKey);
   }, []);
   const cls = `${over ? ' over' : ''}${closing ? ' closing' : ''}`;
-  return (
+  // Drawn directly inside the app frame, so it covers the screen however deep in a scrolling page it was opened from.
+  const [host] = useState(() => document.querySelector('.app') ?? document.body);
+  return createPortal(
     <>
       <div className={`scrim${cls}`} onClick={close} />
       <div className={`sheet${cls}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
@@ -139,7 +145,8 @@ export function Sheet({ title, onClose, children, over }: { title: string; onClo
         </div>
         {children}
       </div>
-    </>
+    </>,
+    host,
   );
 }
 

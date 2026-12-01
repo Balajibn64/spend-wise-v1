@@ -4,7 +4,7 @@ import { AccountOptions, Back, BottomNav, CategoryOptions, Empty, Field, Screen,
 import { dayLabel, formatRupees, MONTH_NAMES, parseRupeesInput, shortDate, minusRupees, toInputText } from '../format';
 import { Coin } from '../look';
 import { Icon } from '../icons';
-import { AccountRow, AccountSummary, FundCard, fundInAccounts } from './home';
+import { AccountRow, AccountSummary, FundCard } from './home';
 import type { Account, AccountKind } from '../../domain/model';
 import type { Nav } from '../router';
 import { AmountInput } from '../calculator';
@@ -14,17 +14,33 @@ export function Accounts({ nav, open }: { nav: Nav; open?: 'transfer' }): ReactN
   const [sheet, setSheet] = useState<'transfer' | 'account' | null>(open ?? null);
   const bank = accounts.filter((a) => a.kind !== 'wallet' && !a.archived);
   const wallets = accounts.filter((a) => a.kind === 'wallet' && !a.archived);
+  // Every bank account added together, the Emergency fund included. Cash and wallets are not part of it.
+  const bankTotal = bank.filter((a) => a.kind === 'bank').reduce((n, a) => n + (d.balances[a.id] ?? 0), 0);
+  const cashAccounts = bank.filter((a) => a.kind === 'cash');
+  const cashTotal = cashAccounts.length ? cashAccounts.reduce((n, a) => n + (d.balances[a.id] ?? 0), 0) : null;
+  const fundBank = bank.find((a) => a.id === settings.fundAccountId && a.kind === 'bank');
+  const fundCash = bank.find((a) => a.id === settings.fundAccountId && a.kind === 'cash');
+  const fundInBank = fundBank ? Math.max(0, d.fund) : 0;
+  const fundInCash = fundCash ? Math.max(0, d.fund) : 0;
   const row = (a: (typeof accounts)[number]): ReactNode => (
-    <AccountRow key={a.id} account={a} accounts={accounts} balance={d.balances[a.id] ?? 0} {...(settings.balanceChecked[a.id] ? { checked: settings.balanceChecked[a.id]! } : {})} fund={a.id === settings.fundAccountId ? d.fund : 0} onClick={() => nav.go(`/account/${a.id}`)} />
+    <AccountRow key={a.id} account={a} accounts={accounts} balance={d.balances[a.id] ?? 0} {...(settings.balanceChecked[a.id] ? { checked: settings.balanceChecked[a.id]! } : {})} fund={a.id === settings.fundAccountId ? d.fund : 0} includeFund onClick={() => nav.go(`/account/${a.id}`)} />
   );
   return (
     <>
       <Screen>
         <Back nav={nav} label="Home" to="/" />
         <h1 className="t-screen">Accounts</h1>
-        <div className="muted" style={{ marginTop: 6 }}>Bank and cash</div>
-        <div className="t-amount-lg" style={{ marginTop: 2 }}>{formatRupees(d.safe.bankAndCash - fundInAccounts(accounts, settings.fundAccountId, d.fund))}</div>
-        {fundInAccounts(accounts, settings.fundAccountId, d.fund) > 0 && <div className="cap">Not counting your {formatRupees(d.fund)} Emergency fund. Open the account to see it.</div>}
+        <section className="card totalcard" aria-label="Balance of your accounts">
+          <dl className="stmt">
+            <div className="line big"><dt>In bank accounts</dt><dd>{formatRupees(bankTotal)}</dd></div>
+            {fundInBank > 0 && <div className="line"><dt>Emergency fund<small>kept in {fundBank?.name}</small></dt><dd className="neg">{minusRupees(fundInBank)}</dd></div>}
+            {fundInBank > 0 && <div className="line total"><dt>Free in bank accounts</dt><dd>{formatRupees(bankTotal - fundInBank)}</dd></div>}
+            {cashTotal !== null && <div className="line"><dt>Cash in hand</dt><dd>{formatRupees(cashTotal)}</dd></div>}
+            {fundInCash > 0 && <div className="line"><dt>Emergency fund<small>kept in {fundCash?.name}</small></dt><dd className="neg">{minusRupees(fundInCash)}</dd></div>}
+            {cashTotal !== null && <div className="line total"><dt>Free to spend from</dt><dd>{formatRupees(bankTotal - fundInBank + cashTotal - fundInCash)}</dd></div>}
+          </dl>
+          <div className="cap">The first line matches your bank apps. {wallets.length > 0 ? 'Wallets such as Amazon Pay are kept separate.' : ''}</div>
+        </section>
         <div className="group" style={{ marginTop: 14 }}>{bank.map(row)}</div>
         {wallets.length > 0 && <><div className="cap" style={{ margin: '18px 4px 8px' }}>Kept separate</div><div className="group">{wallets.map(row)}</div></>}
         {accounts.some((a) => a.archived) && (
@@ -37,7 +53,7 @@ export function Accounts({ nav, open }: { nav: Nav; open?: 'transfer' }): ReactN
         )}
         <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
           <button type="button" className="btn primary" style={{ flex: 1 }} onClick={() => setSheet('transfer')}>{Icon.transfer}Transfer</button>
-          <button type="button" className="btn secondary" style={{ flex: 1 }} onClick={() => nav.go('/balance')}>Check a balance</button>
+          <button type="button" className="btn secondary" style={{ flex: 1 }} onClick={() => nav.go('/balance')}>Check balance</button>
         </div>
         <button type="button" className="link" style={{ marginTop: 14 }} onClick={() => setSheet('account')}>Add account</button>
       </Screen>

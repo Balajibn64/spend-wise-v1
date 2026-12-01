@@ -231,7 +231,7 @@ describe('keeping the fund honest when entries are changed later', () => {
 });
 
 describe('seettu', () => {
-  it('counts every instalment as savings, family support as income, and tracks what is still owed back', async () => {
+  it('counts an instalment as spending, not saving, family support as income, and tracks what has been paid in', async () => {
     const { repo, id, state } = await world();
     const father = await repo.findOrCreatePerson('Father');
     for (const d of ['2026-09-25', '2026-10-25', '2026-11-25']) {
@@ -239,7 +239,7 @@ describe('seettu', () => {
     }
     await repo.addEntries([{ date: '2026-11-25', type: 'family_support', amount: rs(5_000), accountId: id('HDFC Bank'), personId: father.id, description: 'Family support' }]);
     const s = await state();
-    expect(s.month.saved).toBe(rs(10_000)); expect(s.month.income).toBe(rs(5_000)); expect(s.month.spent).toBe(0);
+    expect(s.month.saved).toBe(0); expect(s.month.income).toBe(rs(5_000)); expect(s.month.spent).toBe(rs(10_000)); // November's instalment
     expect(s.seettu).toBe(rs(30_000));
     expect(s.hdfc).toBe(rs(14_200) - rs(30_000) + rs(5_000));
     await repo.addEntries([{ date: '2026-12-02', type: 'seettu_payout', amount: rs(100_000), accountId: id('HDFC Bank'), description: 'Seettu payout' }]);

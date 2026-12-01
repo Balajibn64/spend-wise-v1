@@ -1,6 +1,6 @@
 import type { Entry } from './model';
 import { summarize } from './ledger';
-import { currentPeriod, cycleStarts, fromKey, keyOf, periodOf, shiftPeriod, OPEN_END } from './periods';
+import { currentPeriod, cycleStarts, fromKey, keyOf, midOf, periodOf, shiftPeriod, OPEN_END } from './periods';
 
 let n = 0;
 const e = (date: string, type: Entry['type'], amount: number, extra: Partial<Entry> = {}): Entry => ({ id: `e${++n}`, date, type, amount, accountId: 'a', description: '', createdAt: date, ...extra });
@@ -59,5 +59,15 @@ describe('pay cycles', () => {
     const p = currentPeriod('cycle', [salary('2026-10-30'), salary('2026-11-30')], '2026-12-01');
     expect(fromKey(keyOf({ ...p, to: '2026-12-29' }))).toEqual({ from: '2026-11-30', to: '2026-12-29' });
     expect(fromKey('2026-11')).toBeNull();
+  });
+
+  it('switching how months are counted keeps the same named month', () => {
+    const entries = [salary('2026-10-30'), salary('2026-11-30')];
+    const nov = periodOf('cycle', entries, '2026-11-10', '2026-12-05'); // the cycle called November, 30 Oct to 29 Nov
+    expect(nov.label).toBe('November');
+    expect(periodOf('calendar', entries, midOf(nov), '2026-12-05')).toMatchObject({ label: 'November', from: '2026-11-01' }); // not October
+    const calNov = periodOf('calendar', entries, '2026-11-20', '2026-12-05');
+    expect(periodOf('cycle', entries, midOf(calNov), '2026-12-05')).toMatchObject({ label: 'November', from: '2026-10-30' });
+    expect(periodOf('calendar', entries, midOf(currentPeriod('cycle', entries, '2026-12-01')), '2026-12-01').label).toBe('December');
   });
 });

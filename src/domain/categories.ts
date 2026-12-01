@@ -24,6 +24,7 @@ export const STARTER_CATEGORIES: Category[] = [
   { id: 'rent', name: 'Rent' },
   { id: 'emi', name: 'EMI' },
   { id: 'sangam', name: 'Sangam' },
+  { id: 'seettu', name: 'Seettu' },
   { id: 'health', name: 'Health' },
   { id: 'health-hospital', name: 'Hospital', parentId: 'health' },
   { id: 'health-medicine', name: 'Medicine', parentId: 'health' },
@@ -50,7 +51,7 @@ export const STARTER_CATEGORIES: Category[] = [
 ];
 
 /** Bumped when the starter list grows. People who already have their own list get the new ones once, without losing or duplicating anything. */
-export const CATEGORIES_VERSION = 3;
+export const CATEGORIES_VERSION = 4;
 
 /** "Food › Tea" for a subcategory, just "Food" for a main category. */
 export function categoryPath(category: Category, all: Category[]): string {
