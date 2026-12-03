@@ -1,6 +1,6 @@
 import { ACCOUNTS, entry } from './fixtures';
 import {
-  accountBalances, fundBalance, live, personBalances, safeToSpend, seettuNet, spendingByCategory, summarize,
+  accountBalances, fundBalance, incomeBySource, live, personBalances, safeToSpend, seettuNet, spendingByCategory, summarize,
 } from './ledger';
 import { STARTER_CATEGORIES } from './categories';
 
@@ -138,5 +138,21 @@ describe('spending by category', () => {
   it('uses only the user share of a split expense', () => {
     const entries = [entry({ type: 'expense', amount: 500_000, accountId: 'cash', categoryId: 'bills-mobile', personId: 'father', othersShare: 300_000 })];
     expect(spendingByCategory(entries, STARTER_CATEGORIES, '2026-11-01', '2026-11-30')[0]!.total).toBe(200_000);
+  });
+});
+
+describe('income by source', () => {
+  it('groups money in by where it came from, biggest first, inside the period only', () => {
+    const entries = [
+      entry({ type: 'income', amount: 5_000_000, accountId: 'hdfc', description: 'Salary', isSalary: true, date: '2026-11-30' }),
+      entry({ type: 'income', amount: 200_000, accountId: 'hdfc', description: 'Interest', date: '2026-12-02' }),
+      entry({ type: 'income', amount: 100_000, accountId: 'hdfc', description: 'interest', date: '2026-12-03' }), // same source, other case
+      entry({ type: 'family_support', amount: 500_000, accountId: 'hdfc', date: '2026-12-01' }),
+      entry({ type: 'reward', amount: 2_500, accountId: 'amazon', date: '2026-12-01' }),
+      entry({ type: 'expense', amount: 99_000, accountId: 'cash', date: '2026-12-01' }), // not income
+      entry({ type: 'income', amount: 700_000, accountId: 'hdfc', description: 'Old', date: '2026-10-01' }), // before the period
+    ];
+    const rows = incomeBySource(entries, '2026-11-30', '2026-12-31');
+    expect(rows.map((r) => [r.name, r.total])).toEqual([['Salary', 5_000_000], ['Family support', 500_000], ['Interest', 300_000], ['Rewards', 2_500]]);
   });
 });

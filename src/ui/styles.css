@@ -463,6 +463,12 @@ select.fx { appearance: none; -webkit-appearance: none; cursor: pointer; padding
 .suggest:empty { display: none; }
 .sug { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 0 16px; text-align: left; font-weight: 700; transition: background-color .15s var(--ease); }
 .sug + .sug, .sug + .month-nav button:disabled { opacity: .35; }
+.tile.tap { text-align: left; width: 100%; cursor: pointer; font: inherit; color: inherit; }
+.tile.tap .chev { margin-left: auto; display: inline-flex; color: var(--muted); }
+.tile.tap .chev svg { width: 16px; height: 16px; }
+.tile.tap .cap { display: flex; align-items: center; }
+.tile.tap .top { width: 100%; }
+.tile.tap:active { transform: scale(.98); }
 .totalcard { margin-top: 50px; /* the title above has its own 34px, which the header band is taller than */  padding: 16px; display: flex; flex-direction: column; gap: 4px; }
 .stmt { margin: 0; display: flex; flex-direction: column; }
 .stmt .line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; }

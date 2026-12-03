@@ -603,6 +603,51 @@ describe('everyday use', () => {
     expect(row).toHaveTextContent(/5,000 of this is your Emergency fund/);
   });
 
+  it('the Spent and Income tiles open the entries behind them, with the same breakdown as Insights, and a slice narrows the list', async () => {
+    const user = userEvent.setup();
+    const repo = await ready();
+    const cash = (await repo.db.accounts.toArray()).find((a) => a.name === 'Cash')!;
+    const today = new Date().toLocaleDateString('en-CA');
+    await repo.addEntries([
+      { date: today, type: 'expense', amount: 4_000, accountId: cash.id, categoryId: 'food-tea', description: 'Tea' },
+      { date: today, type: 'expense', amount: 10_000, accountId: cash.id, categoryId: 'transport-petrol', description: 'Petrol' },
+      { date: today, type: 'income', amount: 5_000_000, accountId: cash.id, description: 'Salary', isSalary: true },
+      { date: today, type: 'income', amount: 300_000, accountId: cash.id, description: 'Interest' },
+    ]);
+    // Spent
+    await user.click(await screen.findByRole('button', { name: /see what was spent/i }));
+    expect(await screen.findByRole('heading', { name: 'Spent', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('Tea')).toBeInTheDocument();
+    expect(screen.getByText('Petrol')).toBeInTheDocument();
+    expect(document.querySelector('.donut')).not.toBeNull(); // the Insights ring
+    await user.click(screen.getByRole('button', { name: /^Food/ })); // its legend row selects the slice
+    await user.click(await screen.findByRole('button', { name: /show only food/i }));
+    expect(screen.queryByText('Petrol')).not.toBeInTheDocument();
+    expect(screen.getByText('Tea')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /showing only food/i }));
+    expect(await screen.findByText('Petrol')).toBeInTheDocument();
+    // Income
+    window.location.hash = '#/';
+    await user.click(await screen.findByRole('button', { name: /see what came in/i }));
+    expect(await screen.findByRole('heading', { name: 'Income', level: 1 })).toBeInTheDocument();
+    expect(screen.getAllByText('Salary').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Interest').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Tea')).not.toBeInTheDocument(); // spending is not income
+    await user.click(screen.getAllByRole('button', { name: /^Interest/ })[0]!); // the legend row comes before the entries
+    await user.click(await screen.findByRole('button', { name: /show only interest/i }));
+    expect(screen.queryByText('Salary', { selector: '.title' })).not.toBeInTheDocument();
+  });
+
+  it('the tiles on Insights open the same views for the period being looked at', async () => {
+    const user = userEvent.setup();
+    await ready();
+    window.location.hash = '#/insights';
+    await screen.findByText('Where it went');
+    await user.click(await screen.findByRole('button', { name: /see what came in/i }));
+    expect(await screen.findByRole('heading', { name: 'Income', level: 1 })).toBeInTheDocument();
+    expect(window.location.hash).toMatch(/^#\/income\/\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}$/);
+  });
+
   it('asks about a category it does not know', async () => {
     const user = userEvent.setup();
     await ready();

@@ -31,7 +31,11 @@ const SLICE_HUES: Hue[] = ['peacock', 'marigold', 'magenta', 'teal', 'indigo', '
 const R = 56, C = 2 * Math.PI * R;
 
 /** The month's spending as a ring that draws itself. Tap a slice or its row to read it in the middle. Categories past the sixth are folded into one grey slice so the list stays short. */
-function Pie({ rows, total, month, lookOf, onPick }: { rows: CategoryTotal[]; total: number; month: string; lookOf: (r: CategoryTotal) => Look; onPick: (r: CategoryTotal) => void }): ReactNode {
+export function Pie({ rows, total, month, lookOf, onPick, kind = 'Spent', pickText }: {
+  rows: CategoryTotal[]; total: number; month: string; lookOf: (r: CategoryTotal) => Look; onPick: (r: CategoryTotal) => void;
+  /** What the ring adds up: Spent or Income. */
+  kind?: 'Spent' | 'Income'; pickText?: (name: string) => string;
+}): ReactNode {
   const [sel, setSel] = useState<string | null>(null);
   const shown = rows.slice(0, MAX_SLICES);
   const rest = rows.slice(MAX_SLICES).reduce((n, r) => n + r.total, 0);
@@ -57,12 +61,12 @@ function Pie({ rows, total, month, lookOf, onPick }: { rows: CategoryTotal[]; to
             ))}
           </svg>
           <div className="donut-mid" aria-live="polite">
-            <span className="cap">{chosen ? chosen.name : `Spent in ${month}`}</span>
+            <span className="cap">{chosen ? chosen.name : `${kind} in ${month}`}</span>
             <b className="fig">{formatRupees(middle)}</b>
-            <span className="cap">{chosen ? `${Math.round((chosen.value / total) * 100)}% of spending` : `${rows.length} ${rows.length === 1 ? 'category' : 'categories'}`}</span>
+            <span className="cap">{chosen ? `${Math.round((chosen.value / total) * 100)}% of ${kind === 'Spent' ? 'spending' : 'income'}` : `${rows.length} ${rows.length === 1 ? 'category' : 'categories'}`}</span>
           </div>
         </div>
-        {chosen?.row && <button type="button" className="btn quiet seeall" onClick={() => onPick(chosen.row as CategoryTotal)}>See {chosen.name} entries {Icon.next}</button>}
+        {chosen?.row && <button type="button" className="btn quiet seeall" onClick={() => onPick(chosen.row as CategoryTotal)}>{pickText ? pickText(chosen.name) : `See ${chosen.name} entries`} {Icon.next}</button>}
       </div>
       <div className="group">
         {slices.map((sl) => (
@@ -96,8 +100,8 @@ export function Insights({ nav }: { nav: Nav }): ReactNode {
         </div>
         {period.range && <div className="cap" aria-label="Dates covered" style={{ marginTop: 8 }}>{period.range}</div>}
         <div className="tiles">
-          <div className="tile spent"><span className="cap">Spent</span><div className="t-amount-lg">{formatRupees(sum.spent)}</div></div>
-          <div className="tile income"><span className="cap">Income</span><div className="t-amount-lg">{formatRupees(sum.income)}</div></div>
+          <button type="button" className="tile spent tap" aria-label={`Spent ${formatRupees(sum.spent)}. See what was spent`} onClick={() => nav.go(`/spent/${keyOf(period)}`)}><span className="cap">Spent<span className="chev" aria-hidden="true">{Icon.next}</span></span><div className="t-amount-lg">{formatRupees(sum.spent)}</div></button>
+          <button type="button" className="tile income tap" aria-label={`Income ${formatRupees(sum.income)}. See what came in`} onClick={() => nav.go(`/income/${keyOf(period)}`)}><span className="cap">Income<span className="chev" aria-hidden="true">{Icon.next}</span></span><div className="t-amount-lg">{formatRupees(sum.income)}</div></button>
         </div>
         <div className="group" style={{ marginTop: 12 }}><div className="row"><span>Saved<span className="sub">Emergency fund, this {settings.monthView === 'cycle' ? 'cycle' : 'month'}</span></span><span className="amt pos">{formatRupees(sum.saved)}</span></div></div>
         {cats[0] && sum.spent > 0 && <div className="insight">{Icon.sparkle}<span>{cats[0].name} is {Math.round((cats[0].total / sum.spent) * 100)}% of what you spent.</span></div>}

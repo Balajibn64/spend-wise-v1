@@ -8,6 +8,7 @@ import { BottomNav, Empty, Rupees, Screen, TapRow, TxnRow } from '../components'
 import { Icon } from '../icons';
 import { useCountUp } from '../motion';
 import { MonthViewSheet } from '../month-view';
+import { keyOf } from '../../domain/periods';
 import { Coin, accountHue, categoryLook, hueFg } from '../look';
 import type { Nav } from '../router';
 import { DueCards } from './upcoming';
@@ -128,8 +129,8 @@ export function Home({ nav }: { nav: Nav }): ReactNode {
         </section>
 
         <div className="tiles">
-          <div className="tile spent"><div className="top"><span className="ico">{Icon.outward}</span>Spent</div><div className="t-amount-lg">{formatRupees(spentShown)}</div></div>
-          <div className="tile income"><div className="top"><span className="ico">{Icon.inward}</span>Income</div><div className="t-amount-lg">{formatRupees(incomeShown)}</div></div>
+          <button type="button" className="tile spent tap" aria-label={`Spent ${formatRupees(d.month.spent)} ${d.period.label}. See what was spent`} onClick={() => nav.go(`/spent/${keyOf(d.period)}`)}><div className="top"><span className="ico">{Icon.outward}</span>Spent<span className="chev" aria-hidden="true">{Icon.next}</span></div><div className="t-amount-lg">{formatRupees(spentShown)}</div></button>
+          <button type="button" className="tile income tap" aria-label={`Income ${formatRupees(d.month.income)} ${d.period.label}. See what came in`} onClick={() => nav.go(`/income/${keyOf(d.period)}`)}><div className="top"><span className="ico">{Icon.inward}</span>Income<span className="chev" aria-hidden="true">{Icon.next}</span></div><div className="t-amount-lg">{formatRupees(incomeShown)}</div></button>
         </div>
 
         <DueCards />

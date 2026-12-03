@@ -138,6 +138,29 @@ export function safeToSpend(accounts: Account[], entries: Entry[], stillDue: Pai
   return { total: bankAndCash - stillDue - heldForOthers - setAside, bankAndCash, stillDue, heldForOthers, setAside };
 }
 
+/** Which source an income entry belongs to, and what to call it. */
+export function incomeSourceOf(e: Entry): { key: string; name: string } {
+  if (e.isSalary) return { key: 'salary', name: 'Salary' };
+  if (e.type === 'family_support') return { key: 'family', name: 'Family support' };
+  if (e.type === 'reward') return { key: 'reward', name: 'Rewards' };
+  return { key: `income:${e.description.trim().toLowerCase()}`, name: e.description.trim() || 'Income' };
+}
+
+export interface IncomeSource { key: string; name: string; total: Paise; sample: Entry }
+
+/** Money in by where it came from, biggest first: the salary, family support, rewards, and other income by what it was called. */
+export function incomeBySource(entries: Entry[], from: ISODate, to: ISODate): IncomeSource[] {
+  const rows = new Map<string, IncomeSource>();
+  for (const e of live(entries)) {
+    const amount = incomeOf(e);
+    if (amount === 0 || !inRange(e.date, from, to)) continue;
+    const { key, name } = incomeSourceOf(e);
+    const row = rows.get(key);
+    if (row) row.total += amount; else rows.set(key, { key, name, total: amount, sample: e });
+  }
+  return [...rows.values()].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+}
+
 export interface CategoryTotal {
   categoryId: string;
   name: string;
