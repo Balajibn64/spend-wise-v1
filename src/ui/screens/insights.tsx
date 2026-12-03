@@ -5,16 +5,18 @@ import { formatRupees } from '../format';
 import { useApp } from '../app-context';
 import { Back, BottomNav, Empty, Screen, TxnRow } from '../components';
 import { Icon } from '../icons';
+import { MonthNav } from '../month-nav';
 import { MonthViewSheet } from '../month-view';
 import { useCountUp } from '../motion';
 import { Coin, categoryLook, hueFg, type Hue, type Look } from '../look';
 import type { Nav } from '../router';
 
 /** The period being looked at on Insights, and how to step to the one before or after it. */
-function usePeriod(): { period: Period; shift: (n: -1 | 1) => void; canNext: boolean } {
+export function usePeriod(startAt?: string): { period: Period; shift: (n: -1 | 1) => void; canNext: boolean } {
   const { derived, entries, settings } = useApp();
-  const [anchor, setAnchor] = useState<string | null>(null); // a day inside the period being looked at; null is the current one
   const view = settings.monthView;
+  // A day inside the period being looked at; null is the current one. It starts at the period that holds `startAt` when given.
+  const [anchor, setAnchor] = useState<string | null>(() => (startAt ? midOf(periodOf(view, entries, startAt, derived.today)) : null));
   const period = periodOf(view, entries, anchor ?? derived.today, derived.today);
   const next = shiftPeriod(view, entries, period, 1, derived.today);
   return {
@@ -96,13 +98,13 @@ export function Insights({ nav }: { nav: Nav }): ReactNode {
     <>
       <Screen>
         <div className="topbar"><h1 className="t-screen">Insights</h1>
-          <span className="month-nav"><button type="button" aria-label="Previous month" onClick={() => shift(-1)}>{Icon.back}</button><button type="button" className="mp" aria-label={`${label}, ${period.cycle ? 'pay cycle' : 'calendar month'}. Change how months are counted`} onClick={() => setPicking(true)}>{label}<small>{period.cycle ? 'Pay cycle' : 'Calendar month'}</small></button><button type="button" aria-label="Next month" disabled={!canNext} onClick={() => shift(1)}>{Icon.next}</button></span>
+          <MonthNav period={period} canNext={canNext} onShift={shift} onPick={() => setPicking(true)} />
         </div>
-        {period.range && <div className="cap" aria-label="Dates covered" style={{ marginTop: 8 }}>{period.range}</div>}
         <div className="tiles">
           <button type="button" className="tile spent tap" aria-label={`Spent ${formatRupees(sum.spent)}. See what was spent`} onClick={() => nav.go(`/spent/${keyOf(period)}`)}><span className="cap">Spent<span className="chev" aria-hidden="true">{Icon.next}</span></span><div className="t-amount-lg">{formatRupees(sum.spent)}</div></button>
           <button type="button" className="tile income tap" aria-label={`Income ${formatRupees(sum.income)}. See what came in`} onClick={() => nav.go(`/income/${keyOf(period)}`)}><span className="cap">Income<span className="chev" aria-hidden="true">{Icon.next}</span></span><div className="t-amount-lg">{formatRupees(sum.income)}</div></button>
         </div>
+        {period.range && <div className="cap" aria-label="Dates covered" style={{ marginTop: 12 }}>{period.range}</div>}
         <div className="group" style={{ marginTop: 12 }}><div className="row"><span>Saved<span className="sub">Emergency fund, this {settings.monthView === 'cycle' ? 'cycle' : 'month'}</span></span><span className="amt pos">{formatRupees(sum.saved)}</span></div></div>
         {cats[0] && sum.spent > 0 && <div className="insight">{Icon.sparkle}<span>{cats[0].name} is {Math.round((cats[0].total / sum.spent) * 100)}% of what you spent.</span></div>}
         <div className="sect">

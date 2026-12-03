@@ -638,6 +638,19 @@ describe('everyday use', () => {
     expect(screen.queryByText('Salary', { selector: '.title' })).not.toBeInTheDocument();
   });
 
+  it('the Spent and Income screen has the tab-style top bar: title, month arrows, and both tiles to switch between', async () => {
+    const user = userEvent.setup();
+    await ready();
+    window.location.hash = '#/income/2000-01-01_9999-12-31';
+    expect(await screen.findByRole('heading', { name: 'Income', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Previous month' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /change how months are counted/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /show what came in/i })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: /show what was spent/i }));
+    expect(await screen.findByRole('heading', { name: 'Spent', level: 1 })).toBeInTheDocument();
+    expect(window.location.hash).toMatch(/^#\/spent\//);
+  });
+
   it('the tiles on Insights open the same views for the period being looked at', async () => {
     const user = userEvent.setup();
     await ready();

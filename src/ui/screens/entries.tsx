@@ -7,6 +7,7 @@ import { useApp } from '../app-context';
 import { AccountOptions, Back, BottomNav, Empty, Screen, Select, TYPE_LABEL, TxnRow, accountName, amountView, categoryLabel } from '../components';
 import { draftFromEntry, draftToInput, EditSheet } from '../entry-form';
 import { Icon } from '../icons';
+import { MonthNav } from '../month-nav';
 import { MonthViewSheet } from '../month-view';
 import { Coin, entryLook } from '../look';
 import type { Nav } from '../router';
@@ -39,7 +40,7 @@ export function Entries({ nav }: { nav: Nav }): ReactNode {
     <>
       <Screen>
         <div className="topbar"><h1 className="t-screen">Entries</h1>
-          <span className="month-nav"><button type="button" aria-label="Previous month" onClick={() => shift(-1)}>{Icon.back}</button><button type="button" className="mp" aria-label={`${period.label}, ${period.cycle ? 'pay cycle' : 'calendar month'}. Change how months are counted`} onClick={() => setPicking(true)}>{period.label}<small>{period.cycle ? 'Pay cycle' : 'Calendar month'}</small></button><button type="button" aria-label="Next month" disabled={next === null} onClick={() => shift(1)}>{Icon.next}</button></span>
+          <MonthNav period={period} canNext={next !== null} onShift={shift} onPick={() => setPicking(true)} />
         </div>
         <label className="fx" style={{ marginTop: 10, gap: 10, cursor: 'text' }}><span className="chev">{Icon.search}</span><span className="sr-only">Search entries</span>
           <input style={{ flex: 1, background: 'none', border: 0, outline: 0, minWidth: 0 }} placeholder="Search entries" value={q} onChange={(e) => setQ(e.target.value)} /></label>

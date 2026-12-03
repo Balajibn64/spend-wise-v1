@@ -1,24 +1,26 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { incomeBySource, incomeOf, incomeSourceOf, spendingByCategory, spendingOf, type CategoryTotal } from '../../domain/ledger';
-import { fromKey, periodOf } from '../../domain/periods';
+import { incomeBySource, incomeOf, incomeSourceOf, spendingByCategory, spendingOf, summarize, type CategoryTotal } from '../../domain/ledger';
+import { fromKey, keyOf } from '../../domain/periods';
 import { useApp } from '../app-context';
-import { Back, BottomNav, Empty, Screen, TxnRow } from '../components';
+import { BottomNav, Empty, Screen, TxnRow } from '../components';
 import { dayLabel, formatRupees } from '../format';
 import { Icon } from '../icons';
 import { categoryLook, entryLook } from '../look';
 import type { Nav } from '../router';
-import { Pie } from './insights';
+import { MonthNav } from '../month-nav';
+import { MonthViewSheet } from '../month-view';
+import { Pie, usePeriod } from './insights';
 
 /**
  * Everything that was spent, or everything that came in, in one period: the same ring and list as Insights, and under it the
  * entries themselves. Tap a slice and its button to look at just that part.
  */
 export function PeriodDetail({ nav, kind, periodKey }: { nav: Nav; kind: 'spent' | 'income'; periodKey: string }): ReactNode {
-  const { derived: d, entries, categories, accounts, settings } = useApp();
+  const { derived: d, entries, categories, accounts } = useApp();
   const spent = kind === 'spent';
-  const range = fromKey(periodKey);
-  const period = range ? periodOf(settings.monthView, entries, range.from, d.today) : d.period;
-  const { from, to } = range ?? period;
+  const { period, shift, canNext } = usePeriod(fromKey(periodKey)?.from);
+  const { from, to } = period;
+  const [picking, setPicking] = useState(false);
   const [only, setOnly] = useState<{ key: string; name: string } | null>(null);
   const byId = useMemo(() => new Map(categories.map((c) => [c.id, c] as const)), [categories]);
 
@@ -32,6 +34,7 @@ export function PeriodDetail({ nav, kind, periodKey }: { nav: Nav; kind: 'spent'
     ? spendingByCategory(entries, categories, from, to)
     : incomeBySource(entries, from, to).map((r) => ({ categoryId: r.key, name: r.name, total: r.total, children: [] }))), [spent, entries, categories, from, to]);
   const total = rows.reduce((n, r) => n + r.total, 0);
+  const sum = useMemo(() => summarize(entries, from, to), [entries, from, to]);
   const list = d.liveEntries
     .filter((e) => e.date >= from && e.date <= to && (spent ? spendingOf(e) : incomeOf(e)) > 0)
     .filter((e) => !only || groupOf(e) === only.key)
@@ -47,9 +50,14 @@ export function PeriodDetail({ nav, kind, periodKey }: { nav: Nav; kind: 'spent'
   return (
     <>
       <Screen>
-        <Back nav={nav} label="Back" to="/" />
-        <h1 className="t-screen">{title}</h1>
-        <div className="cap" style={{ marginTop: 46 }}>{period.label}{period.range ? `, ${period.range}` : ''}</div>
+        <div className="topbar"><h1 className="t-screen">{title}</h1>
+          <MonthNav period={period} canNext={canNext} onShift={(n) => { setOnly(null); shift(n); }} onPick={() => setPicking(true)} />
+        </div>
+        <div className="tiles">
+          <button type="button" className={`tile spent tap${spent ? ' on' : ''}`} aria-pressed={spent} aria-label={`Spent ${formatRupees(sum.spent)}. Show what was spent`} onClick={() => nav.replace(`/spent/${keyOf(period)}`)}><span className="cap">Spent</span><div className="t-amount-lg">{formatRupees(sum.spent)}</div></button>
+          <button type="button" className={`tile income tap${spent ? '' : ' on'}`} aria-pressed={!spent} aria-label={`Income ${formatRupees(sum.income)}. Show what came in`} onClick={() => nav.replace(`/income/${keyOf(period)}`)}><span className="cap">Income</span><div className="t-amount-lg">{formatRupees(sum.income)}</div></button>
+        </div>
+        {period.range && <div className="cap" aria-label="Dates covered" style={{ marginTop: 12 }}>{period.range}</div>}
         {rows.length === 0
           ? <Empty title={spent ? 'Nothing spent' : 'Nothing received'} hint={spent ? 'No spending is recorded for these days yet.' : 'No income is recorded for these days yet.'} />
           : (
@@ -76,6 +84,7 @@ export function PeriodDetail({ nav, kind, periodKey }: { nav: Nav; kind: 'spent'
           )}
       </Screen>
       <BottomNav selected="/insights" />
+      {picking && <MonthViewSheet onClose={() => setPicking(false)} />}
     </>
   );
 }

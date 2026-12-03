@@ -468,6 +468,7 @@ select.fx { appearance: none; -webkit-appearance: none; cursor: pointer; padding
 .tile.tap .chev svg { width: 16px; height: 16px; }
 .tile.tap .cap { display: flex; align-items: center; }
 .tile.tap .top { width: 100%; }
+.tile.tap.on { box-shadow: 0 0 0 1.5px var(--primary); }
 .tile.tap:active { transform: scale(.98); }
 .totalcard { margin-top: 50px; /* the title above has its own 34px, which the header band is taller than */  padding: 16px; display: flex; flex-direction: column; gap: 4px; }
 .stmt { margin: 0; display: flex; flex-direction: column; }

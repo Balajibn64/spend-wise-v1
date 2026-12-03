@@ -50,8 +50,8 @@ function Routes(): ReactNode {
     case 'people': return <People nav={nav} />;
     case 'person': return <Person nav={nav} id={b ?? ''} />;
     case 'insights': return <Insights nav={nav} />;
-    case 'spent': return <PeriodDetail nav={nav} kind="spent" periodKey={b ?? ''} />;
-    case 'income': return <PeriodDetail nav={nav} kind="income" periodKey={b ?? ''} />;
+    case 'spent': return <PeriodDetail key="spent" nav={nav} kind="spent" periodKey={b ?? ''} />;
+    case 'income': return <PeriodDetail key="income" nav={nav} kind="income" periodKey={b ?? ''} />;
     case 'category': return <CategoryDetail nav={nav} id={b ?? ''} {...(c ? { month: c } : {})} />;
     case 'add': return <Add nav={nav} />;
     case 'upcoming': return <Upcoming nav={nav} />;
